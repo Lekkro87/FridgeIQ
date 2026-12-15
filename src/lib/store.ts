@@ -1,12 +1,12 @@
 import { db, getSettings } from '../db/db'
-import type { Item, ShoppingEntry } from '../types'
+import type { Item, Recipe, ShoppingEntry } from '../types'
 import { newId } from './id'
-import { requestFlush } from './sync'
+import { recipeUid, requestFlush } from './sync'
 
-// Alle Änderungen an Vorrat und Einkaufsliste laufen über diese Funktionen.
+// Alle Änderungen an Vorrat, Einkaufsliste und eigenen Rezepten laufen über diese Funktionen.
 // Sie speichern lokal und merken die Änderung für den WG-Abgleich vor.
 
-type Table = 'items' | 'shopping'
+type Table = 'items' | 'shopping' | 'recipes'
 
 /** Änderungen für den Upload vormerken (nur wenn man in einer WG ist) */
 async function queue(table: Table, uids: (string | undefined)[]) {
@@ -22,6 +22,7 @@ async function queue(table: Table, uids: (string | undefined)[]) {
 export async function queueAll() {
   await queue('items', (await db.items.toArray()).map((i) => i.uid))
   await queue('shopping', (await db.shopping.toArray()).map((e) => e.uid))
+  await queue('recipes', (await db.recipes.toCollection().primaryKeys()).map(recipeUid))
 }
 
 // ---------- Vorrat ----------
@@ -56,4 +57,19 @@ export async function deleteShopping(ids: number[]) {
   const rows = await db.shopping.bulkGet(ids)
   await db.shopping.bulkDelete(ids)
   await queue('shopping', rows.map((r) => r?.uid))
+}
+
+// ---------- Eigene Rezepte ----------
+
+/** Neues oder bearbeitetes Rezept speichern (in der WG für alle sichtbar) */
+export async function saveRecipe(recipe: Recipe) {
+  const s = await getSettings()
+  const row = { ...recipe, createdBy: recipe.createdBy ?? s.memberId }
+  await db.recipes.put(row)
+  await queue('recipes', [recipeUid(row.id)])
+}
+
+export async function deleteRecipe(id: string) {
+  await db.recipes.delete(id)
+  await queue('recipes', [recipeUid(id)])
 }

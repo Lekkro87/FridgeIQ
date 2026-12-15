@@ -34,7 +34,7 @@ export function WgSection() {
           <Row onClick={() => setSheet('beitreten')} leading={<Badge icon={KeyRound} color="bg-[#3B7DD8]" />} title="Einladungscode eingeben" chevron />
         </Group>
         <p className="mt-1.5 px-4 text-[13px] text-muted">
-          In einer WG teilt ihr Vorrat und Einkaufsliste. Bei jedem Produkt steht, wem es gehört.
+          In einer WG teilt ihr Vorrat, Einkaufsliste und eigene Rezepte. Bei jedem Produkt steht, wem es gehört.
         </p>
         <JoinSheet mode={sheet} onClose={() => setSheet(null)} defaultName={settings.name} />
       </section>
@@ -69,7 +69,7 @@ export function WgSection() {
         <Row onClick={leave} leading={<Badge icon={DoorOpen} color="bg-red" />} title={<span className="text-red">WG verlassen</span>} />
       </Group>
       <p className="mt-1.5 px-4 text-[13px] text-muted">
-        Vorrat und Einkaufsliste werden live mit allen geteilt. Alle dürfen alles verbrauchen.
+        Vorrat, Einkaufsliste und eigene Rezepte werden live mit allen geteilt. Alle dürfen alles verbrauchen.
       </p>
     </section>
   )
@@ -111,7 +111,7 @@ export function JoinSheet({ mode, onClose, defaultName, defaultCode = '', onDone
         <InputRow label="Dein Name" value={name} onChange={setName} placeholder="z. B. Justus" maxLength={40} />
       </Group>
       <p className="mt-2 px-4 text-[13px] text-muted">
-        Dein bisheriger Vorrat und deine Einkaufsliste kommen mit in die WG. Du brauchst kein Konto und keine E-Mail.
+        Dein bisheriger Vorrat, deine Einkaufsliste und deine Rezepte kommen mit in die WG. Du brauchst kein Konto und keine E-Mail.
       </p>
       <Button className="mt-5 w-full" disabled={!valid || busy} onClick={submit}>
         {busy ? 'Einen Moment …' : create ? 'WG gründen' : 'Beitreten'}

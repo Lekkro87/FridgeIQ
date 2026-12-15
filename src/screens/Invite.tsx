@@ -29,8 +29,8 @@ export default function Invite() {
       </h1>
       <p className="mt-2 text-[17px] text-muted">
         {already
-          ? 'Vorrat und Einkaufsliste teilst du bereits mit deinen Mitbewohnern.'
-          : 'Ihr teilt euch Vorrat und Einkaufsliste. Bei jedem Produkt steht, wem es gehört.'}
+          ? 'Vorrat, Einkaufsliste und Rezepte teilst du bereits mit deinen Mitbewohnern.'
+          : 'Ihr teilt euch Vorrat, Einkaufsliste und eigene Rezepte. Bei jedem Produkt steht, wem es gehört.'}
       </p>
       <p className="mt-4 rounded-[10px] bg-card px-4 py-2 font-mono text-[20px] tracking-[0.1em]">{formatCode(code)}</p>
 

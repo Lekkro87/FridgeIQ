@@ -1,5 +1,6 @@
 -- FridgeIQ: gemeinsamer WG-Vorrat
 -- Einmal im Supabase-Dashboard unter „SQL Editor“ einfügen und auf „Run“ klicken.
+-- Danach genauso supabase/wg-rezepte.sql ausführen (eigene Rezepte teilen).
 --
 -- Aufbau:
 --   households  eine WG (Name + Einladungscode)

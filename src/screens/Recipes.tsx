@@ -5,7 +5,7 @@ import { RecipeImportSheet } from '../components/RecipeImportSheet'
 import { Button, Chip, EmptyState, FoodIcon, Group, IconButton, PageHeader, Row, SearchField } from '../components/ui'
 import { addDays, todayISO } from '../lib/date'
 import { expiryText } from '../lib/expiry'
-import { useActiveItems, useOwnRecipes } from '../lib/hooks'
+import { useActiveItems, useOwnRecipes, useSettings } from '../lib/hooks'
 import { recipesForItem, suggestRecipes, type RecipeMatch } from '../lib/recipeMatch'
 import type { Recipe } from '../types'
 
@@ -29,6 +29,7 @@ export default function Recipes() {
   const [query, setQuery] = useState('')
   const [importOpen, setImportOpen] = useState(false)
   const own = useOwnRecipes()
+  const inWg = !!useSettings()?.householdId
 
   // „Rezepte dafür finden“: Rezepte für ein bestimmtes Produkt
   const rescueItem = items.find((i) => String(i.id) === params.get('zutat'))
@@ -66,7 +67,12 @@ export default function Recipes() {
         )}
       </div>
       <div className="flex gap-2 overflow-x-auto px-4 py-3">
-        {FILTERS.filter((f) => f.key !== 'eigene' || own.length > 0).map((f) => <Chip key={f.key} active={filter === f.key} onClick={() => setFilter(f.key)}>{f.label}</Chip>)}
+        {FILTERS.filter((f) => f.key !== 'eigene' || own.length > 0).map((f) => (
+          <Chip key={f.key} active={filter === f.key} onClick={() => setFilter(f.key)}>
+            {/* In der WG sind es die Rezepte aller Mitbewohner */}
+            {f.key === 'eigene' && inWg ? 'WG-Rezepte' : f.label}
+          </Chip>
+        ))}
       </div>
 
       {list.length === 0 ? (

@@ -99,7 +99,8 @@ export interface Member {
 /** Noch nicht hochgeladene Änderung (Warteschlange für den WG-Abgleich) */
 export interface OutboxOp {
   seq?: number
-  table: 'items' | 'shopping'
+  table: 'items' | 'shopping' | 'recipes'
+  /** Bei Rezepten: die ID ohne „eigen-“ */
   uid: string
 }
 
@@ -132,4 +133,6 @@ export interface Recipe {
   source?: string
   imageUrl?: string
   createdAt?: string
+  /** In der WG: wer das Rezept hinzugefügt hat (Mitglieds-ID) */
+  createdBy?: string
 }

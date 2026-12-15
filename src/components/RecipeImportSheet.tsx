@@ -1,8 +1,8 @@
 import { FileText, Link2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { db } from '../db/db'
 import { draftToRecipe, importFromUrl, parseRecipeText, type RecipeDraft } from '../lib/recipeImport'
+import { saveRecipe } from '../lib/store'
 import type { Recipe } from '../types'
 import { Field } from './ItemDetailSheet'
 import { Button, Group, Section, Segmented, Sheet, Stepper, useToast } from './ui'
@@ -92,8 +92,8 @@ export function RecipeImportSheet({ open, onClose, initial }: { open: boolean; o
       title, servings, time: Number(time.replace(',', '.')) || 0,
       ingredients: lines(ingText), steps: lines(stepText),
     })
-    const saved = initial ? { ...recipe, id: initial.id, createdAt: initial.createdAt } : recipe
-    await db.recipes.put(saved)
+    const saved = initial ? { ...recipe, id: initial.id, createdAt: initial.createdAt, createdBy: initial.createdBy } : recipe
+    await saveRecipe(saved)
     onClose()
     toast('Rezept gespeichert')
     if (!initial) navigate(`/rezepte/${saved.id}`)

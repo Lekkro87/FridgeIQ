@@ -17,7 +17,7 @@ Zielgruppe: junge Erwachsene, Familien, Studierende/WGs. Personas: Marlene Fink 
 - `react-router` 8 (BrowserRouter; `vercel.json` leitet alle Pfade auf `index.html` um)
 - `vite-plugin-pwa` 2 (Manifest + Service Worker in `vite.config.ts`, precacht auch die `.wasm`-Datei)
 - Dexie 4 + `dexie-react-hooks` (IndexedDB). Die App liest immer lokal; ohne WG gibt es keinen Server und kein Login
-- Supabase (`@supabase/supabase-js` fest auf 2.120.1) nur für den gemeinsamen WG-Vorrat: anonyme Anmeldung (ohne E-Mail), Postgres mit Row Level Security, Realtime. Einrichtung per `supabase/wg-setup.sql` im SQL Editor. Umgebungsvariablen `VITE_SUPABASE_URL` und `VITE_SUPABASE_PUBLISHABLE_KEY` (lokal in `.env.local`, online bei Vercel). Ohne sie läuft die App rein lokal. Im Frontend nur der Publishable Key, nie der Secret Key
+- Supabase (`@supabase/supabase-js` fest auf 2.120.1) nur für den gemeinsamen WG-Vorrat: anonyme Anmeldung (ohne E-Mail), Postgres mit Row Level Security, Realtime. Einrichtung per `supabase/wg-setup.sql`, danach `supabase/wg-rezepte.sql` im SQL Editor. Umgebungsvariablen `VITE_SUPABASE_URL` und `VITE_SUPABASE_PUBLISHABLE_KEY` (lokal in `.env.local`, online bei Vercel). Ohne sie läuft die App rein lokal. Im Frontend nur der Publishable Key, nie der Secret Key
 - Scanner: `barcode-detector` (Ponyfill auf Basis zxing-wasm); die WASM-Datei wird selbst ausgeliefert (`zxing-wasm/reader/zxing_reader.wasm?url`), damit es offline geht
 - Produktdaten: Open Food Facts API v2, Ergebnis wird in Tabelle `products` gecacht
 - Rezept-Import (ohne KI): Vercel Function `api/import.ts` (Web-Handler `export function GET`), lokal über das Vite-Plugin `apiDev` in `vite.config.ts`. Webseiten: JSON-LD `Recipe` aus dem HTML. TikTok: Beschreibung aus den Seitendaten (`__UNIVERSAL_DATA_FOR_REHYDRATION__` → `webapp.video-detail`), weil oEmbed keine Beschreibung mehr liefert. Schutz: nur http/https, Ports 80/443, keine internen Adressen (auch nach Weiterleitungen), 8 s, 3 MB. `vercel.json` leitet `/api/` nicht auf `index.html` um. Typen für `node:dns/promises` in `types/node-dns.d.ts` (statt @types/node)
@@ -34,7 +34,7 @@ Zielgruppe: junge Erwachsene, Familien, Studierende/WGs. Personas: Marlene Fink 
 - `src/components/`: ui.tsx (PageHeader, Section, Group, Row, Button, IconButton, Sheet, FoodIcon, ExpiryPill, Chip, Segmented, SearchField, Stepper, CheckCircle, Toast …), BottomNav, Scanner, AddItemSheet, ItemRow, ItemDetailSheet, InstallHint
 - `src/db/`: db.ts (Dexie-Schema), backup.ts (JSON Export/Import)
 - `src/data/`: recipes.json (45 Rezepte), freshFoods.ts (Schnellauswahl mit Haltbarkeit), categories.ts (Kategorien, Standard-Haltbarkeit, Schätzpreis, OFF-Mapping)
-- `src/lib/`: date.ts, expiry.ts (Ampel), items.ts (Aktionen + Statistik), recipeMatch.ts (Rezept-Abgleich), openFoodFacts.ts, demo.ts, hooks.ts, portions.ts, id.ts (UUID), store.ts (alle Schreibzugriffe auf Vorrat + Liste), sync.ts (WG-Abgleich), supabase.ts, recipeImport.ts (Text/JSON-LD → Rezept-Entwurf)
+- `src/lib/`: date.ts, expiry.ts (Ampel), items.ts (Aktionen + Statistik), recipeMatch.ts (Rezept-Abgleich), openFoodFacts.ts, demo.ts, hooks.ts, portions.ts, id.ts (UUID), store.ts (alle Schreibzugriffe auf Vorrat, Liste und eigene Rezepte), sync.ts (WG-Abgleich), supabase.ts, recipeImport.ts (Text/JSON-LD → Rezept-Entwurf)
 - Rezept-Import-Fenster: `components/RecipeImportSheet.tsx` (Link oder Text → bearbeitbare Vorschau → speichern; auch zum Bearbeiten)
 - WG-Oberfläche: `components/WgSection.tsx` (Einstellungen, Gründen/Beitreten-Sheet), `screens/Invite.tsx` (`/einladung/:code`)
 
@@ -44,13 +44,14 @@ Zielgruppe: junge Erwachsene, Familien, Studierende/WGs. Personas: Marlene Fink 
 - `products`: Barcode-Cache. `diary`: Kalorien-Tagebuch (für Phase 2 schon angelegt). `settings`: eine Zeile mit `id: 'app'`.
 - Version 2: `items`/`shopping` haben `uid` (UUID, eindeutig, = ID in Supabase), dazu `outbox` (Warteschlange zum Hochladen) und `members` (WG-Mitglieder). Item: `ownerId` (Mitglieds-ID, `null` = gemeinsam), `closedBy` (wer verbraucht/weggeworfen hat).
 - Vorrat und Einkaufsliste **nur über `src/lib/store.ts` ändern** (insertItems, updateItem, insertShopping, updateShopping, deleteShopping), sonst kommt die Änderung nicht bei den Mitbewohnern an.
-- Version 3: `recipes` = eigene, importierte Rezepte (ID `eigen-<uuid>`, `own: true`, optional `source`, `imageUrl`). Nur lokal, nicht in der WG geteilt, aber im Backup.
+- Version 3: `recipes` = eigene, importierte Rezepte (ID `eigen-<uuid>`, `own: true`, optional `source`, `imageUrl`, `createdBy` = Mitglieds-ID in der WG). Im Backup. Ändern nur über `saveRecipe`/`deleteRecipe` in `store.ts`.
 - Schemaänderungen immer als neue `db.version(n)` anlegen, nie alte Versionen ändern.
 
 ## WG-Vorrat (Supabase)
-- Tabellen `households` (Name, 12-stelliger Einladungscode), `members`, `items`, `shopping` (Produkt als JSON in `data`). Jeder sieht nur die eigene WG (RLS über `private.my_household_id()`).
+- Tabellen `households` (Name, 12-stelliger Einladungscode), `members`, `items`, `shopping` (Produkt als JSON in `data`), `recipes` (eigene Rezepte, Schlüssel `household_id` + `id` = UUID ohne „eigen-“). Jeder sieht nur die eigene WG (RLS über `private.my_household_id()`).
 - Nie echt löschen: `deleted = true`, weil Supabase gefilterte DELETE-Ereignisse nicht live meldet.
 - Gründen/Beitreten/Verlassen nur über die Funktionen `create_household`, `join_household`, `leave_household`. Höchstens 10 falsche Codes pro Stunde und Konto.
+- Eigene Rezepte gehören allen in der WG (jeder darf bearbeiten/löschen), Anzeige „geteilt von …“. Beim Austreten behält man nur selbst hinzugefügte. Rezepte ohne `createdBy` werden beim nächsten Abgleich nachträglich geteilt (auch wenn beim Hochladen die Tabelle noch fehlte, `PGRST205`).
 - Abgleich: lokal speichern → `outbox` → hochladen; holen beim Start, beim Zurückkehren in die App und live (Realtime). Noch nicht hochgeladene eigene Änderungen gewinnen.
 - iPhone: Safari und die installierte App speichern getrennt, deshalb Code auch zum Eintippen (Einstellungen → „Einladungscode eingeben“).
 

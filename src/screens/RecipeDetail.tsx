@@ -10,9 +10,9 @@ import { findFreshFood } from '../data/freshFoods'
 import { db } from '../db/db'
 import { daysUntil, plural } from '../lib/date'
 import { expiryText } from '../lib/expiry'
-import { useActiveItems } from '../lib/hooks'
+import { useActiveItems, useMembers, useSettings } from '../lib/hooks'
 import { markConsumed } from '../lib/items'
-import { insertShopping } from '../lib/store'
+import { deleteRecipe, insertShopping } from '../lib/store'
 import { scaleAmount } from '../lib/portions'
 import { matchRecipe, normalize, RECIPES } from '../lib/recipeMatch'
 
@@ -21,6 +21,8 @@ export default function RecipeDetail() {
   const navigate = useNavigate()
   const toast = useToast()
   const items = useActiveItems() ?? []
+  const settings = useSettings()
+  const members = useMembers()
   const builtIn = RECIPES.find((r) => r.id === id)
   // Eigene Rezepte liegen in der Datenbank (undefined = lädt noch, null = gibt es nicht)
   const stored = useLiveQuery(async () => (id?.startsWith('eigen-') ? (await db.recipes.get(id)) ?? null : null), [id])
@@ -36,9 +38,13 @@ export default function RecipeDetail() {
   // Quelle nur als normaler Web-Link öffnen
   const sourceUrl = recipe.source && /^https?:\/\//i.test(recipe.source) ? recipe.source : undefined
   const sourceHost = sourceUrl ? new URL(sourceUrl).hostname.replace(/^www\./, '') : ''
+  // In der WG: Rezepte der Mitbewohner zeigen, wer sie geteilt hat
+  const byOther = !!recipe.createdBy && recipe.createdBy !== settings?.memberId
+  const sharedBy = byOther ? members.find((mb) => mb.id === recipe.createdBy)?.name : undefined
   const meta = [
     recipe.time > 0 && `${recipe.time} Min.`, recipe.difficulty, recipe.tags.join(', '),
-    recipe.own && (sourceHost ? `von ${sourceHost}` : 'Eigenes Rezept'),
+    recipe.own && (sourceHost ? `von ${sourceHost}` : !byOther && 'Eigenes Rezept'),
+    sharedBy && `geteilt von ${sharedBy}`,
   ].filter(Boolean).join(' · ')
   const m = matchRecipe(recipe, items)
   const missing = m.found.filter((f) => !f.item && !f.ing.basic)
@@ -67,7 +73,7 @@ export default function RecipeDetail() {
   }
   const remove = async () => {
     if (!window.confirm(`„${recipe.title}“ wirklich löschen?`)) return
-    await db.recipes.delete(recipe.id)
+    await deleteRecipe(recipe.id)
     toast('Rezept gelöscht')
     navigate('/rezepte', { replace: true })
   }

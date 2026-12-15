@@ -1,6 +1,6 @@
 import type { PostgrestError, RealtimeChannel } from '@supabase/supabase-js'
 import { db, getSettings, saveSettings } from '../db/db'
-import type { Item, Member, ShoppingEntry } from '../types'
+import type { Item, Member, Recipe, ShoppingEntry } from '../types'
 import { newId } from './id'
 import { supabase } from './supabase'
 
@@ -11,12 +11,17 @@ import { supabase } from './supabase'
 //  2. Herunterladen: Beim Start, beim Zurückkehren in die App und live (Realtime)
 //     kommen die Änderungen der Mitbewohner in die lokale Datenbank.
 // Gelöscht wird in Supabase nicht wirklich, sondern mit deleted = true markiert.
+// Eigene Rezepte werden genauso geteilt (Tabelle recipes, siehe supabase/wg-rezepte.sql).
 
 type Table = 'items' | 'shopping'
 interface RemoteRow { id: string; data: Record<string, unknown>; deleted: boolean }
 interface HouseholdInfo { household_id: string; name: string; invite_code: string; member_id: string }
 
 const localTable = (t: Table) => db.table<Item | ShoppingEntry, number>(t)
+
+// Eigene Rezepte heißen lokal „eigen-<uuid>“, in Supabase nur „<uuid>“
+export const recipeUid = (id: string) => id.replace(/^eigen-/, '')
+const recipeKey = (uid: string) => `eigen-${uid}`
 
 // ---------- Hochladen ----------
 
@@ -75,13 +80,33 @@ async function flushOnce() {
         console.warn('WG-Abgleich: Änderung konnte nicht gespeichert werden', error)
       }
     }
+    const recipeUids = [...new Set(ops.filter((o) => o.table === 'recipes').map((o) => o.uid))]
+    if (recipeUids.length) {
+      const locals = await db.recipes.bulkGet(recipeUids.map(recipeKey))
+      const rows = recipeUids.map((uid, n) => {
+        const local = locals[n]
+        if (!local) return { id: uid, household_id: s.householdId, data: {}, deleted: true }
+        const { id: _key, ...data } = local
+        return { id: uid, household_id: s.householdId, data, deleted: false }
+      })
+      // Eine Rezept-ID gilt pro WG (Schlüssel aus WG + ID)
+      const { error } = await supabase.from('recipes').upsert(rows, { onConflict: 'household_id,id' })
+      if (error) {
+        if (isTemporary(error)) return
+        console.warn('WG-Abgleich: Rezept konnte nicht gespeichert werden', error)
+        // Tabelle fehlt noch (wg-rezepte.sql nicht ausgeführt): später erneut teilen
+        if (error.code === 'PGRST205' || error.code === '42P01') {
+          await db.recipes.where('id').anyOf(recipeUids.map(recipeKey)).modify((r) => { delete r.createdBy })
+        }
+      }
+    }
     await db.outbox.bulkDelete(ops.map((o) => o.seq!))
   }
 }
 
 // ---------- Herunterladen ----------
 
-async function fetchAll(table: Table, householdId: string): Promise<RemoteRow[]> {
+async function fetchAll(table: Table | 'recipes', householdId: string): Promise<RemoteRow[]> {
   const rows: RemoteRow[] = []
   // Supabase liefert höchstens 1000 Zeilen auf einmal → seitenweise laden
   for (let from = 0; ; from += 1000) {
@@ -125,6 +150,34 @@ async function applyRows(table: Table, rows: RemoteRow[], complete: boolean) {
   })
 }
 
+/** Wie applyRows, für eigene Rezepte (lokaler Schlüssel „eigen-<uuid>“) */
+async function applyRecipes(rows: RemoteRow[], complete: boolean) {
+  const pending = new Set((await db.outbox.toArray()).filter((o) => o.table === 'recipes').map((o) => o.uid))
+  await db.transaction('rw', db.recipes, async () => {
+    const seen = new Set<string>()
+    for (const r of rows) {
+      seen.add(r.id)
+      if (pending.has(r.id)) continue
+      if (r.deleted) await db.recipes.delete(recipeKey(r.id))
+      else await db.recipes.put({ ...(r.data as unknown as Recipe), id: recipeKey(r.id), own: true })
+    }
+    if (complete) {
+      const keys = await db.recipes.toCollection().primaryKeys()
+      await db.recipes.bulkDelete(keys.filter((k) => !seen.has(recipeUid(k)) && !pending.has(recipeUid(k))))
+    }
+  })
+}
+
+/** Rezepte, die noch nie geteilt wurden (gespeichert vor dem WG-Teilen), jetzt teilen */
+async function shareUnsharedRecipes(memberId: string) {
+  await db.transaction('rw', db.recipes, db.outbox, async () => {
+    const unshared = await db.recipes.filter((r) => !r.createdBy).toArray()
+    if (!unshared.length) return
+    for (const r of unshared) await db.recipes.update(r.id, { createdBy: memberId })
+    await db.outbox.bulkAdd(unshared.map((r) => ({ table: 'recipes' as const, uid: recipeUid(r.id) })))
+  })
+}
+
 async function refreshMembers(householdId: string): Promise<Member[]> {
   const { data, error } = await supabase!.from('members').select('id, name, created_at')
     .eq('household_id', householdId).order('created_at')
@@ -153,9 +206,19 @@ export async function pull() {
     if (hh && (hh.name !== s.householdName || hh.invite_code !== s.inviteCode)) {
       await saveSettings({ householdName: hh.name, inviteCode: hh.invite_code })
     }
-    const [items, shopping] = await Promise.all([fetchAll('items', s.householdId), fetchAll('shopping', s.householdId)])
+    const [items, shopping, recipes] = await Promise.all([
+      fetchAll('items', s.householdId), fetchAll('shopping', s.householdId),
+      // Fehlt die Rezept-Tabelle noch (wg-rezepte.sql nicht ausgeführt), klappt der Rest trotzdem
+      fetchAll('recipes', s.householdId).catch((e) => { console.warn('WG-Rezepte nicht geladen', e); return null }),
+    ])
     await applyRows('items', items, true)
     await applyRows('shopping', shopping, true)
+    if (recipes) {
+      // Erst vormerken, sonst würden sie beim Abgleich als „gelöscht“ entfernt
+      if (s.memberId) await shareUnsharedRecipes(s.memberId)
+      await applyRecipes(recipes, true)
+      requestFlush()
+    }
   } catch (e) {
     console.warn('WG-Abgleich fehlgeschlagen, nächster Versuch später', e)
   }
@@ -176,6 +239,9 @@ function subscribe(householdId: string) {
     .channel(`wg-${householdId}`)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'items', filter }, apply('items'))
     .on('postgres_changes', { event: '*', schema: 'public', table: 'shopping', filter }, apply('shopping'))
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'recipes', filter }, (p) => {
+      if ('id' in p.new) void applyRecipes([p.new as RemoteRow], false)
+    })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'members', filter }, () => void refreshMembers(householdId).catch(() => {}))
     // Austritte meldet Supabase nicht gefiltert (nur mit der ID): prüfen, ob es jemand aus unserer WG war
     .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'members' }, async (p) => {
@@ -257,18 +323,22 @@ async function connect(info: HouseholdInfo, memberName: string) {
   if (!sameHousehold) {
     // Dein bisheriger Vorrat und deine Liste kommen mit. Neue IDs, damit nichts mit
     // einer früheren WG kollidiert. Was noch niemandem gehört, gehört dir.
-    await db.transaction('rw', [db.items, db.shopping, db.outbox], async () => {
+    await db.transaction('rw', [db.items, db.shopping, db.recipes, db.outbox], async () => {
       await db.outbox.clear()
       await db.items.toCollection().modify((i) => {
         i.uid = newId()
         if (i.ownerId === undefined) i.ownerId = info.member_id
       })
       await db.shopping.toCollection().modify((e) => { e.uid = newId() })
+      // Deine eigenen Rezepte teilst du mit der WG
+      await db.recipes.toCollection().modify((r) => { r.createdBy ??= info.member_id })
       const items = await db.items.toArray()
       const shopping = await db.shopping.toArray()
+      const recipes = await db.recipes.toArray()
       await db.outbox.bulkAdd([
         ...items.map((i) => ({ table: 'items' as const, uid: i.uid! })),
         ...shopping.map((e) => ({ table: 'shopping' as const, uid: e.uid! })),
+        ...recipes.map((r) => ({ table: 'recipes' as const, uid: recipeUid(r.id) })),
       ])
     })
   }
@@ -280,14 +350,14 @@ async function connect(info: HouseholdInfo, memberName: string) {
   await pull()
 }
 
-/** Lokal aus der WG austreten: eigene und gemeinsame Sachen behältst du */
+/** Lokal aus der WG austreten: eigene und gemeinsame Sachen und deine Rezepte behältst du */
 async function disconnectLocal() {
   const s = await getSettings()
   if (channel && supabase) {
     void supabase.removeChannel(channel)
     channel = null
   }
-  await db.transaction('rw', [db.items, db.outbox, db.members], async () => {
+  await db.transaction('rw', [db.items, db.recipes, db.outbox, db.members], async () => {
     await db.outbox.clear()
     await db.members.clear()
     await db.items.filter((i) => !!i.ownerId && i.ownerId !== s.memberId).delete()
@@ -295,6 +365,8 @@ async function disconnectLocal() {
       delete i.ownerId
       delete i.closedBy
     })
+    await db.recipes.filter((r) => !!r.createdBy && r.createdBy !== s.memberId).delete()
+    await db.recipes.toCollection().modify((r) => { delete r.createdBy })
   })
   await saveSettings({ householdId: undefined, householdName: undefined, inviteCode: undefined, memberId: undefined })
 }
