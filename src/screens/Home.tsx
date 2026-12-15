@@ -47,7 +47,7 @@ export default function Home() {
         <div className="flex items-start justify-between gap-3 pt-3">
           <div className="min-w-0">
             <p className="text-[15px] text-white/70">{today()}</p>
-            <h1 className="truncate text-[30px] font-bold leading-tight tracking-tight">{greeting(settings?.name)}</h1>
+            <h1 className="text-[30px] font-bold leading-tight tracking-tight [overflow-wrap:anywhere]">{greeting(settings?.name)}</h1>
           </div>
           <Link to="/einstellungen" aria-label="Einstellungen"
             className="mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/15 active:bg-white/25">
