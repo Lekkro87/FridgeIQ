@@ -19,7 +19,7 @@ Zielgruppe: junge Erwachsene, Familien, Studierende/WGs. Personas: Marlene Fink 
 - Dexie 4 + `dexie-react-hooks` (IndexedDB, alles lokal, kein Login/Server)
 - Scanner: `barcode-detector` (Ponyfill auf Basis zxing-wasm); die WASM-Datei wird selbst ausgeliefert (`zxing-wasm/reader/zxing_reader.wasm?url`), damit es offline geht
 - Produktdaten: Open Food Facts API v2, Ergebnis wird in Tabelle `products` gecacht
-- Hosting: GitHub + Vercel (HTTPS nötig für die Kamera am iPhone)
+- Hosting: GitHub `Lekkro87/FridgeIQ` + Vercel-Projekt `fridge-iq/fridgeiq`, live unter https://fridgeiq-inky.vercel.app (HTTPS nötig für die Kamera am iPhone). Jeder Push auf `main` veröffentlicht automatisch. `vercel.json` legt Vite-Preset und Ausgabeordner `dist` fest (ohne das sucht Vercel nach `build/` und der Deploy scheitert).
 - Projekt liegt bewusst **nicht** in OneDrive (`C:\Projekte\FridgeIQ`), wegen `node_modules`.
 
 ## Befehle

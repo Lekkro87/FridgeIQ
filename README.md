@@ -3,6 +3,8 @@
 **SCAN. PLAN. ENJOY.**
 Weniger Lebensmittelverschwendung, mehr Geld sparen.
 
+**Live:** https://fridgeiq-inky.vercel.app
+
 FridgeIQ ist eine Handy-App (Progressive Web App) für alle, die nichts mehr wegwerfen wollen: Lebensmittel scannen, die App merkt sich das Ablaufdatum, warnt rechtzeitig und schlägt Rezepte vor, die genau das verwenden, was bald schlecht wird.
 
 ## Was die App kann (Version 1 / MVP)
