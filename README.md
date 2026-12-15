@@ -9,7 +9,7 @@ FridgeIQ ist eine Handy-App (Progressive Web App) für alle, die nichts mehr weg
 
 - **Scannen**: Barcode mit der Handykamera scannen. Name, Bild, Marke und Nährwerte kommen automatisch von [Open Food Facts](https://world.openfoodfacts.org). Barcode auch eintippbar.
 - **Frische Lebensmittel** ohne Barcode (Tomaten, Salat, Fleisch vom Markt …) mit einem Tipp hinzufügen, inklusive typischer Haltbarkeit.
-- **Mein Kühlschrank**: alle Produkte nach Ablaufdatum sortiert, mit Ampel (🟢 lange haltbar, 🟡 1–3 Tage, 🔴 heute fällig). Filter nach Kühlschrank / Gefrierschrank / Vorratsschrank. „Verbraucht ✅“ oder „Weggeworfen 🗑️“.
+- **Mein Vorrat**: alle Produkte nach Ablaufdatum sortiert, mit Ampel (🟢 lange haltbar, 🟡 1–3 Tage, 🔴 heute fällig). Filter nach Kühlschrank / Gefrierschrank / Vorratsschrank. „Verbraucht ✅“ oder „Weggeworfen 🗑️“.
 - **Rette es!**: zu jedem bald ablaufenden Produkt passende Rezepte.
 - **42 Rezepte** (österreichische Küche, Studentengerichte, Familie, Mealprep, vegetarisch, High-Protein) mit Anzeige „Du hast 5 von 7 Zutaten“, Kochvideo-Suche und „Gekocht!“-Knopf.
 - **Einkaufsliste**: nach Kategorien sortiert, fehlende Rezeptzutaten mit einem Tipp hinzufügen, Gekauftes direkt in den Kühlschrank übernehmen. Hinweis, wenn du etwas noch zu Hause hast.
@@ -19,7 +19,7 @@ FridgeIQ ist eine Handy-App (Progressive Web App) für alle, die nichts mehr weg
 
 ## Lokal starten
 
-Voraussetzung: [Node.js](https://nodejs.org) (Version 20 oder neuer).
+Voraussetzung: [Node.js](https://nodejs.org) (Version 22 oder neuer).
 
 ```powershell
 npm install
