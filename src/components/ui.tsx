@@ -37,7 +37,7 @@ export function Section({ title, titleClass = '', action, onAction, children, cl
 
 /** Weiße Fläche mit runden Ecken (für Listen und Inhalte) */
 export function Group({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`overflow-hidden rounded-2xl bg-card ${className}`}>{children}</div>
+  return <div className={`overflow-hidden rounded-[20px] bg-card ${className}`}>{children}</div>
 }
 
 /**

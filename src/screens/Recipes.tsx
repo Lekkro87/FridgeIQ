@@ -97,10 +97,15 @@ export default function Recipes() {
 }
 
 /** Eine Zeile in der Rezeptliste: Emoji, Titel, Zeit/kcal und wie viel schon da ist */
+/** Namen der Zutaten aus dem Vorrat, die in den nächsten 3 Tagen ablaufen */
+function rescuedNames(m: RecipeMatch) {
+  const soon = addDays(todayISO(), 3)
+  return [...new Set(m.found.filter((f) => f.item && f.item.expiryDate <= soon).map((f) => f.item!.name))]
+}
+
 export function RecipeRow({ match: m }: { match: RecipeMatch }) {
   const navigate = useNavigate()
-  const soon = addDays(todayISO(), 3)
-  const urgentUsed = [...new Set(m.found.filter((f) => f.item && f.item.expiryDate <= soon).map((f) => f.item!.name))]
+  const urgentUsed = rescuedNames(m)
   const complete = m.have === m.total
   // Zeit und kcal nur zeigen, wenn bekannt (bei importierten Rezepten fehlen sie oft)
   const facts = [m.recipe.time > 0 && `${m.recipe.time} Min.`, m.recipe.kcal > 0 && `${m.recipe.kcal} kcal`].filter(Boolean)
@@ -123,11 +128,34 @@ export function RecipeRow({ match: m }: { match: RecipeMatch }) {
   )
 }
 
-/** Rezeptbild (bei importierten Rezepten) oder Emoji */
-function RecipeThumb({ recipe }: { recipe: Recipe }) {
+/** Große Rezeptkarte mit Foto (Startseite, waagrecht scrollbar) */
+export function RecipeCard({ match: m }: { match: RecipeMatch }) {
+  const navigate = useNavigate()
+  const rescued = rescuedNames(m)
+  const complete = m.have === m.total
+  const facts = [m.recipe.time > 0 && `${m.recipe.time} Min.`, complete ? 'alles da' : `${m.have} von ${m.total} da`].filter(Boolean)
+  return (
+    <button onClick={() => navigate(`/rezepte/${m.recipe.id}`)}
+      className="w-[224px] shrink-0 snap-start overflow-hidden rounded-[22px] bg-card text-left transition-transform active:scale-[0.98]">
+      <RecipeImage recipe={m.recipe} className="h-[132px] w-full" emojiClass="text-[60px]" />
+      <div className="min-h-[86px] px-3.5 pb-3.5 pt-3">
+        <p className="line-clamp-2 text-[16px] font-semibold leading-snug">{m.recipe.title}</p>
+        <p className="truncate text-[13px] text-muted">{facts.join(' · ')}</p>
+        {rescued.length > 0 && <p className="truncate text-[13px] font-medium text-amber">Rettet {rescued.join(', ')}</p>}
+      </div>
+    </button>
+  )
+}
+
+/** Rezeptbild oder, wenn es keins gibt (oder es nicht lädt), das Emoji auf grauem Grund */
+export function RecipeImage({ recipe, className, emojiClass }: { recipe: Recipe; className: string; emojiClass: string }) {
   const [broken, setBroken] = useState(false)
   if (recipe.imageUrl && !broken) {
-    return <img src={recipe.imageUrl} alt="" onError={() => setBroken(true)} className="h-12 w-12 shrink-0 rounded-[12px] bg-bg object-cover" />
+    return <img src={recipe.imageUrl} alt="" loading="lazy" onError={() => setBroken(true)} className={`shrink-0 bg-fill object-cover ${className}`} />
   }
-  return <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[12px] bg-bg text-[30px] leading-none">{recipe.emoji}</span>
+  return <span className={`grid shrink-0 place-items-center bg-fill leading-none ${className} ${emojiClass}`}>{recipe.emoji}</span>
+}
+
+function RecipeThumb({ recipe }: { recipe: Recipe }) {
+  return <RecipeImage recipe={recipe} className="h-14 w-14 rounded-[14px]" emojiClass="text-[32px]" />
 }

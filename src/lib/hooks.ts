@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useEffect } from 'react'
 import { db, DEFAULT_SETTINGS } from '../db/db'
 import type { Item, Member, Recipe, Settings } from '../types'
 
@@ -36,4 +37,15 @@ export function ownerName(ownerId: string | null | undefined, members: Member[])
   if (ownerId === null) return 'Gemeinsam'
   if (!ownerId || !members.length) return undefined
   return members.find((m) => m.id === ownerId)?.name ?? 'ehem. Mitbewohner'
+}
+
+/** Farbe der Statusleiste (iPhone/Safari) für diese Seite setzen, beim Verlassen zurück */
+export function useThemeColor(color: string) {
+  useEffect(() => {
+    const meta = document.querySelector('meta[name="theme-color"]')
+    if (!meta) return
+    const before = meta.getAttribute('content')
+    meta.setAttribute('content', color)
+    return () => { if (before) meta.setAttribute('content', before) }
+  }, [color])
 }

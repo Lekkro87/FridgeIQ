@@ -1,14 +1,17 @@
-import { Carrot, ChefHat, ScanLine, Settings, TriangleAlert } from 'lucide-react'
+import { Carrot, ChefHat, Leaf, ScanLine, Settings, TriangleAlert, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ItemDetailSheet } from '../components/ItemDetailSheet'
 import { formatQty } from '../components/ItemRow'
-import { Button, ExpiryPill, FoodIcon, Group, IconButton, PageHeader, Row, Section } from '../components/ui'
+import { ExpiryPill, FoodIcon, Group, Row, Section } from '../components/ui'
 import { formatEuro, plural } from '../lib/date'
-import { ownerName, useActiveItems, useAllItems, useMembers, useOwnRecipes, useSettings } from '../lib/hooks'
+import { ownerName, useActiveItems, useAllItems, useMembers, useOwnRecipes, useSettings, useThemeColor } from '../lib/hooks'
 import { isOverdueOrToday, urgentItems, weekStats } from '../lib/items'
 import { suggestRecipes } from '../lib/recipeMatch'
-import { RecipeRow } from './Recipes'
+import { RecipeCard } from './Recipes'
+
+// Farbe des grünen Kopfbereichs (= brand-dark), auch für die Statusleiste am iPhone
+const HEADER_GREEN = '#166437'
 
 function greeting(name?: string) {
   const h = new Date().getHours()
@@ -25,33 +28,49 @@ export default function Home() {
   const members = useMembers()
   const navigate = useNavigate()
   const [selectedId, setSelectedId] = useState<number>()
+  useThemeColor(HEADER_GREEN)
 
   const overdue = items.filter(isOverdueOrToday)
   const urgent = urgentItems(items).slice(0, 5)
   const stats = weekStats(all)
+  // Rettungsquote: Anteil der verbrauchten an allen erledigten Produkten dieser Woche
+  const closed = stats.rescuedCount + stats.wastedCount
+  const quote = closed ? `${Math.round((stats.rescuedCount / closed) * 100)} %` : '–'
   const ownRecipes = useOwnRecipes()
-  const recipes = suggestRecipes(items, ownRecipes).filter((m) => m.have > 0).slice(0, 3)
+  const recipes = suggestRecipes(items, ownRecipes).filter((m) => m.have > 0).slice(0, 6)
   const selected = items.find((i) => i.id === selectedId) ?? null
 
   return (
     <div>
-      <PageHeader
-        title={greeting(settings?.name)}
-        subtitle={today()}
-        right={<Link to="/einstellungen"><IconButton icon={Settings} label="Einstellungen" /></Link>}
-      />
-
-      <div className="space-y-7">
-        {/* Wochenbilanz */}
-        <div className="px-4">
-          <Group className="grid grid-cols-3 divide-x divide-line py-3.5 text-center">
-            <Stat value={String(stats.rescuedCount)} label="gerettet" accent />
-            <Stat value={formatEuro(stats.rescuedValue)} label="gespart" />
-            <Stat value={String(items.length)} label="im Vorrat" />
-          </Group>
-          <p className="mt-1.5 px-1 text-[13px] text-muted">Diese Woche</p>
+      {/* Grüner Kopfbereich: Begrüßung und Wochenbilanz */}
+      <header className="pt-safe bg-brand-dark px-5 pb-14 text-white">
+        <div className="flex items-start justify-between gap-3 pt-3">
+          <div className="min-w-0">
+            <p className="text-[15px] text-white/70">{today()}</p>
+            <h1 className="truncate text-[30px] font-bold leading-tight tracking-tight">{greeting(settings?.name)}</h1>
+          </div>
+          <Link to="/einstellungen" aria-label="Einstellungen"
+            className="mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/15 active:bg-white/25">
+            <Settings size={19} strokeWidth={2.2} />
+          </Link>
         </div>
 
+        <p className="mt-7 flex items-center gap-1.5 text-[15px] font-medium text-white/75">
+          <Leaf size={16} strokeWidth={2.4} /> Diese Woche gerettet
+        </p>
+        <p className="mt-1 flex items-baseline gap-2">
+          <span className="text-[54px] font-bold leading-none tracking-tight tabular-nums">{stats.rescuedCount}</span>
+          <span className="text-[19px] font-semibold text-white/80">Lebensmittel</span>
+        </p>
+        <div className="mt-5 grid grid-cols-3 gap-2">
+          <HeaderStat value={formatEuro(stats.rescuedValue)} label="gespart" />
+          <HeaderStat value={String(items.length)} label="im Vorrat" />
+          <HeaderStat value={quote} label="Rettungsquote" />
+        </div>
+      </header>
+
+      {/* Inhalt auf heller Fläche, die über den grünen Bereich ragt */}
+      <div className="relative -mt-8 space-y-7 rounded-t-[30px] bg-bg pt-5">
         {/* Warnung bei heute fälligen / abgelaufenen Produkten */}
         {overdue.length > 0 && (
           <div className="px-4">
@@ -68,9 +87,9 @@ export default function Home() {
         )}
 
         {/* Schnellaktionen */}
-        <div className="flex gap-2.5 px-4">
-          <Button icon={ScanLine} className="flex-1" onClick={() => navigate('/scan')}>Einkauf scannen</Button>
-          <Button variant="plain" icon={Carrot} onClick={() => navigate('/scan?modus=frisch')}>Frisches</Button>
+        <div className="grid grid-cols-2 gap-3 px-4">
+          <ActionTile icon={ScanLine} title="Einkauf scannen" caption="Barcode und Ablaufdatum" onClick={() => navigate('/scan')} primary />
+          <ActionTile icon={Carrot} title="Frisches" caption="Obst, Gemüse, Fleisch" onClick={() => navigate('/scan?modus=frisch')} />
         </div>
 
         {/* Läuft bald ab */}
@@ -98,10 +117,12 @@ export default function Home() {
           )}
         </Section>
 
-        {/* Rezeptideen */}
+        {/* Rezeptideen als Karten mit Foto */}
         {recipes.length > 0 && (
           <Section title="Heute kochen" action="Mehr" onAction={() => navigate('/rezepte')}>
-            <Group>{recipes.map((m) => <RecipeRow key={m.recipe.id} match={m} />)}</Group>
+            <div className="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1">
+              {recipes.map((m) => <RecipeCard key={m.recipe.id} match={m} />)}
+            </div>
           </Section>
         )}
       </div>
@@ -111,11 +132,27 @@ export default function Home() {
   )
 }
 
-function Stat({ value, label, accent }: { value: string; label: string; accent?: boolean }) {
+function HeaderStat({ value, label }: { value: string; label: string }) {
   return (
-    <div className="px-1">
-      <p className={`truncate text-[22px] font-bold tabular-nums tracking-tight ${accent ? 'text-brand' : ''}`}>{value}</p>
-      <p className="text-[13px] text-muted">{label}</p>
+    <div className="rounded-[16px] bg-white/12 px-3 py-2.5">
+      <p className="truncate text-[18px] font-bold leading-tight tabular-nums">{value}</p>
+      <p className="truncate text-[12px] font-medium text-white/70">{label}</p>
     </div>
+  )
+}
+
+/** Große Schaltfläche mit Icon-Quadrat, Titel und kurzer Erklärung */
+function ActionTile({ icon: Icon, title, caption, onClick, primary }: {
+  icon: LucideIcon; title: string; caption: string; onClick: () => void; primary?: boolean
+}) {
+  return (
+    <button onClick={onClick}
+      className={`flex flex-col items-start rounded-[22px] p-4 text-left transition-transform active:scale-[0.98] ${primary ? 'bg-brand text-white' : 'bg-card'}`}>
+      <span className={`grid h-10 w-10 place-items-center rounded-[12px] ${primary ? 'bg-white/20' : 'bg-brand text-white'}`}>
+        <Icon size={22} strokeWidth={2.2} />
+      </span>
+      <span className="mt-4 text-[17px] font-semibold leading-tight">{title}</span>
+      <span className={`mt-0.5 text-[13px] ${primary ? 'text-white/80' : 'text-muted'}`}>{caption}</span>
+    </button>
   )
 }
