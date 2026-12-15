@@ -1,0 +1,70 @@
+import { CATEGORIES } from '../data/categories'
+import { db } from '../db/db'
+import type { CategoryKey, Item, Location, ShoppingEntry } from '../types'
+import { addDays, todayISO } from './date'
+
+// Beispieldaten für die Präsentation: ein gut gefüllter Kühlschrank mit ein paar Dringlichkeiten.
+type Demo = [name: string, emoji: string, cat: CategoryKey, days: number, qty: number, unit: string, loc?: Location, kcal?: number]
+
+const DEMO_ITEMS: Demo[] = [
+  ['Joghurt Natur', '🥣', 'milch', 0, 2, 'Stk', undefined, 66],
+  ['Hühnerbrust', '🍗', 'fleisch', 1, 300, 'g', undefined, 110],
+  ['Spinat', '🌿', 'gemuese', 1, 200, 'g'],
+  ['Tomaten', '🍅', 'gemuese', 2, 5, 'Stk', 'vorrat'],
+  ['Bananen', '🍌', 'obst', 2, 3, 'Stk', 'vorrat'],
+  ['Feta', '🧀', 'kaese', 3, 200, 'g', undefined, 264],
+  ['Milch', '🥛', 'milch', 4, 1, 'l', undefined, 64],
+  ['Paprika', '🫑', 'gemuese', 5, 2, 'Stk'],
+  ['Zucchini', '🥒', 'gemuese', 6, 1, 'Stk'],
+  ['Eier', '🥚', 'eier', 14, 6, 'Stk'],
+  ['Gouda', '🧀', 'kaese', 18, 250, 'g', undefined, 356],
+  ['Butter', '🧈', 'milch', 25, 1, 'Stk'],
+  ['Zwiebeln', '🧅', 'gemuese', 30, 4, 'Stk', 'vorrat'],
+  ['Kartoffeln', '🥔', 'gemuese', 25, 1, 'kg', 'vorrat'],
+  ['Spaghetti', '🍝', 'trocken', 300, 500, 'g', 'vorrat', 359],
+  ['Reis', '🍚', 'trocken', 400, 1, 'kg', 'vorrat', 350],
+  ['Passierte Tomaten', '🥫', 'konserven', 200, 1, 'Pkg', 'vorrat'],
+  ['Tiefkühl-Erbsen', '🫛', 'tiefkuehl', 120, 450, 'g', 'gefrierschrank'],
+]
+
+export async function loadDemoData() {
+  const today = todayISO()
+  const now = new Date()
+  const items: Item[] = DEMO_ITEMS.map(([name, emoji, category, days, quantity, unit, loc, kcal]) => ({
+    name, emoji, category, quantity, unit,
+    location: loc ?? CATEGORIES[category].location,
+    expiryDate: addDays(today, days),
+    addedAt: new Date(now.getTime() - 3 * 86_400_000).toISOString(),
+    price: CATEGORIES[category].price,
+    nutrition: kcal ? { kcal } : undefined,
+    status: 'aktiv',
+  }))
+
+  // Ein paar bereits gerettete / weggeworfene Produkte für die Statistik
+  const closed: [string, string, CategoryKey, 'verbraucht' | 'weggeworfen'][] = [
+    ['Salat', '🥬', 'gemuese', 'verbraucht'],
+    ['Brot', '🍞', 'brot', 'verbraucht'],
+    ['Erdbeeren', '🍓', 'obst', 'verbraucht'],
+    ['Schinken', '🥓', 'fleisch', 'verbraucht'],
+    ['Topfen', '🥣', 'milch', 'verbraucht'],
+    ['Gurke', '🥒', 'gemuese', 'weggeworfen'],
+  ]
+  for (const [name, emoji, category, status] of closed) {
+    items.push({
+      name, emoji, category, quantity: 1, unit: 'Stk', location: CATEGORIES[category].location,
+      expiryDate: addDays(today, 1), addedAt: now.toISOString(), price: CATEGORIES[category].price,
+      status, closedAt: now.toISOString(),
+    })
+  }
+
+  const shopping: ShoppingEntry[] = [
+    ['Haferflocken', 'trocken'], ['Kokosmilch', 'konserven'], ['Brokkoli', 'gemuese'], ['Joghurt', 'milch'],
+  ].map(([name, category]) => ({
+    name, category: category as CategoryKey, checked: false, source: 'manuell', createdAt: now.toISOString(),
+  }))
+
+  await db.transaction('rw', db.items, db.shopping, async () => {
+    await db.items.bulkAdd(items)
+    await db.shopping.bulkAdd(shopping)
+  })
+}

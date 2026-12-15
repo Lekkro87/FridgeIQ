@@ -1,0 +1,55 @@
+# FridgeIQ 🍅🧊
+
+**SCAN. PLAN. ENJOY.**
+Weniger Lebensmittelverschwendung, mehr Geld sparen.
+
+FridgeIQ ist eine Handy-App (Progressive Web App) für alle, die nichts mehr wegwerfen wollen: Lebensmittel scannen, die App merkt sich das Ablaufdatum, warnt rechtzeitig und schlägt Rezepte vor, die genau das verwenden, was bald schlecht wird.
+
+## Was die App kann (Version 1 / MVP)
+
+- **Scannen**: Barcode mit der Handykamera scannen. Name, Bild, Marke und Nährwerte kommen automatisch von [Open Food Facts](https://world.openfoodfacts.org). Barcode auch eintippbar.
+- **Frische Lebensmittel** ohne Barcode (Tomaten, Salat, Fleisch vom Markt …) mit einem Tipp hinzufügen, inklusive typischer Haltbarkeit.
+- **Mein Kühlschrank**: alle Produkte nach Ablaufdatum sortiert, mit Ampel (🟢 lange haltbar, 🟡 1–3 Tage, 🔴 heute fällig). Filter nach Kühlschrank / Gefrierschrank / Vorratsschrank. „Verbraucht ✅“ oder „Weggeworfen 🗑️“.
+- **Rette es!**: zu jedem bald ablaufenden Produkt passende Rezepte.
+- **42 Rezepte** (österreichische Küche, Studentengerichte, Familie, Mealprep, vegetarisch, High-Protein) mit Anzeige „Du hast 5 von 7 Zutaten“, Kochvideo-Suche und „Gekocht!“-Knopf.
+- **Einkaufsliste**: nach Kategorien sortiert, fehlende Rezeptzutaten mit einem Tipp hinzufügen, Gekauftes direkt in den Kühlschrank übernehmen. Hinweis, wenn du etwas noch zu Hause hast.
+- **Statistik**: Produkte im Kühlschrank, diese Woche gerettet, gespartes Geld.
+- **Offline nutzbar**, alle Daten bleiben auf dem Handy (kein Konto nötig). Backup als Datei in den Einstellungen.
+- **Demo-Modus** in den Einstellungen für Präsentationen.
+
+## Lokal starten
+
+Voraussetzung: [Node.js](https://nodejs.org) (Version 20 oder neuer).
+
+```powershell
+npm install
+npm run dev
+```
+
+Dann im Browser http://localhost:5173 öffnen. Die Handy-Ansicht bekommst du in Chrome mit F12 → Geräte-Symbol.
+
+Weitere Befehle:
+
+| Befehl | Was er macht |
+|---|---|
+| `npm run build` | Prüft den Code und erstellt die fertige App im Ordner `dist/` |
+| `npm run preview` | Startet die fertige App lokal zum Testen |
+| `npm run icons` | Erzeugt die App-Icons neu |
+
+## Aufs iPhone bringen
+
+Die Kamera funktioniert am iPhone nur über eine sichere **https**-Adresse. Deshalb veröffentlichen wir die App kostenlos auf **Vercel**:
+
+1. Projekt auf **GitHub** hochladen.
+2. Auf [vercel.com](https://vercel.com) mit dem GitHub-Konto anmelden → **Add New → Project** → das Repository `FridgeIQ` importieren → **Deploy**. Vercel erkennt Vite automatisch.
+3. Nach ca. einer Minute bekommst du einen Link wie `https://fridgeiq.vercel.app`.
+4. Den Link am iPhone in **Safari** öffnen → **Teilen ⬆️** → **„Zum Home-Bildschirm“** → **Hinzufügen**.
+5. FridgeIQ hat jetzt ein eigenes Icon und startet im Vollbild wie eine echte App. 🎉
+
+Jeder `git push` auf GitHub veröffentlicht automatisch eine neue Version.
+
+## Technik
+
+Vite · React · TypeScript · Tailwind CSS · lucide-react (Icons) · Fraunces & Plus Jakarta Sans (Schriften) · vite-plugin-pwa · Dexie (IndexedDB) · barcode-detector (ZXing) · Open Food Facts API
+
+Die Nährwerte der Rezepte sind Schätzwerte. Produktdaten: © Open Food Facts, Lizenz ODbL.

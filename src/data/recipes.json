@@ -1,0 +1,759 @@
+[
+  {
+    "id": "spaghetti-pomodoro", "title": "Spaghetti Pomodoro", "emoji": "🍝", "time": 20, "difficulty": "leicht", "servings": 2,
+    "kcal": 540, "protein": 18, "carbs": 92, "fat": 11, "tags": ["vegetarisch", "schnell", "günstig"],
+    "ingredients": [
+      { "name": "Spaghetti", "amount": "200 g", "match": "spaghetti|nudel|pasta|penne|fusilli" },
+      { "name": "Tomaten", "amount": "4 Stk", "match": "tomate|passata|passiert" },
+      { "name": "Knoblauch", "amount": "1 Zehe", "match": "knoblauch" },
+      { "name": "Parmesan", "amount": "30 g", "match": "parmesan|grana|hartkaese" },
+      { "name": "Olivenöl", "amount": "2 EL", "match": "oel", "basic": true },
+      { "name": "Salz & Pfeffer", "amount": "nach Geschmack", "match": "salz", "basic": true }
+    ],
+    "steps": [
+      "Spaghetti in reichlich Salzwasser al dente kochen.",
+      "Tomaten würfeln, Knoblauch fein hacken.",
+      "Knoblauch in Olivenöl kurz anbraten, Tomaten dazugeben und 10 Minuten einköcheln lassen. Salzen und pfeffern.",
+      "Nudeln abgießen, mit der Sauce mischen und mit Parmesan servieren."
+    ]
+  },
+  {
+    "id": "spaghetti-bolognese", "title": "Spaghetti Bolognese", "emoji": "🍝", "time": 40, "difficulty": "leicht", "servings": 4,
+    "kcal": 650, "protein": 33, "carbs": 80, "fat": 21, "tags": ["Familie", "Mealprep"],
+    "ingredients": [
+      { "name": "Spaghetti", "amount": "400 g", "match": "spaghetti|nudel|pasta|penne" },
+      { "name": "Faschiertes", "amount": "400 g", "match": "faschiert|hackfleisch|hack" },
+      { "name": "Passierte Tomaten", "amount": "500 g", "match": "passata|passiert|tomate" },
+      { "name": "Zwiebel", "amount": "1 Stk", "match": "zwiebel" },
+      { "name": "Karotte", "amount": "1 Stk", "match": "karotte|moehre" },
+      { "name": "Knoblauch", "amount": "1 Zehe", "match": "knoblauch" },
+      { "name": "Öl, Salz, Pfeffer, Oregano", "amount": "nach Geschmack", "match": "oel", "basic": true }
+    ],
+    "steps": [
+      "Zwiebel, Karotte und Knoblauch fein würfeln.",
+      "Faschiertes in Öl krümelig anbraten, Gemüse dazugeben und 3 Minuten mitbraten.",
+      "Tomaten dazugeben, würzen und mindestens 20 Minuten leise köcheln lassen.",
+      "Spaghetti kochen und mit der Sauce servieren. Reste halten im Kühlschrank 3 Tage."
+    ]
+  },
+  {
+    "id": "kaiserschmarrn", "title": "Kaiserschmarrn", "emoji": "🥞", "time": 25, "difficulty": "mittel", "servings": 2,
+    "kcal": 610, "protein": 20, "carbs": 78, "fat": 24, "tags": ["vegetarisch", "Familie", "günstig"],
+    "ingredients": [
+      { "name": "Eier", "amount": "4 Stk", "match": "eier" },
+      { "name": "Milch", "amount": "250 ml", "match": "milch" },
+      { "name": "Mehl", "amount": "150 g", "match": "mehl" },
+      { "name": "Butter", "amount": "30 g", "match": "butter" },
+      { "name": "Zucker & Staubzucker", "amount": "2 EL", "match": "zucker", "basic": true },
+      { "name": "Apfelmus oder Beeren", "amount": "zum Servieren", "match": "apfel|beere|mus" }
+    ],
+    "steps": [
+      "Eier trennen. Dotter mit Milch, Mehl und einer Prise Salz glatt rühren.",
+      "Eiklar mit dem Zucker steif schlagen und vorsichtig unterheben.",
+      "Butter in einer Pfanne schmelzen, Teig eingießen und bei mittlerer Hitze stocken lassen.",
+      "Wenden, mit zwei Gabeln in Stücke reißen und fertig braten. Mit Staubzucker und Apfelmus servieren."
+    ]
+  },
+  {
+    "id": "eiernockerl", "title": "Eiernockerl mit grünem Salat", "emoji": "🍳", "time": 25, "difficulty": "leicht", "servings": 2,
+    "kcal": 560, "protein": 24, "carbs": 60, "fat": 24, "tags": ["vegetarisch", "günstig", "schnell"],
+    "ingredients": [
+      { "name": "Nockerl oder Spätzle", "amount": "300 g", "match": "nockerl|spaetzle" },
+      { "name": "Eier", "amount": "4 Stk", "match": "eier" },
+      { "name": "Butter", "amount": "20 g", "match": "butter" },
+      { "name": "Schnittlauch", "amount": "1/2 Bund", "match": "schnittlauch|kraeuter" },
+      { "name": "Salat", "amount": "1/2 Kopf", "match": "salat" },
+      { "name": "Salz & Pfeffer", "amount": "nach Geschmack", "match": "salz", "basic": true }
+    ],
+    "steps": [
+      "Nockerl in Butter goldbraun anbraten.",
+      "Eier verquirlen, salzen und pfeffern, über die Nockerl gießen und unter Rühren stocken lassen.",
+      "Mit Schnittlauch bestreuen und mit grünem Salat servieren."
+    ]
+  },
+  {
+    "id": "gemuese-omelett", "title": "Gemüse-Omelett", "emoji": "🍳", "time": 15, "difficulty": "leicht", "servings": 1,
+    "kcal": 380, "protein": 26, "carbs": 9, "fat": 27, "tags": ["vegetarisch", "schnell", "High-Protein"],
+    "ingredients": [
+      { "name": "Eier", "amount": "3 Stk", "match": "eier" },
+      { "name": "Paprika", "amount": "1/2 Stk", "match": "paprika" },
+      { "name": "Spinat oder Zucchini", "amount": "1 Handvoll", "match": "spinat|zucchini|champignon" },
+      { "name": "Käse", "amount": "30 g", "match": "kaese|gouda|emmentaler|cheddar|feta" },
+      { "name": "Öl, Salz, Pfeffer", "amount": "nach Geschmack", "match": "oel", "basic": true }
+    ],
+    "steps": [
+      "Gemüse klein schneiden und in Öl 3 Minuten anbraten.",
+      "Eier verquirlen, würzen und über das Gemüse gießen.",
+      "Bei schwacher Hitze stocken lassen, Käse darüberstreuen, zusammenklappen und servieren."
+    ]
+  },
+  {
+    "id": "shakshuka", "title": "Shakshuka", "emoji": "🍅", "time": 25, "difficulty": "leicht", "servings": 2,
+    "kcal": 390, "protein": 20, "carbs": 22, "fat": 24, "tags": ["vegetarisch", "günstig"],
+    "ingredients": [
+      { "name": "Eier", "amount": "4 Stk", "match": "eier" },
+      { "name": "Tomaten (Dose oder frisch)", "amount": "400 g", "match": "tomate|passata|passiert" },
+      { "name": "Paprika", "amount": "1 Stk", "match": "paprika" },
+      { "name": "Zwiebel", "amount": "1 Stk", "match": "zwiebel" },
+      { "name": "Feta", "amount": "50 g", "match": "feta|schafkaese|hirtenkaese" },
+      { "name": "Brot", "amount": "zum Tunken", "match": "brot|baguette|ciabatta|semmel" },
+      { "name": "Öl, Kreuzkümmel, Paprikapulver", "amount": "nach Geschmack", "match": "oel", "basic": true }
+    ],
+    "steps": [
+      "Zwiebel und Paprika würfeln und in Öl weich dünsten, mit Gewürzen abschmecken.",
+      "Tomaten dazugeben und 10 Minuten einköcheln.",
+      "Mulden formen, Eier hineinschlagen und zugedeckt 6–8 Minuten stocken lassen.",
+      "Mit Feta bestreuen und mit Brot servieren."
+    ]
+  },
+  {
+    "id": "kaesespaetzle", "title": "Käsespätzle", "emoji": "🧀", "time": 25, "difficulty": "leicht", "servings": 2,
+    "kcal": 780, "protein": 32, "carbs": 70, "fat": 40, "tags": ["vegetarisch", "Familie"],
+    "ingredients": [
+      { "name": "Spätzle", "amount": "400 g", "match": "spaetzle|nockerl" },
+      { "name": "Bergkäse oder Emmentaler", "amount": "150 g", "match": "kaese|emmentaler|gouda" },
+      { "name": "Zwiebeln", "amount": "2 Stk", "match": "zwiebel" },
+      { "name": "Butter", "amount": "30 g", "match": "butter" },
+      { "name": "Schnittlauch", "amount": "etwas", "match": "schnittlauch|kraeuter" }
+    ],
+    "steps": [
+      "Zwiebeln in Ringe schneiden und in Butter langsam goldbraun rösten.",
+      "Spätzle in Salzwasser erhitzen und abtropfen lassen.",
+      "Spätzle schichtweise mit geriebenem Käse in eine Pfanne geben und schmelzen lassen.",
+      "Mit Röstzwiebeln und Schnittlauch servieren."
+    ]
+  },
+  {
+    "id": "tiroler-groestl", "title": "Tiroler Gröstl", "emoji": "🥔", "time": 35, "difficulty": "leicht", "servings": 2,
+    "kcal": 620, "protein": 28, "carbs": 48, "fat": 34, "tags": ["Resteverwertung", "Familie"],
+    "ingredients": [
+      { "name": "Kartoffeln (gekocht)", "amount": "500 g", "match": "kartoffel|erdaepfel" },
+      { "name": "Speck oder Schinken", "amount": "150 g", "match": "speck|schinken|bacon|wurst" },
+      { "name": "Zwiebel", "amount": "1 Stk", "match": "zwiebel" },
+      { "name": "Eier", "amount": "2 Stk", "match": "eier" },
+      { "name": "Petersilie", "amount": "etwas", "match": "petersilie|kraeuter" },
+      { "name": "Öl, Salz, Kümmel", "amount": "nach Geschmack", "match": "oel", "basic": true }
+    ],
+    "steps": [
+      "Gekochte Kartoffeln in Scheiben schneiden und in Öl knusprig braten.",
+      "Zwiebel und Speck würfeln, dazugeben und mitrösten. Mit Salz und Kümmel würzen.",
+      "Spiegeleier braten und auf das Gröstl legen. Mit Petersilie bestreuen."
+    ]
+  },
+  {
+    "id": "gemuesecurry", "title": "Gemüsecurry mit Reis", "emoji": "🍛", "time": 30, "difficulty": "leicht", "servings": 3,
+    "kcal": 560, "protein": 12, "carbs": 72, "fat": 24, "tags": ["vegetarisch", "vegan", "Mealprep", "günstig"],
+    "ingredients": [
+      { "name": "Reis", "amount": "200 g", "match": "reis|basmati|jasmin" },
+      { "name": "Kokosmilch", "amount": "400 ml", "match": "kokos" },
+      { "name": "Paprika", "amount": "1 Stk", "match": "paprika" },
+      { "name": "Zucchini", "amount": "1 Stk", "match": "zucchini" },
+      { "name": "Karotten", "amount": "2 Stk", "match": "karotte|moehre" },
+      { "name": "Zwiebel", "amount": "1 Stk", "match": "zwiebel" },
+      { "name": "Currypaste oder -pulver", "amount": "2 EL", "match": "curry", "basic": true }
+    ],
+    "steps": [
+      "Reis nach Packungsanleitung kochen.",
+      "Zwiebel und Gemüse klein schneiden, in etwas Öl anbraten.",
+      "Currypaste kurz mitrösten, mit Kokosmilch aufgießen und 12 Minuten köcheln lassen.",
+      "Abschmecken und mit Reis servieren. Hält portioniert 4 Tage im Kühlschrank."
+    ]
+  },
+  {
+    "id": "haehnchen-reis-bowl", "title": "Hähnchen-Reis-Bowl", "emoji": "🍗", "time": 30, "difficulty": "leicht", "servings": 2,
+    "kcal": 620, "protein": 45, "carbs": 68, "fat": 16, "tags": ["High-Protein", "Mealprep"],
+    "ingredients": [
+      { "name": "Hühnerbrust", "amount": "300 g", "match": "huehn|haehnchen|huhn|chicken|pute" },
+      { "name": "Reis", "amount": "150 g", "match": "reis|basmati|jasmin" },
+      { "name": "Brokkoli", "amount": "1/2 Stk", "match": "brokkoli|broccoli" },
+      { "name": "Gurke", "amount": "1/2 Stk", "match": "gurke" },
+      { "name": "Sojasauce", "amount": "3 EL", "match": "soja" },
+      { "name": "Öl, Knoblauch, Sesam", "amount": "nach Geschmack", "match": "oel", "basic": true }
+    ],
+    "steps": [
+      "Reis kochen. Brokkoli in Röschen teilen und 4 Minuten dämpfen.",
+      "Hühnerbrust in Streifen schneiden und in Öl rundum goldbraun braten.",
+      "Mit Sojasauce ablöschen und kurz glasieren.",
+      "Alles mit Gurkenscheiben in Schüsseln anrichten. Ideal zum Vorkochen für 2–3 Tage."
+    ]
+  },
+  {
+    "id": "chili-con-carne", "title": "Chili con Carne", "emoji": "🌶️", "time": 45, "difficulty": "leicht", "servings": 4,
+    "kcal": 520, "protein": 34, "carbs": 42, "fat": 22, "tags": ["Mealprep", "Familie", "High-Protein"],
+    "ingredients": [
+      { "name": "Faschiertes", "amount": "500 g", "match": "faschiert|hackfleisch|hack" },
+      { "name": "Kidneybohnen", "amount": "1 Dose", "match": "bohnen|kidney" },
+      { "name": "Mais", "amount": "1 Dose", "match": "mais" },
+      { "name": "Gehackte Tomaten", "amount": "400 g", "match": "tomate|passata|passiert" },
+      { "name": "Zwiebel", "amount": "1 Stk", "match": "zwiebel" },
+      { "name": "Paprika", "amount": "1 Stk", "match": "paprika" },
+      { "name": "Öl, Chili, Kreuzkümmel", "amount": "nach Geschmack", "match": "oel", "basic": true }
+    ],
+    "steps": [
+      "Zwiebel und Paprika würfeln, Faschiertes in Öl krümelig anbraten.",
+      "Gemüse und Gewürze dazugeben, kurz mitbraten.",
+      "Tomaten, abgespülte Bohnen und Mais dazu, 25 Minuten köcheln lassen.",
+      "Mit Brot oder Reis servieren. Lässt sich super einfrieren."
+    ]
+  },
+  {
+    "id": "chili-sin-carne", "title": "Chili sin Carne", "emoji": "🫘", "time": 35, "difficulty": "leicht", "servings": 4,
+    "kcal": 420, "protein": 18, "carbs": 62, "fat": 9, "tags": ["vegetarisch", "vegan", "Mealprep", "günstig"],
+    "ingredients": [
+      { "name": "Kidneybohnen", "amount": "2 Dosen", "match": "bohnen|kidney" },
+      { "name": "Mais", "amount": "1 Dose", "match": "mais" },
+      { "name": "Gehackte Tomaten", "amount": "400 g", "match": "tomate|passata|passiert" },
+      { "name": "Paprika", "amount": "2 Stk", "match": "paprika" },
+      { "name": "Zwiebel", "amount": "1 Stk", "match": "zwiebel" },
+      { "name": "Reis", "amount": "200 g", "match": "reis" },
+      { "name": "Öl, Chili, Kreuzkümmel", "amount": "nach Geschmack", "match": "oel", "basic": true }
+    ],
+    "steps": [
+      "Zwiebel und Paprika würfeln und in Öl anbraten, Gewürze kurz mitrösten.",
+      "Tomaten, Bohnen und Mais dazugeben und 20 Minuten köcheln.",
+      "Währenddessen Reis kochen und zusammen servieren."
+    ]
+  },
+  {
+    "id": "gebratener-reis", "title": "Gebratener Reis mit Ei", "emoji": "🍚", "time": 15, "difficulty": "leicht", "servings": 2,
+    "kcal": 480, "protein": 16, "carbs": 66, "fat": 16, "tags": ["schnell", "günstig", "Resteverwertung", "vegetarisch"],
+    "ingredients": [
+      { "name": "Gekochter Reis (vom Vortag)", "amount": "400 g", "match": "reis" },
+      { "name": "Eier", "amount": "2 Stk", "match": "eier" },
+      { "name": "Gemüse (Karotte, Paprika, Erbsen)", "amount": "200 g", "match": "karotte|paprika|erbse|zucchini|brokkoli" },
+      { "name": "Frühlingszwiebel oder Zwiebel", "amount": "1 Stk", "match": "zwiebel" },
+      { "name": "Sojasauce", "amount": "3 EL", "match": "soja" },
+      { "name": "Öl", "amount": "2 EL", "match": "oel", "basic": true }
+    ],
+    "steps": [
+      "Gemüse klein schneiden und in einer heißen Pfanne mit Öl 3 Minuten braten.",
+      "Reis dazugeben und unter Rühren anbraten.",
+      "Reis zur Seite schieben, Eier hineinschlagen, verrühren und alles vermischen.",
+      "Mit Sojasauce abschmecken."
+    ]
+  },
+  {
+    "id": "caprese", "title": "Tomate-Mozzarella", "emoji": "🍅", "time": 10, "difficulty": "leicht", "servings": 2,
+    "kcal": 340, "protein": 17, "carbs": 7, "fat": 27, "tags": ["vegetarisch", "schnell"],
+    "ingredients": [
+      { "name": "Tomaten", "amount": "4 Stk", "match": "tomate" },
+      { "name": "Mozzarella", "amount": "1 Kugel", "match": "mozzarella|burrata" },
+      { "name": "Basilikum", "amount": "1 Handvoll", "match": "basilikum|kraeuter" },
+      { "name": "Olivenöl, Balsamico, Salz", "amount": "nach Geschmack", "match": "oel", "basic": true }
+    ],
+    "steps": [
+      "Tomaten und Mozzarella in Scheiben schneiden und abwechselnd anrichten.",
+      "Mit Basilikum belegen, mit Olivenöl und Balsamico beträufeln, salzen und pfeffern."
+    ]
+  },
+  {
+    "id": "griechischer-salat", "title": "Griechischer Salat", "emoji": "🥗", "time": 15, "difficulty": "leicht", "servings": 2,
+    "kcal": 360, "protein": 11, "carbs": 12, "fat": 30, "tags": ["vegetarisch", "schnell"],
+    "ingredients": [
+      { "name": "Gurke", "amount": "1 Stk", "match": "gurke" },
+      { "name": "Tomaten", "amount": "3 Stk", "match": "tomate" },
+      { "name": "Paprika", "amount": "1 Stk", "match": "paprika" },
+      { "name": "Feta", "amount": "150 g", "match": "feta|schafkaese|hirtenkaese" },
+      { "name": "Rote Zwiebel", "amount": "1/2 Stk", "match": "zwiebel" },
+      { "name": "Oliven, Olivenöl, Oregano", "amount": "nach Geschmack", "match": "oel", "basic": true }
+    ],
+    "steps": [
+      "Gemüse in grobe Stücke schneiden, Zwiebel in feine Ringe.",
+      "Alles in eine Schüssel geben, Feta darüberbröseln.",
+      "Mit Olivenöl, Oregano, Salz und Pfeffer anmachen."
+    ]
+  },
+  {
+    "id": "ofengemuese-feta", "title": "Ofengemüse mit Feta", "emoji": "🫑", "time": 40, "difficulty": "leicht", "servings": 2,
+    "kcal": 480, "protein": 16, "carbs": 38, "fat": 28, "tags": ["vegetarisch", "Resteverwertung", "Mealprep"],
+    "ingredients": [
+      { "name": "Kartoffeln", "amount": "400 g", "match": "kartoffel|erdaepfel" },
+      { "name": "Paprika", "amount": "1 Stk", "match": "paprika" },
+      { "name": "Zucchini", "amount": "1 Stk", "match": "zucchini" },
+      { "name": "Karotten", "amount": "2 Stk", "match": "karotte|moehre" },
+      { "name": "Feta", "amount": "150 g", "match": "feta|schafkaese|hirtenkaese" },
+      { "name": "Olivenöl, Rosmarin, Salz", "amount": "nach Geschmack", "match": "oel", "basic": true }
+    ],
+    "steps": [
+      "Backofen auf 200 °C vorheizen.",
+      "Gemüse in mundgerechte Stücke schneiden, mit Öl und Gewürzen mischen und aufs Blech geben.",
+      "25 Minuten backen, Feta darüberbröseln und weitere 10 Minuten backen."
+    ]
+  },
+  {
+    "id": "kartoffelsuppe", "title": "Kartoffelsuppe", "emoji": "🥣", "time": 35, "difficulty": "leicht", "servings": 4,
+    "kcal": 290, "protein": 7, "carbs": 40, "fat": 11, "tags": ["vegetarisch", "günstig", "Mealprep", "Familie"],
+    "ingredients": [
+      { "name": "Kartoffeln", "amount": "800 g", "match": "kartoffel|erdaepfel" },
+      { "name": "Karotten", "amount": "2 Stk", "match": "karotte|moehre" },
+      { "name": "Zwiebel", "amount": "1 Stk", "match": "zwiebel" },
+      { "name": "Schlagobers", "amount": "100 ml", "match": "obers|sahne|cream" },
+      { "name": "Gemüsebrühe", "amount": "1 l", "match": "bruehe|suppe", "basic": true },
+      { "name": "Majoran, Salz, Pfeffer", "amount": "nach Geschmack", "match": "salz", "basic": true }
+    ],
+    "steps": [
+      "Kartoffeln, Karotten und Zwiebel schälen und würfeln.",
+      "In etwas Öl anschwitzen, mit Brühe aufgießen und 20 Minuten weich kochen.",
+      "Grob pürieren, Obers einrühren und mit Majoran abschmecken."
+    ]
+  },
+  {
+    "id": "tomatensuppe", "title": "Tomatensuppe", "emoji": "🍅", "time": 25, "difficulty": "leicht", "servings": 3,
+    "kcal": 220, "protein": 5, "carbs": 22, "fat": 12, "tags": ["vegetarisch", "günstig", "schnell"],
+    "ingredients": [
+      { "name": "Tomaten (frisch oder Dose)", "amount": "800 g", "match": "tomate|passata|passiert" },
+      { "name": "Zwiebel", "amount": "1 Stk", "match": "zwiebel" },
+      { "name": "Knoblauch", "amount": "1 Zehe", "match": "knoblauch" },
+      { "name": "Schlagobers", "amount": "50 ml", "match": "obers|sahne|cream" },
+      { "name": "Basilikum", "amount": "etwas", "match": "basilikum|kraeuter" },
+      { "name": "Gemüsebrühe", "amount": "300 ml", "match": "bruehe", "basic": true }
+    ],
+    "steps": [
+      "Zwiebel und Knoblauch in Öl anschwitzen.",
+      "Tomaten und Brühe dazugeben und 15 Minuten köcheln lassen.",
+      "Pürieren, Obers einrühren, abschmecken und mit Basilikum servieren."
+    ]
+  },
+  {
+    "id": "linsen-dal", "title": "Linsen-Dal", "emoji": "🍲", "time": 30, "difficulty": "leicht", "servings": 3,
+    "kcal": 450, "protein": 20, "carbs": 52, "fat": 16, "tags": ["vegetarisch", "vegan", "günstig", "Mealprep"],
+    "ingredients": [
+      { "name": "Rote Linsen", "amount": "200 g", "match": "linsen" },
+      { "name": "Kokosmilch", "amount": "200 ml", "match": "kokos" },
+      { "name": "Gehackte Tomaten", "amount": "400 g", "match": "tomate|passata|passiert" },
+      { "name": "Zwiebel", "amount": "1 Stk", "match": "zwiebel" },
+      { "name": "Ingwer & Knoblauch", "amount": "je 1 Stück", "match": "ingwer|knoblauch" },
+      { "name": "Spinat", "amount": "1 Handvoll", "match": "spinat" },
+      { "name": "Curry, Kurkuma, Öl", "amount": "nach Geschmack", "match": "curry", "basic": true }
+    ],
+    "steps": [
+      "Zwiebel, Ingwer und Knoblauch hacken und in Öl anschwitzen, Gewürze kurz mitrösten.",
+      "Linsen, Tomaten, Kokosmilch und 300 ml Wasser dazugeben und 15 Minuten köcheln.",
+      "Spinat unterrühren, abschmecken. Dazu passt Reis oder Fladenbrot."
+    ]
+  },
+  {
+    "id": "overnight-oats", "title": "Overnight Oats", "emoji": "🥣", "time": 5, "difficulty": "leicht", "servings": 1,
+    "kcal": 420, "protein": 18, "carbs": 58, "fat": 12, "tags": ["vegetarisch", "schnell", "Mealprep"],
+    "ingredients": [
+      { "name": "Haferflocken", "amount": "60 g", "match": "hafer|oats|porridge" },
+      { "name": "Milch", "amount": "150 ml", "match": "milch|hafer" },
+      { "name": "Joghurt", "amount": "100 g", "match": "joghurt|jogurt|skyr" },
+      { "name": "Beeren oder Banane", "amount": "1 Handvoll", "match": "beere|banane|apfel" },
+      { "name": "Honig", "amount": "1 TL", "match": "honig", "basic": true }
+    ],
+    "steps": [
+      "Haferflocken, Milch und Joghurt in einem Glas verrühren.",
+      "Über Nacht in den Kühlschrank stellen.",
+      "Morgens mit Obst und Honig toppen."
+    ]
+  },
+  {
+    "id": "bananen-pancakes", "title": "Bananen-Pancakes", "emoji": "🥞", "time": 15, "difficulty": "leicht", "servings": 2,
+    "kcal": 380, "protein": 14, "carbs": 52, "fat": 13, "tags": ["vegetarisch", "schnell", "Resteverwertung"],
+    "ingredients": [
+      { "name": "Reife Bananen", "amount": "2 Stk", "match": "banane" },
+      { "name": "Eier", "amount": "2 Stk", "match": "eier" },
+      { "name": "Haferflocken oder Mehl", "amount": "80 g", "match": "hafer|mehl" },
+      { "name": "Milch", "amount": "50 ml", "match": "milch" },
+      { "name": "Butter oder Öl", "amount": "zum Braten", "match": "oel", "basic": true }
+    ],
+    "steps": [
+      "Bananen mit der Gabel zerdrücken, mit Eiern, Haferflocken und Milch verrühren.",
+      "Kleine Pancakes in Butter von beiden Seiten goldbraun braten.",
+      "Mit Beeren oder Joghurt servieren."
+    ]
+  },
+  {
+    "id": "protein-quark", "title": "Protein-Topfen mit Beeren", "emoji": "🫐", "time": 5, "difficulty": "leicht", "servings": 1,
+    "kcal": 310, "protein": 32, "carbs": 30, "fat": 5, "tags": ["High-Protein", "schnell", "vegetarisch"],
+    "ingredients": [
+      { "name": "Magertopfen / Quark", "amount": "250 g", "match": "topfen|quark|skyr" },
+      { "name": "Beeren", "amount": "100 g", "match": "beere|erdbeer|banane" },
+      { "name": "Haferflocken", "amount": "20 g", "match": "hafer" },
+      { "name": "Honig", "amount": "1 TL", "match": "honig", "basic": true }
+    ],
+    "steps": [
+      "Topfen mit einem Schuss Milch oder Wasser cremig rühren.",
+      "Mit Beeren, Haferflocken und Honig toppen."
+    ]
+  },
+  {
+    "id": "joghurt-bowl", "title": "Joghurt-Bowl mit Obst", "emoji": "🍓", "time": 5, "difficulty": "leicht", "servings": 1,
+    "kcal": 350, "protein": 14, "carbs": 46, "fat": 12, "tags": ["vegetarisch", "schnell", "Resteverwertung"],
+    "ingredients": [
+      { "name": "Joghurt", "amount": "200 g", "match": "joghurt|jogurt|skyr" },
+      { "name": "Obst (Apfel, Banane, Beeren …)", "amount": "1 Handvoll", "match": "apfel|banane|beere|erdbeer|traube" },
+      { "name": "Müsli oder Nüsse", "amount": "30 g", "match": "muesli|nuss|hafer|granola" }
+    ],
+    "steps": [
+      "Obst klein schneiden.",
+      "Joghurt in eine Schüssel geben und mit Obst und Müsli toppen."
+    ]
+  },
+  {
+    "id": "chicken-wrap", "title": "Hähnchen-Wrap", "emoji": "🌯", "time": 20, "difficulty": "leicht", "servings": 2,
+    "kcal": 520, "protein": 38, "carbs": 46, "fat": 18, "tags": ["High-Protein", "schnell"],
+    "ingredients": [
+      { "name": "Tortilla-Wraps", "amount": "2 Stk", "match": "wrap|tortilla" },
+      { "name": "Hühnerbrust", "amount": "250 g", "match": "huehn|haehnchen|huhn|chicken|pute" },
+      { "name": "Salat", "amount": "einige Blätter", "match": "salat" },
+      { "name": "Tomate", "amount": "1 Stk", "match": "tomate" },
+      { "name": "Joghurt", "amount": "3 EL", "match": "joghurt|jogurt" },
+      { "name": "Öl, Paprikapulver, Salz", "amount": "nach Geschmack", "match": "oel", "basic": true }
+    ],
+    "steps": [
+      "Hühnerbrust in Streifen schneiden, würzen und in Öl durchbraten.",
+      "Joghurt mit Salz und etwas Knoblauch zu einer Sauce verrühren.",
+      "Wraps kurz in der Pfanne erwärmen, mit Salat, Tomate, Huhn und Sauce füllen und einrollen."
+    ]
+  },
+  {
+    "id": "thunfisch-pasta", "title": "Thunfisch-Pasta", "emoji": "🐟", "time": 20, "difficulty": "leicht", "servings": 2,
+    "kcal": 590, "protein": 34, "carbs": 80, "fat": 14, "tags": ["schnell", "günstig", "High-Protein"],
+    "ingredients": [
+      { "name": "Nudeln", "amount": "200 g", "match": "nudel|pasta|penne|fusilli|spaghetti" },
+      { "name": "Thunfisch (Dose)", "amount": "1 Dose", "match": "thunfisch|tuna" },
+      { "name": "Passierte Tomaten", "amount": "300 g", "match": "passata|passiert|tomate" },
+      { "name": "Zwiebel", "amount": "1 Stk", "match": "zwiebel" },
+      { "name": "Öl, Oregano, Salz", "amount": "nach Geschmack", "match": "oel", "basic": true }
+    ],
+    "steps": [
+      "Nudeln kochen.",
+      "Zwiebel würfeln und in Öl anschwitzen, Tomaten dazu und 8 Minuten köcheln.",
+      "Thunfisch abtropfen, in die Sauce geben und mit den Nudeln mischen."
+    ]
+  },
+  {
+    "id": "lachs-ofenkartoffeln", "title": "Lachs mit Ofenkartoffeln & Brokkoli", "emoji": "🐟", "time": 35, "difficulty": "mittel", "servings": 2,
+    "kcal": 610, "protein": 40, "carbs": 44, "fat": 30, "tags": ["High-Protein", "Familie"],
+    "ingredients": [
+      { "name": "Lachsfilet", "amount": "2 Stk", "match": "lachs" },
+      { "name": "Kartoffeln", "amount": "500 g", "match": "kartoffel|erdaepfel" },
+      { "name": "Brokkoli", "amount": "1 Stk", "match": "brokkoli|broccoli" },
+      { "name": "Zitrone", "amount": "1/2 Stk", "match": "zitrone" },
+      { "name": "Olivenöl, Salz, Pfeffer", "amount": "nach Geschmack", "match": "oel", "basic": true }
+    ],
+    "steps": [
+      "Ofen auf 200 °C vorheizen. Kartoffeln vierteln, mit Öl und Salz mischen und 20 Minuten backen.",
+      "Lachs und Brokkoliröschen dazulegen, würzen und weitere 12 Minuten backen.",
+      "Mit Zitronensaft beträufeln und servieren."
+    ]
+  },
+  {
+    "id": "brokkoli-nudelauflauf", "title": "Brokkoli-Nudelauflauf", "emoji": "🥦", "time": 40, "difficulty": "leicht", "servings": 4,
+    "kcal": 590, "protein": 26, "carbs": 62, "fat": 26, "tags": ["vegetarisch", "Familie", "Mealprep"],
+    "ingredients": [
+      { "name": "Nudeln", "amount": "350 g", "match": "nudel|pasta|penne|fusilli" },
+      { "name": "Brokkoli", "amount": "1 Stk", "match": "brokkoli|broccoli" },
+      { "name": "Schlagobers", "amount": "200 ml", "match": "obers|sahne|cream" },
+      { "name": "Eier", "amount": "2 Stk", "match": "eier" },
+      { "name": "Käse", "amount": "150 g", "match": "kaese|gouda|emmentaler|mozzarella|cheddar" },
+      { "name": "Salz, Pfeffer, Muskat", "amount": "nach Geschmack", "match": "salz", "basic": true }
+    ],
+    "steps": [
+      "Nudeln kochen, Brokkoli die letzten 3 Minuten mitkochen. Abgießen.",
+      "Obers mit Eiern und Gewürzen verquirlen.",
+      "Alles in eine Auflaufform geben, Guss darüber, mit Käse bestreuen.",
+      "Bei 190 °C ca. 20 Minuten goldbraun backen."
+    ]
+  },
+  {
+    "id": "zucchini-puffer", "title": "Zucchini-Puffer", "emoji": "🥒", "time": 25, "difficulty": "leicht", "servings": 2,
+    "kcal": 340, "protein": 15, "carbs": 24, "fat": 20, "tags": ["vegetarisch", "günstig", "Resteverwertung"],
+    "ingredients": [
+      { "name": "Zucchini", "amount": "2 Stk", "match": "zucchini" },
+      { "name": "Eier", "amount": "2 Stk", "match": "eier" },
+      { "name": "Mehl", "amount": "4 EL", "match": "mehl" },
+      { "name": "Käse oder Feta", "amount": "50 g", "match": "kaese|feta|parmesan" },
+      { "name": "Joghurt", "amount": "zum Dippen", "match": "joghurt|jogurt" },
+      { "name": "Öl, Salz, Pfeffer", "amount": "nach Geschmack", "match": "oel", "basic": true }
+    ],
+    "steps": [
+      "Zucchini grob raspeln, salzen, 5 Minuten ziehen lassen und gut ausdrücken.",
+      "Mit Eiern, Mehl und Käse vermengen.",
+      "Kleine Puffer in Öl von beiden Seiten knusprig braten. Mit Joghurt-Dip servieren."
+    ]
+  },
+  {
+    "id": "gefuellte-paprika", "title": "Gefüllte Paprika", "emoji": "🫑", "time": 60, "difficulty": "mittel", "servings": 4,
+    "kcal": 480, "protein": 28, "carbs": 34, "fat": 25, "tags": ["Familie", "Mealprep"],
+    "ingredients": [
+      { "name": "Paprika", "amount": "4 Stk", "match": "paprika" },
+      { "name": "Faschiertes", "amount": "400 g", "match": "faschiert|hackfleisch|hack" },
+      { "name": "Reis", "amount": "100 g", "match": "reis" },
+      { "name": "Passierte Tomaten", "amount": "500 g", "match": "passata|passiert|tomate" },
+      { "name": "Zwiebel", "amount": "1 Stk", "match": "zwiebel" },
+      { "name": "Ei", "amount": "1 Stk", "match": "eier" }
+    ],
+    "steps": [
+      "Reis halb gar kochen. Paprika aushöhlen.",
+      "Faschiertes mit Reis, gehackter Zwiebel, Ei, Salz und Pfeffer vermengen und in die Paprika füllen.",
+      "Paprika in einen Topf mit Tomatensauce setzen und zugedeckt 40 Minuten schmoren."
+    ]
+  },
+  {
+    "id": "fleischlaberl", "title": "Fleischlaberl mit Erdäpfelpüree", "emoji": "🍔", "time": 40, "difficulty": "mittel", "servings": 4,
+    "kcal": 640, "protein": 32, "carbs": 46, "fat": 36, "tags": ["Familie"],
+    "ingredients": [
+      { "name": "Faschiertes", "amount": "500 g", "match": "faschiert|hackfleisch|hack" },
+      { "name": "Semmel (altbacken)", "amount": "1 Stk", "match": "semmel|brot|toast" },
+      { "name": "Ei", "amount": "1 Stk", "match": "eier" },
+      { "name": "Zwiebel", "amount": "1 Stk", "match": "zwiebel" },
+      { "name": "Kartoffeln", "amount": "800 g", "match": "kartoffel|erdaepfel" },
+      { "name": "Milch & Butter", "amount": "für das Püree", "match": "milch|butter" },
+      { "name": "Senf, Majoran, Salz", "amount": "nach Geschmack", "match": "salz", "basic": true }
+    ],
+    "steps": [
+      "Semmel in Wasser einweichen und ausdrücken. Zwiebel fein hacken.",
+      "Mit Faschiertem, Ei und Gewürzen verkneten, Laibchen formen und in Öl je Seite 5 Minuten braten.",
+      "Kartoffeln weich kochen, mit warmer Milch und Butter zu Püree stampfen."
+    ]
+  },
+  {
+    "id": "huehnerschnitzel", "title": "Hühnerschnitzel mit Erdäpfelsalat", "emoji": "🍗", "time": 45, "difficulty": "mittel", "servings": 4,
+    "kcal": 690, "protein": 42, "carbs": 58, "fat": 30, "tags": ["Familie"],
+    "ingredients": [
+      { "name": "Hühnerbrust", "amount": "600 g", "match": "huehn|haehnchen|huhn|chicken|pute" },
+      { "name": "Eier", "amount": "2 Stk", "match": "eier" },
+      { "name": "Mehl & Semmelbrösel", "amount": "je 100 g", "match": "broesel|paniermehl|mehl" },
+      { "name": "Kartoffeln (speckig)", "amount": "800 g", "match": "kartoffel|erdaepfel" },
+      { "name": "Zwiebel", "amount": "1 Stk", "match": "zwiebel" },
+      { "name": "Zitrone", "amount": "1 Stk", "match": "zitrone" },
+      { "name": "Öl, Essig, Brühe, Salz", "amount": "nach Geschmack", "match": "oel", "basic": true }
+    ],
+    "steps": [
+      "Kartoffeln kochen, schälen, in Scheiben schneiden und mit warmer Brühe, Essig, Öl und Zwiebel marinieren.",
+      "Hühnerbrust dünn klopfen, salzen, in Mehl, Ei und Bröseln panieren.",
+      "In reichlich Öl goldbraun herausbacken. Mit Zitronenspalten servieren."
+    ]
+  },
+  {
+    "id": "schinkenfleckerl", "title": "Schinkenfleckerl", "emoji": "🥓", "time": 40, "difficulty": "leicht", "servings": 4,
+    "kcal": 620, "protein": 30, "carbs": 60, "fat": 28, "tags": ["Familie", "Resteverwertung"],
+    "ingredients": [
+      { "name": "Fleckerl (Nudeln)", "amount": "350 g", "match": "fleckerl|nudel|pasta" },
+      { "name": "Schinken", "amount": "200 g", "match": "schinken|speck|wurst" },
+      { "name": "Eier", "amount": "3 Stk", "match": "eier" },
+      { "name": "Sauerrahm oder Obers", "amount": "200 g", "match": "rahm|obers|sahne|creme" },
+      { "name": "Käse", "amount": "80 g", "match": "kaese|emmentaler|gouda" },
+      { "name": "Salz, Pfeffer, Muskat", "amount": "nach Geschmack", "match": "salz", "basic": true }
+    ],
+    "steps": [
+      "Fleckerl kochen und abgießen. Schinken würfeln.",
+      "Eier mit Rahm und Gewürzen verquirlen, mit Fleckerl und Schinken mischen.",
+      "In eine Form füllen, mit Käse bestreuen und bei 180 °C 25 Minuten backen."
+    ]
+  },
+  {
+    "id": "french-toast", "title": "French Toast (Arme Ritter)", "emoji": "🍞", "time": 15, "difficulty": "leicht", "servings": 2,
+    "kcal": 420, "protein": 16, "carbs": 52, "fat": 16, "tags": ["vegetarisch", "schnell", "Resteverwertung", "günstig"],
+    "ingredients": [
+      { "name": "Altes Brot / Toast", "amount": "4 Scheiben", "match": "brot|toast|semmel|baguette|striezel" },
+      { "name": "Eier", "amount": "2 Stk", "match": "eier" },
+      { "name": "Milch", "amount": "150 ml", "match": "milch" },
+      { "name": "Butter", "amount": "20 g", "match": "butter" },
+      { "name": "Zimt & Zucker", "amount": "nach Geschmack", "match": "zimt", "basic": true }
+    ],
+    "steps": [
+      "Eier mit Milch und Zimt verquirlen.",
+      "Brotscheiben kurz darin einweichen.",
+      "In Butter von beiden Seiten goldbraun braten. Mit Zimtzucker oder Obst servieren."
+    ]
+  },
+  {
+    "id": "panzanella", "title": "Brotsalat Panzanella", "emoji": "🥗", "time": 15, "difficulty": "leicht", "servings": 2,
+    "kcal": 390, "protein": 9, "carbs": 42, "fat": 20, "tags": ["vegetarisch", "Resteverwertung", "schnell"],
+    "ingredients": [
+      { "name": "Altes Brot", "amount": "200 g", "match": "brot|baguette|ciabatta|semmel" },
+      { "name": "Tomaten", "amount": "4 Stk", "match": "tomate" },
+      { "name": "Gurke", "amount": "1/2 Stk", "match": "gurke" },
+      { "name": "Rote Zwiebel", "amount": "1/2 Stk", "match": "zwiebel" },
+      { "name": "Basilikum", "amount": "1 Handvoll", "match": "basilikum|kraeuter" },
+      { "name": "Olivenöl, Essig, Salz", "amount": "nach Geschmack", "match": "oel", "basic": true }
+    ],
+    "steps": [
+      "Brot würfeln und in Olivenöl knusprig rösten.",
+      "Tomaten, Gurke und Zwiebel klein schneiden.",
+      "Alles mit Öl, Essig, Salz und Basilikum mischen und 5 Minuten ziehen lassen."
+    ]
+  },
+  {
+    "id": "bananenbrot", "title": "Bananenbrot", "emoji": "🍌", "time": 70, "difficulty": "leicht", "servings": 8,
+    "kcal": 260, "protein": 5, "carbs": 38, "fat": 10, "tags": ["vegetarisch", "Resteverwertung", "Mealprep"],
+    "ingredients": [
+      { "name": "Sehr reife Bananen", "amount": "3 Stk", "match": "banane" },
+      { "name": "Eier", "amount": "2 Stk", "match": "eier" },
+      { "name": "Mehl", "amount": "200 g", "match": "mehl" },
+      { "name": "Butter", "amount": "80 g", "match": "butter" },
+      { "name": "Zucker & Backpulver", "amount": "60 g / 1 Pkg", "match": "zucker", "basic": true }
+    ],
+    "steps": [
+      "Ofen auf 175 °C vorheizen. Bananen zerdrücken.",
+      "Mit geschmolzener Butter, Eiern und Zucker verrühren, Mehl und Backpulver unterheben.",
+      "In eine Kastenform füllen und ca. 55 Minuten backen (Stäbchenprobe)."
+    ]
+  },
+  {
+    "id": "apfel-porridge", "title": "Apfel-Zimt-Porridge", "emoji": "🍎", "time": 10, "difficulty": "leicht", "servings": 1,
+    "kcal": 380, "protein": 12, "carbs": 62, "fat": 9, "tags": ["vegetarisch", "schnell", "günstig"],
+    "ingredients": [
+      { "name": "Haferflocken", "amount": "60 g", "match": "hafer|oats|porridge" },
+      { "name": "Milch", "amount": "250 ml", "match": "milch" },
+      { "name": "Apfel", "amount": "1 Stk", "match": "apfel|aepfel" },
+      { "name": "Zimt & Honig", "amount": "nach Geschmack", "match": "zimt", "basic": true }
+    ],
+    "steps": [
+      "Haferflocken mit Milch aufkochen und 5 Minuten unter Rühren köcheln.",
+      "Apfel reiben oder würfeln und unterrühren.",
+      "Mit Zimt und Honig abschmecken."
+    ]
+  },
+  {
+    "id": "pilzrisotto", "title": "Champignon-Risotto", "emoji": "🍄", "time": 35, "difficulty": "mittel", "servings": 3,
+    "kcal": 540, "protein": 15, "carbs": 76, "fat": 18, "tags": ["vegetarisch"],
+    "ingredients": [
+      { "name": "Risottoreis", "amount": "250 g", "match": "risotto|arborio|reis" },
+      { "name": "Champignons", "amount": "300 g", "match": "champignon|pilz" },
+      { "name": "Zwiebel", "amount": "1 Stk", "match": "zwiebel" },
+      { "name": "Parmesan", "amount": "50 g", "match": "parmesan|grana|hartkaese" },
+      { "name": "Butter", "amount": "30 g", "match": "butter" },
+      { "name": "Gemüsebrühe", "amount": "1 l", "match": "bruehe", "basic": true }
+    ],
+    "steps": [
+      "Zwiebel hacken und in Butter glasig dünsten, Reis kurz mitrösten.",
+      "Nach und nach heiße Brühe angießen und rühren, bis der Reis cremig ist (ca. 20 Min.).",
+      "Champignons in einer zweiten Pfanne scharf anbraten und unterheben.",
+      "Mit Parmesan und einem Stück Butter verfeinern."
+    ]
+  },
+  {
+    "id": "spinat-feta-nudeln", "title": "Spinat-Feta-Nudeln", "emoji": "🌿", "time": 20, "difficulty": "leicht", "servings": 2,
+    "kcal": 600, "protein": 24, "carbs": 78, "fat": 21, "tags": ["vegetarisch", "schnell"],
+    "ingredients": [
+      { "name": "Nudeln", "amount": "200 g", "match": "nudel|pasta|penne|fusilli|spaghetti" },
+      { "name": "Spinat", "amount": "200 g", "match": "spinat" },
+      { "name": "Feta", "amount": "100 g", "match": "feta|schafkaese|hirtenkaese" },
+      { "name": "Knoblauch", "amount": "1 Zehe", "match": "knoblauch" },
+      { "name": "Cherrytomaten", "amount": "150 g", "match": "tomate" },
+      { "name": "Olivenöl, Salz, Pfeffer", "amount": "nach Geschmack", "match": "oel", "basic": true }
+    ],
+    "steps": [
+      "Nudeln kochen.",
+      "Knoblauch in Öl anbraten, halbierte Tomaten und Spinat dazugeben, bis er zusammenfällt.",
+      "Nudeln untermischen, Feta darüberbröseln und servieren."
+    ]
+  },
+  {
+    "id": "quesadillas", "title": "Bohnen-Quesadillas", "emoji": "🫓", "time": 20, "difficulty": "leicht", "servings": 2,
+    "kcal": 560, "protein": 24, "carbs": 58, "fat": 24, "tags": ["vegetarisch", "schnell", "günstig"],
+    "ingredients": [
+      { "name": "Tortillas", "amount": "4 Stk", "match": "wrap|tortilla" },
+      { "name": "Kidneybohnen", "amount": "1 Dose", "match": "bohnen|kidney" },
+      { "name": "Mais", "amount": "1/2 Dose", "match": "mais" },
+      { "name": "Käse", "amount": "120 g", "match": "kaese|cheddar|gouda|emmentaler|mozzarella" },
+      { "name": "Paprika", "amount": "1 Stk", "match": "paprika" },
+      { "name": "Gewürze (Kreuzkümmel, Chili)", "amount": "nach Geschmack", "match": "salz", "basic": true }
+    ],
+    "steps": [
+      "Bohnen grob zerdrücken, mit Mais, gewürfelter Paprika und Gewürzen mischen.",
+      "Auf eine Tortilla-Hälfte streichen, Käse darüber, zuklappen.",
+      "In einer trockenen Pfanne von beiden Seiten knusprig braten."
+    ]
+  },
+  {
+    "id": "huhn-gemuese-pfanne", "title": "Hühner-Gemüse-Pfanne", "emoji": "🥘", "time": 25, "difficulty": "leicht", "servings": 2,
+    "kcal": 430, "protein": 42, "carbs": 18, "fat": 20, "tags": ["High-Protein", "schnell", "Resteverwertung"],
+    "ingredients": [
+      { "name": "Hühnerbrust", "amount": "300 g", "match": "huehn|haehnchen|huhn|chicken|pute" },
+      { "name": "Paprika", "amount": "1 Stk", "match": "paprika" },
+      { "name": "Zucchini", "amount": "1 Stk", "match": "zucchini" },
+      { "name": "Champignons", "amount": "150 g", "match": "champignon|pilz" },
+      { "name": "Zwiebel", "amount": "1 Stk", "match": "zwiebel" },
+      { "name": "Öl, Sojasauce, Pfeffer", "amount": "nach Geschmack", "match": "oel", "basic": true }
+    ],
+    "steps": [
+      "Huhn in Streifen schneiden und in Öl scharf anbraten, herausnehmen.",
+      "Gemüse in Streifen schneiden und in derselben Pfanne 5 Minuten braten.",
+      "Huhn zurück in die Pfanne geben, mit Sojasauce und Pfeffer abschmecken."
+    ]
+  },
+  {
+    "id": "smoothie", "title": "Obst-Rettungs-Smoothie", "emoji": "🥤", "time": 5, "difficulty": "leicht", "servings": 2,
+    "kcal": 220, "protein": 7, "carbs": 42, "fat": 3, "tags": ["vegetarisch", "schnell", "Resteverwertung"],
+    "ingredients": [
+      { "name": "Banane", "amount": "1 Stk", "match": "banane" },
+      { "name": "Beeren oder Apfel", "amount": "150 g", "match": "beere|erdbeer|apfel|traube" },
+      { "name": "Joghurt oder Milch", "amount": "200 g", "match": "joghurt|jogurt|milch" },
+      { "name": "Spinat (optional)", "amount": "1 Handvoll", "match": "spinat" }
+    ],
+    "steps": [
+      "Alle Zutaten in den Mixer geben.",
+      "Fein pürieren und sofort trinken. Überreifes Obst kann man dafür auch einfrieren."
+    ]
+  },
+  {
+    "id": "gurkensalat", "title": "Gurkensalat mit Rahm", "emoji": "🥒", "time": 10, "difficulty": "leicht", "servings": 2,
+    "kcal": 120, "protein": 3, "carbs": 8, "fat": 8, "tags": ["vegetarisch", "schnell", "günstig"],
+    "ingredients": [
+      { "name": "Gurke", "amount": "1 Stk", "match": "gurke" },
+      { "name": "Sauerrahm", "amount": "100 g", "match": "rahm|joghurt|creme" },
+      { "name": "Dille oder Schnittlauch", "amount": "etwas", "match": "dill|schnittlauch|kraeuter" },
+      { "name": "Knoblauch", "amount": "1/2 Zehe", "match": "knoblauch" },
+      { "name": "Salz, Pfeffer, Essig", "amount": "nach Geschmack", "match": "salz", "basic": true }
+    ],
+    "steps": [
+      "Gurke fein hobeln, leicht salzen und 5 Minuten ziehen lassen.",
+      "Wasser abgießen, mit Sauerrahm, Knoblauch, Essig und Kräutern mischen."
+    ]
+  },
+  {
+    "id": "eiersalat-brot", "title": "Eiersalat-Brot", "emoji": "🥪", "time": 15, "difficulty": "leicht", "servings": 2,
+    "kcal": 410, "protein": 20, "carbs": 32, "fat": 22, "tags": ["vegetarisch", "schnell", "günstig"],
+    "ingredients": [
+      { "name": "Eier", "amount": "4 Stk", "match": "eier" },
+      { "name": "Joghurt oder Mayonnaise", "amount": "3 EL", "match": "joghurt|mayo" },
+      { "name": "Schnittlauch", "amount": "etwas", "match": "schnittlauch|kraeuter" },
+      { "name": "Brot", "amount": "4 Scheiben", "match": "brot|toast|semmel" },
+      { "name": "Senf, Salz, Pfeffer", "amount": "nach Geschmack", "match": "salz", "basic": true }
+    ],
+    "steps": [
+      "Eier 10 Minuten hart kochen, abschrecken, schälen und hacken.",
+      "Mit Joghurt, Senf, Schnittlauch, Salz und Pfeffer vermischen.",
+      "Auf Brot streichen."
+    ]
+  },
+  {
+    "id": "kartoffel-spinat-curry", "title": "Kartoffel-Spinat-Curry", "emoji": "🍛", "time": 30, "difficulty": "leicht", "servings": 3,
+    "kcal": 430, "protein": 9, "carbs": 50, "fat": 21, "tags": ["vegetarisch", "vegan", "günstig", "Mealprep"],
+    "ingredients": [
+      { "name": "Kartoffeln", "amount": "600 g", "match": "kartoffel|erdaepfel" },
+      { "name": "Spinat", "amount": "200 g", "match": "spinat" },
+      { "name": "Kokosmilch", "amount": "400 ml", "match": "kokos" },
+      { "name": "Zwiebel", "amount": "1 Stk", "match": "zwiebel" },
+      { "name": "Tomaten", "amount": "2 Stk", "match": "tomate" },
+      { "name": "Currypulver, Öl, Salz", "amount": "nach Geschmack", "match": "curry", "basic": true }
+    ],
+    "steps": [
+      "Kartoffeln würfeln, Zwiebel hacken und in Öl mit Currypulver anbraten.",
+      "Tomaten und Kokosmilch dazu, 20 Minuten köcheln bis die Kartoffeln weich sind.",
+      "Spinat unterrühren und abschmecken."
+    ]
+  },
+  {
+    "id": "pasta-mit-gemuese", "title": "Resteverwertungs-Gemüsepasta", "emoji": "🍝", "time": 20, "difficulty": "leicht", "servings": 2,
+    "kcal": 520, "protein": 17, "carbs": 84, "fat": 13, "tags": ["vegetarisch", "schnell", "Resteverwertung", "günstig"],
+    "ingredients": [
+      { "name": "Nudeln", "amount": "200 g", "match": "nudel|pasta|penne|fusilli|spaghetti" },
+      { "name": "Gemüse, das weg muss", "amount": "300 g", "match": "zucchini|paprika|brokkoli|karotte|champignon|spinat" },
+      { "name": "Zwiebel", "amount": "1 Stk", "match": "zwiebel" },
+      { "name": "Parmesan oder Käse", "amount": "30 g", "match": "parmesan|kaese" },
+      { "name": "Olivenöl, Salz, Pfeffer", "amount": "nach Geschmack", "match": "oel", "basic": true }
+    ],
+    "steps": [
+      "Nudeln kochen und etwas Kochwasser aufheben.",
+      "Gemüse klein schneiden und mit der Zwiebel in Öl anbraten.",
+      "Nudeln mit etwas Kochwasser dazugeben, schwenken und mit Käse servieren."
+    ]
+  }
+]

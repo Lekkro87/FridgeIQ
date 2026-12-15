@@ -1,0 +1,56 @@
+import recipesJson from '../data/recipes.json'
+import type { Item, Recipe, RecipeIngredient } from '../types'
+import { daysUntil } from './date'
+
+export const RECIPES = recipesJson as Recipe[]
+
+/** Kleinbuchstaben + Umlaute vereinheitlichen, damit „Käse“ = „kaese“ */
+export function normalize(s: string): string {
+  return s
+    .toLowerCase()
+    .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+}
+
+/** Passt ein Kühlschrank-Produkt zu einer Rezept-Zutat? */
+export function itemMatches(item: Item, ing: RecipeIngredient): boolean {
+  const name = normalize(item.name)
+  return ing.match.split('|').some((k) => name.includes(normalize(k.trim())))
+}
+
+export interface RecipeMatch {
+  recipe: Recipe
+  /** Zu jeder Zutat das passende Produkt (falls vorhanden) */
+  found: { ing: RecipeIngredient; item?: Item }[]
+  have: number
+  total: number
+  /** Kleinste Resthaltbarkeit der verwendeten Produkte (für „bald ablaufend zuerst“) */
+  urgency: number
+  usesUrgent: boolean
+}
+
+export function matchRecipe(recipe: Recipe, active: Item[]): RecipeMatch {
+  // Ablaufende Produkte zuerst verwenden
+  const sorted = [...active].sort((a, b) => a.expiryDate.localeCompare(b.expiryDate))
+  const found = recipe.ingredients.map((ing) => ({ ing, item: sorted.find((it) => itemMatches(it, ing)) }))
+  const counted = found.filter((f) => !f.ing.basic)
+  const have = counted.filter((f) => f.item).length
+  const days = found.filter((f) => f.item).map((f) => daysUntil(f.item!.expiryDate))
+  const urgency = days.length ? Math.min(...days) : 999
+  return { recipe, found, have, total: counted.length, urgency, usesUrgent: urgency <= 3 }
+}
+
+/** Rezepte sortiert: bald ablaufende Zutaten zuerst, dann nach Anteil vorhandener Zutaten */
+export function suggestRecipes(active: Item[]): RecipeMatch[] {
+  return RECIPES.map((r) => matchRecipe(r, active)).sort((a, b) => {
+    if (a.usesUrgent !== b.usesUrgent) return a.usesUrgent ? -1 : 1
+    if (a.usesUrgent && b.usesUrgent && a.urgency !== b.urgency) return a.urgency - b.urgency
+    return b.have / b.total - a.have / a.total || b.have - a.have
+  })
+}
+
+/** Rezepte, die ein bestimmtes Produkt verwenden („Rette es!“) */
+export function recipesForItem(item: Item, active: Item[]): RecipeMatch[] {
+  return RECIPES.filter((r) => r.ingredients.some((ing) => itemMatches(item, ing)))
+    .map((r) => matchRecipe(r, active))
+    .sort((a, b) => b.have / b.total - a.have / a.total)
+}

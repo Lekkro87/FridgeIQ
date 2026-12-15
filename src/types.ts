@@ -1,0 +1,106 @@
+// Zentrale Datentypen der App
+
+export type Location = 'kuehlschrank' | 'gefrierschrank' | 'vorrat'
+export type ItemStatus = 'aktiv' | 'verbraucht' | 'weggeworfen'
+export type Household = 'allein' | 'wg' | 'familie'
+
+export type CategoryKey =
+  | 'obst' | 'gemuese' | 'milch' | 'kaese' | 'fleisch' | 'fisch' | 'eier'
+  | 'brot' | 'getraenke' | 'trocken' | 'konserven' | 'tiefkuehl' | 'suesses'
+  | 'saucen' | 'sonstiges'
+
+/** Nährwerte pro 100 g / 100 ml */
+export interface Nutrition {
+  kcal?: number
+  protein?: number
+  carbs?: number
+  fat?: number
+  sugar?: number
+}
+
+/** Ein Lebensmittel im Inventar */
+export interface Item {
+  id?: number
+  name: string
+  emoji: string
+  barcode?: string
+  brand?: string
+  imageUrl?: string
+  category: CategoryKey
+  quantity: number
+  unit: string
+  location: Location
+  expiryDate: string // YYYY-MM-DD
+  addedAt: string // ISO-Zeitstempel
+  price: number // geschätzter Preis in €
+  nutrition?: Nutrition
+  status: ItemStatus
+  closedAt?: string // wann verbraucht / weggeworfen
+}
+
+export interface ShoppingEntry {
+  id?: number
+  name: string
+  category: CategoryKey
+  amount?: string
+  checked: boolean
+  source: 'manuell' | 'rezept' | 'nachkaufen'
+  createdAt: string
+}
+
+/** Zwischenspeicher für gescannte Produkte (damit's beim 2. Mal offline geht) */
+export interface CachedProduct {
+  barcode: string
+  name: string
+  brand?: string
+  imageUrl?: string
+  quantity?: string
+  category: CategoryKey
+  nutrition?: Nutrition
+}
+
+/** Kalorien-Tagebuch (wird in Phase 2 benutzt) */
+export interface DiaryEntry {
+  id?: number
+  date: string
+  meal: 'fruehstueck' | 'mittag' | 'abend' | 'snack'
+  name: string
+  kcal: number
+  protein?: number
+  carbs?: number
+  fat?: number
+}
+
+export interface Settings {
+  id: 'app'
+  name: string
+  household: Household
+  goal?: string
+  onboardingDone: boolean
+  installHintDismissed?: boolean
+}
+
+export interface RecipeIngredient {
+  name: string
+  amount: string
+  /** Suchwörter für den Abgleich mit dem Kühlschrank, getrennt mit | */
+  match: string
+  /** Grundzutat wie Salz/Öl – zählt nicht bei „X von Y Zutaten“ */
+  basic?: boolean
+}
+
+export interface Recipe {
+  id: string
+  title: string
+  emoji: string
+  time: number // Minuten
+  difficulty: 'leicht' | 'mittel' | 'anspruchsvoll'
+  servings: number
+  kcal: number // pro Portion
+  protein: number
+  carbs: number
+  fat: number
+  tags: string[]
+  ingredients: RecipeIngredient[]
+  steps: string[]
+}

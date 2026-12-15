@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+/* Farbpalette von FridgeIQ: Grün (frisch), Beige (warm), Braun (natürlich), Tomate (Warnungen) */
+@theme {
+  --color-wald: #24503A;
+  --color-gruen: #4C8B5A;
+  --color-gruen-hell: #E2EDDA;
+  --color-beige: #F5EFE4;
+  --color-creme: #FBF8F2;
+  --color-sand: #ECE3D3;
+  --color-linie: #E6DCCB;
+  --color-braun: #7B5537;
+  --color-braun-hell: #A88A6C;
+  --color-kakao: #F0E4D6;
+  --color-tinte: #2B2118;
+  --color-tomate: #D9483B;
+  --color-tomate-hell: #FADFD9;
+  --color-gelb: #D99A2B;
+  --color-gelb-hell: #FBEFD6;
+  --color-himmel: #E2ECEB;
+
+  --font-sans: "Plus Jakarta Sans Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-display: "Fraunces Variable", Georgia, serif;
+
+  --shadow-card: 0 1px 2px rgb(43 33 24 / 0.04), 0 10px 30px -18px rgb(43 33 24 / 0.25);
+  --shadow-float: 0 12px 40px -12px rgb(36 80 58 / 0.45);
+}
+
+html,
+body {
+  background: var(--color-beige);
+  color: var(--color-tinte);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+}
+
+/* Überschriften: weiche, freundliche Serifenschrift */
+.font-display {
+  font-variation-settings: "SOFT" 100;
+  letter-spacing: -0.02em;
+}
+
+/* Eingabefelder mind. 16px, sonst zoomt Safari beim Antippen hinein.
+   In @layer base, damit größere Tailwind-Klassen (z. B. text-2xl) trotzdem greifen. */
+@layer base {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* Horizontale Leisten ohne sichtbaren Scrollbalken */
+.overflow-x-auto {
+  scrollbar-width: none;
+}
+.overflow-x-auto::-webkit-scrollbar {
+  display: none;
+}
+
+/* Safe-Area-Abstände für Notch und Home-Balken */
+.pt-safe {
+  padding-top: max(env(safe-area-inset-top), 16px);
+}
+.pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom), 12px);
+}
+
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+.animate-sheet {
+  animation: sheet-up 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.animate-fade {
+  animation: fade-in 0.2s ease-out;
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-rise {
+  animation: rise 0.35s ease-out both;
+}
+@keyframes scan-line {
+  0%, 100% { top: 10%; }
+  50% { top: 88%; }
+}
+.scan-line {
+  animation: scan-line 2.4s ease-in-out infinite;
+}
+
+/* Dezentes Punktmuster für die grüne Hero-Karte */
+.dots {
+  background-image: radial-gradient(rgb(255 255 255 / 0.09) 1.2px, transparent 1.2px);
+  background-size: 14px 14px;
+}
