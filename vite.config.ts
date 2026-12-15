@@ -23,8 +23,8 @@ export default defineConfig({
         scope: '/',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#F5EFE4',
-        theme_color: '#F5EFE4',
+        background_color: '#F2F1EE',
+        theme_color: '#F2F1EE',
         icons: [
           { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
@@ -33,7 +33,7 @@ export default defineConfig({
       },
       workbox: {
         // Alles für den Offline-Betrieb vorab speichern – inkl. Scanner-Engine (.wasm)
-        globPatterns: ['**/*.{js,css,html,svg,png,wasm,webmanifest}', '**/*-latin-*.woff2'],
+        globPatterns: ['**/*.{js,css,html,svg,png,wasm,webmanifest}'],
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
         navigateFallback: '/index.html',
         runtimeCaching: [

@@ -1,26 +1,26 @@
 import type { CategoryKey, Location } from '../types'
 
-// Je Kategorie: Anzeige, Hintergrundfarbe für das Emoji, typische Haltbarkeit (für den MHD-Vorschlag),
+// Je Kategorie: Anzeige, typische Haltbarkeit (für den MHD-Vorschlag),
 // geschätzter Preis (für „gespartes Geld“) und üblicher Lagerort.
 export const CATEGORIES: Record<
   CategoryKey,
-  { label: string; emoji: string; tint: string; days: number; price: number; location: Location }
+  { label: string; emoji: string; days: number; price: number; location: Location }
 > = {
-  obst: { label: 'Obst', emoji: '🍎', tint: 'bg-tomate-hell', days: 7, price: 1.5, location: 'kuehlschrank' },
-  gemuese: { label: 'Gemüse', emoji: '🥕', tint: 'bg-gruen-hell', days: 7, price: 1.5, location: 'kuehlschrank' },
-  milch: { label: 'Milchprodukte', emoji: '🥛', tint: 'bg-himmel', days: 7, price: 1.5, location: 'kuehlschrank' },
-  kaese: { label: 'Käse', emoji: '🧀', tint: 'bg-gelb-hell', days: 21, price: 2.5, location: 'kuehlschrank' },
-  fleisch: { label: 'Fleisch & Wurst', emoji: '🥩', tint: 'bg-tomate-hell', days: 4, price: 4.5, location: 'kuehlschrank' },
-  fisch: { label: 'Fisch', emoji: '🐟', tint: 'bg-himmel', days: 2, price: 5, location: 'kuehlschrank' },
-  eier: { label: 'Eier', emoji: '🥚', tint: 'bg-gelb-hell', days: 21, price: 3, location: 'kuehlschrank' },
-  brot: { label: 'Brot & Gebäck', emoji: '🍞', tint: 'bg-kakao', days: 4, price: 2.5, location: 'vorrat' },
-  getraenke: { label: 'Getränke', emoji: '🧃', tint: 'bg-himmel', days: 60, price: 1.5, location: 'vorrat' },
-  trocken: { label: 'Nudeln, Reis & Co.', emoji: '🍝', tint: 'bg-kakao', days: 365, price: 1.5, location: 'vorrat' },
-  konserven: { label: 'Konserven', emoji: '🥫', tint: 'bg-sand', days: 365, price: 1.5, location: 'vorrat' },
-  tiefkuehl: { label: 'Tiefkühl', emoji: '🧊', tint: 'bg-himmel', days: 90, price: 3, location: 'gefrierschrank' },
-  suesses: { label: 'Süßes & Snacks', emoji: '🍫', tint: 'bg-kakao', days: 120, price: 2, location: 'vorrat' },
-  saucen: { label: 'Saucen & Gewürze', emoji: '🧂', tint: 'bg-sand', days: 180, price: 2, location: 'kuehlschrank' },
-  sonstiges: { label: 'Sonstiges', emoji: '🛒', tint: 'bg-sand', days: 14, price: 2, location: 'kuehlschrank' },
+  obst: { label: 'Obst', emoji: '🍎', days: 7, price: 1.5, location: 'kuehlschrank' },
+  gemuese: { label: 'Gemüse', emoji: '🥕', days: 7, price: 1.5, location: 'kuehlschrank' },
+  milch: { label: 'Milchprodukte', emoji: '🥛', days: 7, price: 1.5, location: 'kuehlschrank' },
+  kaese: { label: 'Käse', emoji: '🧀', days: 21, price: 2.5, location: 'kuehlschrank' },
+  fleisch: { label: 'Fleisch & Wurst', emoji: '🥩', days: 4, price: 4.5, location: 'kuehlschrank' },
+  fisch: { label: 'Fisch', emoji: '🐟', days: 2, price: 5, location: 'kuehlschrank' },
+  eier: { label: 'Eier', emoji: '🥚', days: 21, price: 3, location: 'kuehlschrank' },
+  brot: { label: 'Brot & Gebäck', emoji: '🍞', days: 4, price: 2.5, location: 'vorrat' },
+  getraenke: { label: 'Getränke', emoji: '🧃', days: 60, price: 1.5, location: 'vorrat' },
+  trocken: { label: 'Nudeln, Reis & Co.', emoji: '🍝', days: 365, price: 1.5, location: 'vorrat' },
+  konserven: { label: 'Konserven', emoji: '🥫', days: 365, price: 1.5, location: 'vorrat' },
+  tiefkuehl: { label: 'Tiefkühl', emoji: '🧊', days: 90, price: 3, location: 'gefrierschrank' },
+  suesses: { label: 'Süßes & Snacks', emoji: '🍫', days: 120, price: 2, location: 'vorrat' },
+  saucen: { label: 'Saucen & Gewürze', emoji: '🧂', days: 180, price: 2, location: 'kuehlschrank' },
+  sonstiges: { label: 'Sonstiges', emoji: '🛒', days: 14, price: 2, location: 'kuehlschrank' },
 }
 
 export const CATEGORY_KEYS = Object.keys(CATEGORIES) as CategoryKey[]

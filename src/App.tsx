@@ -26,7 +26,7 @@ export default function App() {
   const settings = useSettings()
 
   // Datenbank lädt noch
-  if (!settings) return <div className="min-h-dvh bg-beige" />
+  if (!settings) return <div className="min-h-dvh bg-bg" />
 
   // Beim ersten Start: Onboarding
   if (!settings.onboardingDone) return <Onboarding />
@@ -34,7 +34,7 @@ export default function App() {
   return (
     <ToastProvider>
       <ScrollToTop />
-      <main className="mx-auto min-h-dvh max-w-lg pb-32">
+      <main className="mx-auto min-h-dvh max-w-lg pb-28">
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/kuehlschrank" element={<Fridge />} />

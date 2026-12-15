@@ -3,7 +3,7 @@ import { NavLink } from 'react-router'
 import { useActiveItems } from '../lib/hooks'
 import { isOverdueOrToday } from '../lib/items'
 
-// Schwebende Navigationsleiste unten, mit großem Scan-Knopf in der Mitte.
+// Tableiste unten wie bei iPhone-Apps. Scannen ist als grünes Feld hervorgehoben.
 const tabs: { to: string; label: string; icon: LucideIcon }[] = [
   { to: '/', label: 'Start', icon: House },
   { to: '/kuehlschrank', label: 'Vorrat', icon: Refrigerator },
@@ -17,36 +17,32 @@ export function BottomNav() {
   const urgent = active.filter(isOverdueOrToday).length
 
   return (
-    <nav className="pb-safe pointer-events-none fixed inset-x-0 bottom-0 z-40 px-4">
-      <div className="pointer-events-auto mx-auto flex h-[70px] max-w-md items-center justify-around rounded-[1.75rem] bg-white/92 px-1 shadow-[0_10px_40px_-10px_rgb(43_33_24/0.3)] ring-1 ring-linie/70 backdrop-blur-xl">
-        {tabs.map(({ to, label, icon: Icon }) =>
-          to === '/scan' ? (
-            <NavLink key={to} to={to} aria-label={label} className="-mt-9 grid place-items-center">
-              {({ isActive }) => (
-                <span className={`grid h-[62px] w-[62px] place-items-center rounded-full text-white shadow-float ring-[5px] ring-beige transition active:scale-95
-                  ${isActive ? 'bg-gruen' : 'bg-wald'}`}>
-                  <Icon size={28} strokeWidth={2.3} />
-                </span>
-              )}
-            </NavLink>
-          ) : (
-            <NavLink key={to} to={to} end={to === '/'} className="relative flex w-16 flex-col items-center gap-1 py-1">
-              {({ isActive }) => (
+    <nav className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-bg/85 backdrop-blur-xl">
+      <div className="mx-auto flex max-w-lg items-stretch justify-around px-1 pt-1.5">
+        {tabs.map(({ to, label, icon: Icon }) => (
+          <NavLink key={to} to={to} end={to === '/'} className="relative flex flex-1 flex-col items-center gap-[3px] pb-1">
+            {({ isActive }) =>
+              to === '/scan' ? (
                 <>
-                  <span className={`grid h-8 w-12 place-items-center rounded-full transition ${isActive ? 'bg-gruen-hell text-wald' : 'text-braun-hell'}`}>
-                    <Icon size={22} strokeWidth={isActive ? 2.4 : 2} />
+                  <span className={`grid h-[30px] w-[42px] place-items-center rounded-[10px] text-white ${isActive ? 'bg-brand-dark' : 'bg-brand'}`}>
+                    <Icon size={20} strokeWidth={2.4} />
                   </span>
-                  <span className={`text-[11px] font-bold ${isActive ? 'text-wald' : 'text-braun-hell'}`}>{label}</span>
+                  <span className={`text-[10.5px] font-medium ${isActive ? 'text-brand' : 'text-muted'}`}>{label}</span>
+                </>
+              ) : (
+                <>
+                  <Icon size={25} strokeWidth={isActive ? 2.3 : 1.8} className={`h-[30px] ${isActive ? 'text-brand' : 'text-muted'}`} />
+                  <span className={`text-[10.5px] font-medium ${isActive ? 'text-brand' : 'text-muted'}`}>{label}</span>
                   {to === '/kuehlschrank' && urgent > 0 && (
-                    <span className="absolute right-1.5 top-0 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-tomate px-1 text-[10px] font-extrabold text-white ring-2 ring-white">
+                    <span className="absolute left-1/2 top-0 ml-2 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-red px-1 text-[11px] font-semibold text-white">
                       {urgent}
                     </span>
                   )}
                 </>
-              )}
-            </NavLink>
-          ),
-        )}
+              )
+            }
+          </NavLink>
+        ))}
       </div>
     </nav>
   )

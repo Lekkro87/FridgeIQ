@@ -1,24 +1,75 @@
-import { Archive, Check, Minus, Plus, Refrigerator, Snowflake, X, type LucideIcon } from 'lucide-react'
+import { Check, ChevronRight, Minus, Plus, Search, X, type LucideIcon } from 'lucide-react'
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
-import { CATEGORIES } from '../data/categories'
-import { ampel, AMPEL_STYLES, countdown, expiryText } from '../lib/expiry'
-import type { CategoryKey, Location } from '../types'
+import { ampel, AMPEL_STYLES, expiryShort } from '../lib/expiry'
 
-// Wiederverwendbare UI-Bausteine. Alle Screens bauen darauf auf,
-// damit die App überall gleich aussieht.
+// Wiederverwendbare UI-Bausteine im Stil von iOS-Apps:
+// große Titel, weiße Listen mit feinen Trennlinien, Systemschrift.
 
-export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-[1.75rem] bg-white p-4 shadow-card ${className}`}>{children}</div>
+/** Seitenkopf mit großem Titel (wie in den Apple-Apps) */
+export function PageHeader({ title, subtitle, right }: { title: string; subtitle?: string; right?: ReactNode }) {
+  return (
+    <header className="pt-safe flex items-end justify-between gap-3 px-4 pb-3">
+      <div className="min-w-0 pt-3">
+        <h1 className="truncate text-[34px] font-bold leading-tight tracking-tight">{title}</h1>
+        {subtitle && <p className="text-[15px] text-muted">{subtitle}</p>}
+      </div>
+      {right && <div className="pb-1.5">{right}</div>}
+    </header>
+  )
 }
 
-type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'outline' | 'ghost' | 'light'
+/** Abschnitt mit Überschrift (optional mit Aktion rechts) */
+export function Section({ title, titleClass = '', action, onAction, children, className = '' }: {
+  title?: ReactNode; titleClass?: string; action?: string; onAction?: () => void; children: ReactNode; className?: string
+}) {
+  return (
+    <section className={`px-4 ${className}`}>
+      {title && (
+        <div className="mb-2 flex items-baseline justify-between px-1">
+          <h2 className={`text-[20px] font-bold tracking-tight ${titleClass}`}>{title}</h2>
+          {action && <button onClick={onAction} className="text-[16px] text-brand active:opacity-60">{action}</button>}
+        </div>
+      )}
+      {children}
+    </section>
+  )
+}
+
+/** Weiße Fläche mit runden Ecken (für Listen und Inhalte) */
+export function Group({ children, className = '' }: { children: ReactNode; className?: string }) {
+  return <div className={`overflow-hidden rounded-2xl bg-card ${className}`}>{children}</div>
+}
+
+/**
+ * Eine Listenzeile. Die Trennlinie beginnt erst nach dem Icon (wie bei iOS)
+ * und fehlt bei der letzten Zeile einer Gruppe.
+ */
+export function Row({ leading, title, subtitle, trailing, onClick, chevron, className = '' }: {
+  leading?: ReactNode; title: ReactNode; subtitle?: ReactNode; trailing?: ReactNode
+  onClick?: () => void; chevron?: boolean; className?: string
+}) {
+  const Tag = onClick ? 'button' : 'div'
+  return (
+    <Tag onClick={onClick} className={`group/row flex w-full items-center gap-3 pl-4 text-left ${onClick ? 'active:bg-fill/60' : ''} ${className}`}>
+      {leading}
+      <div className="flex min-h-[56px] min-w-0 flex-1 items-center gap-3 border-b border-line py-2.5 pr-4 group-last/row:border-b-0">
+        <div className="min-w-0 flex-1">
+          <div className="truncate text-[17px] leading-snug">{title}</div>
+          {subtitle && <div className="truncate text-[14px] leading-snug text-muted">{subtitle}</div>}
+        </div>
+        {trailing}
+        {chevron && <ChevronRight size={18} className="shrink-0 text-faint" />}
+      </div>
+    </Tag>
+  )
+}
+
+type ButtonVariant = 'primary' | 'secondary' | 'destructive' | 'plain'
 const BTN: Record<ButtonVariant, string> = {
-  primary: 'bg-wald text-white shadow-float active:bg-[#1b3d2c]',
-  secondary: 'bg-sand text-tinte active:bg-linie',
-  danger: 'bg-tomate text-white active:opacity-85',
-  outline: 'bg-white text-tinte ring-1 ring-linie active:bg-creme',
-  ghost: 'bg-transparent text-braun active:bg-sand',
-  light: 'bg-white/15 text-white active:bg-white/25',
+  primary: 'bg-brand text-white active:bg-brand-dark',
+  secondary: 'bg-fill text-ink active:bg-line',
+  destructive: 'bg-red-soft text-red active:opacity-80',
+  plain: 'bg-card text-brand active:bg-fill/60',
 }
 
 export function Button({
@@ -32,49 +83,27 @@ export function Button({
       type={type}
       disabled={disabled}
       onClick={onClick}
-      className={`inline-flex min-h-13 items-center justify-center gap-2 rounded-2xl px-5 text-[15px] font-bold transition active:scale-[0.98] disabled:opacity-40 disabled:shadow-none ${BTN[variant]} ${className}`}
+      className={`inline-flex h-[50px] items-center justify-center gap-2 rounded-[14px] px-5 text-[17px] font-semibold transition-colors disabled:opacity-40 ${BTN[variant]} ${className}`}
     >
-      {Icon && <Icon size={19} strokeWidth={2.4} className="shrink-0" />}
+      {Icon && <Icon size={20} strokeWidth={2.2} className="shrink-0" />}
       {children}
     </button>
   )
 }
 
-/** Runder Icon-Knopf (z. B. Zurück, Schließen, Einstellungen) */
+/** Runder grauer Knopf nur mit Icon */
 export function IconButton({ icon: Icon, onClick, label, className = '' }: {
   icon: LucideIcon; onClick?: () => void; label: string; className?: string
 }) {
   return (
     <button onClick={onClick} aria-label={label}
-      className={`grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white text-tinte shadow-card active:scale-95 ${className}`}>
-      <Icon size={20} strokeWidth={2.2} />
+      className={`grid h-9 w-9 shrink-0 place-items-center rounded-full bg-fill text-ink active:bg-line ${className}`}>
+      <Icon size={19} strokeWidth={2.2} />
     </button>
   )
 }
 
-/** Seitenkopf: kleine Überzeile + großer Titel */
-export function PageHeader({ title, overline, right }: { title: string; overline?: string; right?: ReactNode }) {
-  return (
-    <header className="pt-safe flex items-end justify-between gap-3 px-5 pb-4">
-      <div className="pt-2">
-        {overline && <p className="text-xs font-bold uppercase tracking-[0.14em] text-braun-hell">{overline}</p>}
-        <h1 className="font-display mt-0.5 text-[2.1rem] font-semibold leading-none">{title}</h1>
-      </div>
-      {right}
-    </header>
-  )
-}
-
-export function SectionTitle({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
-  return (
-    <div className="mb-3 flex items-baseline justify-between">
-      <h2 className="font-display text-[1.35rem] font-semibold">{title}</h2>
-      {action && <button onClick={onAction} className="text-sm font-bold text-gruen">{action}</button>}
-    </div>
-  )
-}
-
-/** Bottom-Sheet, das von unten hereinfährt (wie bei nativen Apps) */
+/** Bottom-Sheet, das von unten hereinfährt */
 export function Sheet({ open, onClose, title, children }: {
   open: boolean; onClose: () => void; title?: string; children: ReactNode
 }) {
@@ -86,17 +115,17 @@ export function Sheet({ open, onClose, title, children }: {
   }, [open])
   if (!open) return null
   return (
-    <div className="animate-fade fixed inset-0 z-50 flex items-end justify-center bg-tinte/45 backdrop-blur-[2px]" onClick={onClose}>
+    <div className="animate-fade fixed inset-0 z-50 flex items-end justify-center bg-black/35" onClick={onClose}>
       <div
-        className="animate-sheet pb-safe max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-[2.25rem] bg-beige px-5 pt-2.5"
+        className="animate-sheet pb-safe max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-[22px] bg-bg px-4 pt-2"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mx-auto mb-3 h-1.5 w-11 rounded-full bg-linie" />
-        <div className="mb-4 flex items-center gap-3">
-          {title && <h2 className="font-display text-2xl font-semibold">{title}</h2>}
+        <div className="mx-auto h-[5px] w-9 rounded-full bg-faint/60" />
+        <div className="relative flex min-h-12 items-center justify-center py-2">
+          {title && <h2 className="max-w-[75%] truncate text-[17px] font-semibold">{title}</h2>}
           <button onClick={onClose} aria-label="Schließen"
-            className="ml-auto grid h-10 w-10 place-items-center rounded-full bg-white text-braun shadow-card">
-            <X size={18} strokeWidth={2.5} />
+            className="absolute right-0 grid h-[30px] w-[30px] place-items-center rounded-full bg-fill text-muted">
+            <X size={16} strokeWidth={2.8} />
           </button>
         </div>
         {children}
@@ -106,58 +135,39 @@ export function Sheet({ open, onClose, title, children }: {
   )
 }
 
-/** Produktbild oder Emoji auf farbiger Kachel (Farbe je nach Kategorie) */
-export function FoodTile({ emoji, imageUrl, category, size = 52, className = '' }: {
-  emoji: string; imageUrl?: string; category?: CategoryKey; size?: number; className?: string
-}) {
+/** Produktbild oder Emoji, ohne bunte Kachel */
+export function FoodIcon({ emoji, imageUrl, size = 40 }: { emoji: string; imageUrl?: string; size?: number }) {
   const [broken, setBroken] = useState(false)
-  const tint = category ? CATEGORIES[category].tint : 'bg-sand'
-  const style = { width: size, height: size, borderRadius: size * 0.32 }
   if (imageUrl && !broken) {
     return (
-      <div style={style} className={`grid shrink-0 place-items-center overflow-hidden bg-white ring-1 ring-linie ${className}`}>
-        <img src={imageUrl} alt="" onError={() => setBroken(true)} className="h-[86%] w-[86%] object-contain" />
+      <div style={{ width: size, height: size }} className="grid shrink-0 place-items-center overflow-hidden rounded-[10px] border border-line bg-white">
+        <img src={imageUrl} alt="" onError={() => setBroken(true)} className="h-[88%] w-[88%] object-contain" />
       </div>
     )
   }
   return (
-    <div style={{ ...style, fontSize: size * 0.52 }} className={`grid shrink-0 place-items-center ${tint} ${className}`}>
-      <span className="leading-none">{emoji}</span>
+    <div style={{ width: size, height: size, fontSize: size * 0.72 }} className="grid shrink-0 place-items-center leading-none">
+      {emoji}
     </div>
   )
 }
 
-/** Countdown-Kästchen: große Zahl + „Tage“, in Ampelfarbe */
-export function Countdown({ expiryDate, size = 'md' }: { expiryDate: string; size?: 'sm' | 'md' }) {
+/** Ablauf rechts in der Zeile: rot = heute/abgelaufen, orange = 1–3 Tage, sonst grau */
+export function ExpiryPill({ expiryDate }: { expiryDate: string }) {
   const a = ampel(expiryDate)
-  const c = countdown(expiryDate)
-  const isWord = c.value.length > 2
   return (
-    <div className={`flex shrink-0 flex-col items-center justify-center rounded-2xl ${a === 'rot' ? AMPEL_STYLES.rot.strong : AMPEL_STYLES[a].soft}
-      ${size === 'md' ? 'h-14 w-16' : 'h-11 w-13'}`}>
-      <span className={`font-display font-semibold leading-none ${isWord ? 'text-[15px]' : size === 'md' ? 'text-2xl' : 'text-lg'}`}>{c.value}</span>
-      <span className="mt-0.5 text-[10px] font-bold uppercase tracking-wide opacity-80">{c.label}</span>
-    </div>
-  )
-}
-
-/** Kleine Ampel-Pille mit Text („noch 2 Tage“) */
-export function AmpelPill({ expiryDate }: { expiryDate: string }) {
-  const s = AMPEL_STYLES[ampel(expiryDate)]
-  return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${s.soft}`}>
-      <span className={`h-1.5 w-1.5 rounded-full ${s.dot}`} />
-      {expiryText(expiryDate)}
+    <span className={`shrink-0 whitespace-nowrap rounded-full text-[14px] font-semibold ${a === 'gruen' ? 'font-normal' : 'px-2.5 py-[3px]'} ${AMPEL_STYLES[a].pill}`}>
+      {expiryShort(expiryDate)}
     </span>
   )
 }
 
-/** Auswahl-Pille (Filter) */
+/** Filter-Pille */
 export function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button
       onClick={onClick}
-      className={`shrink-0 rounded-full px-4 py-2.5 text-sm font-bold transition ${active ? 'bg-wald text-white' : 'bg-white text-tinte shadow-card'}`}
+      className={`shrink-0 rounded-full px-3.5 py-[7px] text-[15px] font-medium transition-colors ${active ? 'bg-ink text-white' : 'bg-card text-ink active:bg-fill'}`}
     >
       {children}
     </button>
@@ -169,66 +179,86 @@ export function Segmented<T extends string>({ value, onChange, options }: {
   value: T; onChange: (v: T) => void; options: { value: T; label: string; icon?: LucideIcon }[]
 }) {
   return (
-    <div className="flex rounded-2xl bg-sand p-1">
+    <div className="flex rounded-[10px] bg-fill p-[2px]">
       {options.map((o) => (
         <button key={o.value} onClick={() => onChange(o.value)}
-          className={`flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl px-1 py-2.5 text-sm font-bold transition
-            ${value === o.value ? 'bg-white text-tinte shadow-card' : 'text-braun'}`}>
-          {o.icon && <o.icon size={16} strokeWidth={2.4} className="shrink-0" />}
-          {o.label}
+          className={`flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[8px] px-1 py-[7px] text-[14px] font-medium transition
+            ${value === o.value ? 'bg-white font-semibold text-ink shadow-[0_1px_3px_rgb(0_0_0/0.12)]' : 'text-ink/70'}`}>
+          {o.icon && <o.icon size={15} strokeWidth={2.2} className="shrink-0" />}
+          <span className="truncate">{o.label}</span>
         </button>
       ))}
     </div>
   )
 }
 
-export const LOCATION_ICONS: Record<Location, LucideIcon> = {
-  kuehlschrank: Refrigerator,
-  gefrierschrank: Snowflake,
-  vorrat: Archive,
+/** Graues Suchfeld */
+export function SearchField({ value, onChange, placeholder, autoFocus }: {
+  value: string; onChange: (v: string) => void; placeholder: string; autoFocus?: boolean
+}) {
+  return (
+    <label className="flex h-10 items-center gap-2 rounded-[12px] bg-fill px-3">
+      <Search size={18} className="shrink-0 text-muted" />
+      <input autoFocus={autoFocus} placeholder={placeholder} value={value} onChange={(e) => onChange(e.target.value)}
+        className="min-w-0 flex-1 bg-transparent text-[17px] outline-none placeholder:text-muted" />
+      {value && (
+        <button type="button" onClick={() => onChange('')} aria-label="Leeren" className="grid h-5 w-5 place-items-center rounded-full bg-faint text-white">
+          <X size={12} strokeWidth={3} />
+        </button>
+      )}
+    </label>
+  )
 }
 
 export function EmptyState({ emoji, title, text, children }: { emoji: string; title: string; text?: string; children?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center px-8 py-14 text-center">
-      <div className="mb-4 grid h-24 w-24 place-items-center rounded-full bg-white text-5xl shadow-card">{emoji}</div>
-      <p className="font-display text-xl font-semibold">{title}</p>
-      {text && <p className="mt-1.5 max-w-xs text-braun">{text}</p>}
-      {children && <div className="mt-6">{children}</div>}
+    <div className="flex flex-col items-center px-10 py-16 text-center">
+      <div className="mb-3 text-[56px] leading-none">{emoji}</div>
+      <p className="text-[20px] font-bold">{title}</p>
+      {text && <p className="mt-1 text-[15px] text-muted">{text}</p>}
+      {children && <div className="mt-5">{children}</div>}
     </div>
   )
 }
 
-export function Stepper({ value, onChange, min = 0 }: { value: number; onChange: (v: number) => void; min?: number }) {
-  const step = value >= 100 ? 50 : value >= 10 && value % 1 === 0 ? 10 : 1
-  const btn = 'grid h-10 w-10 place-items-center rounded-xl bg-beige text-tinte active:scale-95'
+/** Plus/Minus-Zähler wie bei iOS */
+export function Stepper({ value, onChange, min = 0, max, step: fixedStep, format }: {
+  value: number; onChange: (v: number) => void; min?: number; max?: number; step?: number
+  format?: (v: number) => string
+}) {
+  const step = fixedStep ?? (value >= 100 ? 50 : value >= 10 && value % 1 === 0 ? 10 : 1)
+  const btn = 'grid h-8 w-11 place-items-center text-ink active:bg-line disabled:opacity-30'
   return (
-    <div className="flex items-center gap-1 rounded-2xl bg-white p-1 ring-1 ring-linie">
-      <button className={btn} onClick={() => onChange(Math.max(min, +(value - step).toFixed(2)))} aria-label="weniger">
-        <Minus size={18} strokeWidth={2.6} />
+    <div className="flex items-center overflow-hidden rounded-[9px] bg-fill">
+      <button className={btn} disabled={value <= min} onClick={() => onChange(Math.max(min, +(value - step).toFixed(2)))} aria-label="weniger">
+        <Minus size={17} strokeWidth={2.4} />
       </button>
-      <input
-        inputMode="decimal"
-        className="w-12 bg-transparent text-center font-bold outline-none"
-        value={String(value).replace('.', ',')}
-        onChange={(e) => {
-          const v = parseFloat(e.target.value.replace(',', '.'))
-          onChange(Number.isFinite(v) ? v : 0)
-        }}
-      />
-      <button className={btn} onClick={() => onChange(+(value + step).toFixed(2))} aria-label="mehr">
-        <Plus size={18} strokeWidth={2.6} />
+      {format ? (
+        <span className="min-w-10 px-1 text-center text-[16px] font-semibold tabular-nums">{format(value)}</span>
+      ) : (
+        <input
+          inputMode="decimal"
+          className="w-11 bg-transparent text-center font-semibold tabular-nums outline-none"
+          value={String(value).replace('.', ',')}
+          onChange={(e) => {
+            const v = parseFloat(e.target.value.replace(',', '.'))
+            onChange(Number.isFinite(v) ? v : 0)
+          }}
+        />
+      )}
+      <button className={btn} disabled={max != null && value >= max} onClick={() => onChange(max != null ? Math.min(max, +(value + step).toFixed(2)) : +(value + step).toFixed(2))} aria-label="mehr">
+        <Plus size={17} strokeWidth={2.4} />
       </button>
     </div>
   )
 }
 
-/** Runde Abhak-Box */
-export function CheckCircle({ checked, tone = 'gruen' }: { checked: boolean; tone?: 'gruen' | 'tomate' }) {
+/** Runde Abhak-Box (wie in der Erinnerungen-App) */
+export function CheckCircle({ checked }: { checked: boolean }) {
   return (
-    <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full transition
-      ${checked ? (tone === 'gruen' ? 'bg-gruen text-white' : 'bg-tomate text-white') : 'ring-2 ring-inset ring-linie'}`}>
-      {checked && <Check size={16} strokeWidth={3} />}
+    <span className={`grid h-[24px] w-[24px] shrink-0 place-items-center rounded-full transition-colors
+      ${checked ? 'bg-brand text-white' : 'border-[1.5px] border-faint'}`}>
+      {checked && <Check size={15} strokeWidth={3} />}
     </span>
   )
 }
@@ -249,15 +279,15 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastCtx.Provider value={show}>
       {children}
       {toast && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-32 z-[60] flex justify-center px-4">
-          <div key={toast.id} className="animate-rise pointer-events-auto flex max-w-md items-center gap-3 rounded-2xl bg-tinte py-2.5 pl-4 pr-2.5 text-white shadow-xl">
-            <span className="text-sm font-semibold">{toast.text}</span>
+        <div className="pointer-events-none fixed inset-x-0 bottom-28 z-[60] flex justify-center px-4">
+          <div key={toast.id} className="animate-rise pointer-events-auto flex max-w-md items-center gap-3 rounded-full bg-ink/95 py-2 pl-5 pr-2 text-white shadow-float">
+            <span className="py-1 text-[15px]">{toast.text}</span>
             {toast.action ? (
-              <button className="shrink-0 rounded-xl bg-white px-3 py-2 text-sm font-bold text-tinte"
+              <button className="shrink-0 rounded-full bg-white/15 px-3.5 py-1.5 text-[15px] font-semibold"
                 onClick={() => { toast.action!.onClick(); setToast(null) }}>
                 {toast.action.label}
               </button>
-            ) : <span className="w-1.5" />}
+            ) : <span className="w-2" />}
           </div>
         </div>
       )}

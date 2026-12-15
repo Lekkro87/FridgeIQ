@@ -10,6 +10,7 @@ export function ampel(expiryDate: string): Ampel {
   return 'gruen'
 }
 
+/** Lange Form, z. B. „noch 2 Tage“ */
 export function expiryText(expiryDate: string): string {
   const d = daysUntil(expiryDate)
   if (d < -1) return `seit ${-d} Tagen abgelaufen`
@@ -19,18 +20,19 @@ export function expiryText(expiryDate: string): string {
   return `noch ${d} Tage`
 }
 
-/** Kurzform für den Countdown-Baustein: große Zahl + kleines Wort */
-export function countdown(expiryDate: string): { value: string; label: string } {
+/** Kurze Form für die Listen, z. B. „2 Tage“, „Heute“, „3 Mon.“ */
+export function expiryShort(expiryDate: string): string {
   const d = daysUntil(expiryDate)
-  if (d < 0) return { value: '!', label: 'abgelaufen' }
-  if (d === 0) return { value: 'Heute', label: 'fällig' }
-  if (d === 1) return { value: '1', label: 'Tag' }
-  if (d > 60) return { value: String(Math.round(d / 30)), label: 'Monate' }
-  return { value: String(d), label: 'Tage' }
+  if (d < 0) return 'Abgelaufen'
+  if (d === 0) return 'Heute'
+  if (d === 1) return 'Morgen'
+  if (d > 60) return `${Math.round(d / 30)} Mon.`
+  return `${d} Tage`
 }
 
-export const AMPEL_STYLES: Record<Ampel, { dot: string; soft: string; strong: string; text: string }> = {
-  gruen: { dot: 'bg-gruen', soft: 'bg-gruen-hell text-wald', strong: 'bg-gruen text-white', text: 'text-gruen' },
-  gelb: { dot: 'bg-gelb', soft: 'bg-gelb-hell text-[#8A5A12]', strong: 'bg-gelb text-white', text: 'text-gelb' },
-  rot: { dot: 'bg-tomate', soft: 'bg-tomate-hell text-tomate', strong: 'bg-tomate text-white', text: 'text-tomate' },
+/** Farben je Ampelstufe: Punkt, weiche Pille, Textfarbe */
+export const AMPEL_STYLES: Record<Ampel, { dot: string; pill: string; text: string }> = {
+  rot: { dot: 'bg-red', pill: 'bg-red text-white', text: 'text-red' },
+  gelb: { dot: 'bg-amber', pill: 'bg-amber-soft text-amber', text: 'text-amber' },
+  gruen: { dot: 'bg-brand', pill: 'text-muted', text: 'text-brand' },
 }

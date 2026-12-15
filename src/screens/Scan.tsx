@@ -1,10 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowRight, Barcode, Carrot, CircleCheck, PencilLine, Plus, Search } from 'lucide-react'
+import { ArrowRight, Barcode, Carrot, CircleCheck, PencilLine, Search } from 'lucide-react'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { AddItemSheet, type ItemDraft } from '../components/AddItemSheet'
 import { Scanner } from '../components/Scanner'
-import { FoodTile, PageHeader, Segmented, useToast } from '../components/ui'
+import { FoodIcon, Group, PageHeader, Row, SearchField, Segmented, useToast } from '../components/ui'
 import { CATEGORIES } from '../data/categories'
 import { FRESH_FOODS, findFreshFood, type FreshFood } from '../data/freshFoods'
 import { db } from '../db/db'
@@ -56,9 +56,9 @@ export default function Scan() {
   const cachedResults = q ? cached.filter((p) => p.name.toLowerCase().includes(q)).slice(0, 8) : []
 
   return (
-    <div className="animate-fade">
-      <PageHeader overline="Scan. Plan. Enjoy." title="Hinzufügen" />
-      <div className="px-5 pb-4">
+    <div>
+      <PageHeader title="Hinzufügen" />
+      <div className="px-4 pb-4">
         <Segmented<Mode> value={mode} onChange={setMode} options={[
           { value: 'barcode', label: 'Barcode', icon: Barcode },
           { value: 'frisch', label: 'Frisch', icon: Carrot },
@@ -67,80 +67,69 @@ export default function Scan() {
       </div>
 
       {mode === 'barcode' && (
-        <div className="px-5">
+        <div className="px-4">
           <Scanner active={!draft && !loading} onDetected={handleBarcode}
             hint={loading ? 'Produkt wird gesucht …' : 'Barcode in den Rahmen halten'} />
 
-          <form className="mt-4 flex items-center gap-2 rounded-2xl bg-white p-1.5 pl-4 shadow-card"
+          <form className="mt-3 flex items-center gap-2 rounded-2xl bg-card py-1.5 pl-4 pr-1.5"
             onSubmit={(e) => { e.preventDefault(); handleBarcode(manualCode) }}>
-            <Barcode size={20} className="shrink-0 text-braun-hell" />
+            <Barcode size={20} className="shrink-0 text-muted" />
             <input inputMode="numeric" placeholder="Barcode eintippen" value={manualCode}
               onChange={(e) => setManualCode(e.target.value)}
-              className="min-w-0 flex-1 bg-transparent py-2.5 outline-none placeholder:text-braun-hell" />
+              className="min-w-0 flex-1 bg-transparent py-2 text-[17px] outline-none placeholder:text-faint" />
             <button type="submit" disabled={loading || !manualCode.trim()} aria-label="Suchen"
-              className="grid h-11 w-11 place-items-center rounded-xl bg-wald text-white disabled:opacity-30">
+              className="grid h-10 w-10 place-items-center rounded-full bg-brand text-white disabled:bg-fill disabled:text-faint">
               <ArrowRight size={20} strokeWidth={2.5} />
             </button>
           </form>
 
           {lastAdded && (
-            <div className="animate-rise mt-4 flex items-center gap-3 rounded-[1.5rem] bg-gruen-hell p-4">
-              <CircleCheck size={26} className="shrink-0 text-gruen" strokeWidth={2.3} />
-              <div className="min-w-0">
-                <p className="truncate font-bold text-wald">{lastAdded.name} gespeichert</p>
-                <p className="text-xs font-extrabold tracking-[0.12em] text-wald/70">HALTBAR BIS: {formatDate(lastAdded.expiry)}</p>
-              </div>
-            </div>
+            <Group className="animate-rise mt-3">
+              <Row
+                leading={<CircleCheck size={26} className="text-brand" strokeWidth={2.2} />}
+                title={<span className="font-semibold">{lastAdded.name} gespeichert</span>}
+                subtitle={`Haltbar bis ${formatDate(lastAdded.expiry)}`}
+              />
+            </Group>
           )}
         </div>
       )}
 
       {mode === 'frisch' && (
-        <div className="px-5">
-          <p className="mb-4 text-[15px] text-braun">Obst, Gemüse, Fleisch vom Markt: ein Tipp genügt, die Haltbarkeit schätzen wir für dich.</p>
-          <div className="grid grid-cols-4 gap-2.5">
+        <div className="px-4">
+          <p className="mb-3 px-1 text-[15px] text-muted">Obst, Gemüse, Fleisch vom Markt: antippen genügt, die Haltbarkeit schätzen wir.</p>
+          <Group className="grid grid-cols-4">
             {FRESH_FOODS.map((f) => (
               <button key={f.name} onClick={() => setDraft(draftFromFresh(f))}
-                className="flex flex-col items-center rounded-[1.25rem] bg-white px-1 pb-2.5 pt-3 shadow-card active:scale-95">
-                <FoodTile emoji={f.emoji} category={f.category} size={48} />
-                <span className="mt-2 w-full hyphens-auto break-words text-center text-[12px] font-bold leading-tight">{f.name}</span>
-                <span className="text-[11px] font-medium text-braun-hell">~{f.days} T.</span>
+                className="flex flex-col items-center border-b border-r border-line px-1 pb-2.5 pt-3 active:bg-fill/60 [&:nth-child(4n)]:border-r-0">
+                <span className="text-[34px] leading-none">{f.emoji}</span>
+                <span className="mt-1.5 w-full hyphens-auto break-words text-center text-[12px] font-medium leading-tight tracking-tight">{f.name}</span>
+                <span className="text-[12px] text-muted">~{f.days} Tage</span>
               </button>
             ))}
-          </div>
+          </Group>
         </div>
       )}
 
       {mode === 'suche' && (
-        <div className="px-5">
-          <label className="flex items-center gap-2.5 rounded-2xl bg-white px-4 shadow-card">
-            <Search size={19} className="text-braun-hell" />
-            <input autoFocus placeholder="z. B. Joghurt, Lachs, Brot …" value={query} onChange={(e) => setQuery(e.target.value)}
-              className="min-w-0 flex-1 bg-transparent py-3.5 outline-none placeholder:text-braun-hell" />
-          </label>
-          <div className="mt-4 space-y-2.5">
-            {[...freshResults.map((f) => ({ key: 'f' + f.name, label: f.name, sub: `Frisch · ca. ${f.days} Tage haltbar`, draft: draftFromFresh(f) })),
-              ...cachedResults.map((p) => ({ key: 'p' + p.barcode, label: p.name, sub: p.brand ?? 'schon mal gescannt', draft: draftFromProduct(p) })),
-            ].map((r) => (
-              <button key={r.key} onClick={() => setDraft(r.draft)}
-                className="flex w-full items-center gap-3 rounded-[1.25rem] bg-white p-3 text-left shadow-card active:scale-[0.99]">
-                <FoodTile emoji={r.draft.emoji} imageUrl={r.draft.imageUrl} category={r.draft.category} size={46} />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-bold">{r.label}</span>
-                  <span className="text-sm text-braun">{r.sub}</span>
-                </span>
-                <span className="grid h-9 w-9 place-items-center rounded-full bg-gruen-hell text-wald"><Plus size={18} strokeWidth={2.6} /></span>
-              </button>
-            ))}
-            {q && (
-              <button onClick={() => setDraft({ name: query.trim(), emoji: CATEGORIES.sonstiges.emoji, category: 'sonstiges' })}
-                className="flex w-full items-center gap-3 rounded-[1.25rem] border-2 border-dashed border-linie p-3 text-left">
-                <span className="grid h-[46px] w-[46px] place-items-center rounded-2xl bg-sand text-braun"><PencilLine size={20} /></span>
-                <span className="font-bold">„{query.trim()}“ selbst anlegen</span>
-              </button>
-            )}
-            {!q && <p className="px-1 pt-2 text-center text-sm text-braun-hell">Tippe los, wir suchen in frischen Lebensmitteln und schon gescannten Produkten.</p>}
-          </div>
+        <div className="px-4">
+          <SearchField autoFocus value={query} onChange={setQuery} placeholder="z. B. Joghurt, Lachs, Brot" />
+          {q ? (
+            <Group className="mt-3">
+              {[...freshResults.map((f) => ({ key: 'f' + f.name, label: f.name, sub: `Frisch · ca. ${f.days} Tage haltbar`, draft: draftFromFresh(f) })),
+                ...cachedResults.map((p) => ({ key: 'p' + p.barcode, label: p.name, sub: p.brand ?? 'schon mal gescannt', draft: draftFromProduct(p) })),
+              ].map((r) => (
+                <Row key={r.key} onClick={() => setDraft(r.draft)}
+                  leading={<FoodIcon emoji={r.draft.emoji} imageUrl={r.draft.imageUrl} size={36} />}
+                  title={r.label} subtitle={r.sub} chevron />
+              ))}
+              <Row onClick={() => setDraft({ name: query.trim(), emoji: CATEGORIES.sonstiges.emoji, category: 'sonstiges' })}
+                leading={<span className="grid w-9 place-items-center text-brand"><PencilLine size={20} /></span>}
+                title={<span className="text-brand">„{query.trim()}“ selbst anlegen</span>} />
+            </Group>
+          ) : (
+            <p className="px-1 pt-4 text-center text-[15px] text-muted">Wir suchen in frischen Lebensmitteln und in Produkten, die du schon gescannt hast.</p>
+          )}
         </div>
       )}
 
@@ -151,7 +140,7 @@ export default function Scan() {
           setDraft(null)
           setManualCode('')
           setLastAdded({ name: item.name, expiry: item.expiryDate })
-          // Im Barcode-Modus zeigt die grüne Karte die Bestätigung schon an
+          // Im Barcode-Modus zeigt die Karte unter der Kamera die Bestätigung schon an
           if (mode !== 'barcode') toast(`${item.name} gespeichert`)
         }}
       />

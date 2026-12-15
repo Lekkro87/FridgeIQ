@@ -80,7 +80,7 @@ export function Scanner({ active, onDetected, hint }: { active: boolean; onDetec
   }, [active])
 
   return (
-    <div className="relative aspect-[4/4.4] w-full overflow-hidden rounded-[2rem] bg-[#1d1812] shadow-card">
+    <div className="relative aspect-[4/4.4] w-full overflow-hidden rounded-[22px] bg-black">
       {/* Vorschau gespiegelt (wie ein Spiegel). Die Barcode-Erkennung liest das
           ungespiegelte Kamerabild, sie wird davon nicht beeinflusst. */}
       <video ref={videoRef} playsInline muted autoPlay className="h-full w-full -scale-x-100 object-cover" />
@@ -94,18 +94,18 @@ export function Scanner({ active, onDetected, hint }: { active: boolean; onDetec
           </div>
         </div>
       ) : (
-        // Scan-Rahmen mit Ecken wie auf dem Plakat
+        // Scan-Rahmen mit Ecken
         <div className="pointer-events-none absolute inset-[16%_11%]">
-          {['left-0 top-0 border-l-[5px] border-t-[5px] rounded-tl-[1.6rem]', 'right-0 top-0 border-r-[5px] border-t-[5px] rounded-tr-[1.6rem]',
-            'left-0 bottom-0 border-l-[5px] border-b-[5px] rounded-bl-[1.6rem]', 'right-0 bottom-0 border-r-[5px] border-b-[5px] rounded-br-[1.6rem]'].map((c) => (
-            <span key={c} className={`absolute h-14 w-14 border-white ${c}`} />
+          {['left-0 top-0 border-l-[3px] border-t-[3px] rounded-tl-[18px]', 'right-0 top-0 border-r-[3px] border-t-[3px] rounded-tr-[18px]',
+            'left-0 bottom-0 border-l-[3px] border-b-[3px] rounded-bl-[18px]', 'right-0 bottom-0 border-r-[3px] border-b-[3px] rounded-br-[18px]'].map((c) => (
+            <span key={c} className={`absolute h-10 w-10 border-white ${c}`} />
           ))}
-          {active && <span className="scan-line absolute inset-x-5 h-[3px] rounded-full bg-tomate shadow-[0_0_16px_2px_#D9483B]" />}
+          {active && <span className="scan-line absolute inset-x-5 h-[2px] rounded-full bg-white/80 shadow-[0_0_12px_1px_rgb(255_255_255/0.6)]" />}
         </div>
       )}
       {hint && !error && (
         <div className="absolute inset-x-0 bottom-4 flex justify-center">
-          <span className="rounded-full bg-black/45 px-4 py-2 text-sm font-semibold text-white backdrop-blur-md">{hint}</span>
+          <span className="rounded-full bg-black/45 px-4 py-2 text-[14px] font-medium text-white backdrop-blur-md">{hint}</span>
         </div>
       )}
     </div>

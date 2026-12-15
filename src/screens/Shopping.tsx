@@ -1,8 +1,8 @@
 import { Lightbulb, Plus, Refrigerator, X } from 'lucide-react'
 import { useState } from 'react'
 import { formatQty } from '../components/ItemRow'
-import { Button, CheckCircle, EmptyState, PageHeader, useToast } from '../components/ui'
-import { CATEGORIES, CATEGORY_KEYS, categoryFromTags } from '../data/categories'
+import { Button, CheckCircle, EmptyState, Group, PageHeader, Row, Sheet, useToast } from '../components/ui'
+import { CATEGORIES, CATEGORY_KEYS, categoryFromTags, LOCATIONS } from '../data/categories'
 import { findFreshFood } from '../data/freshFoods'
 import { db } from '../db/db'
 import { addDays, daysUntil, formatShort, plural, todayISO } from '../lib/date'
@@ -19,11 +19,29 @@ function inFridge(name: string, items: Item[]): Item[] {
   return items.filter((i) => normalize(i.name).includes(stem) || n.includes(normalize(i.name)))
 }
 
+/** Schätzt für einen Listeneintrag Lagerort, Haltbarkeit und Menge */
+function guess(e: ShoppingEntry) {
+  const fresh = findFreshFood(e.name)
+  const cat = CATEGORIES[e.category]
+  // Menge aus „200 g“ oder „2 Stk“ übernehmen, sonst 1
+  const m = e.amount?.match(/^(\d+(?:[.,]\d+)?)\s*(g|kg|ml|l|Stk|Pkg|Bund)\b/i)
+  return {
+    emoji: fresh?.emoji ?? cat.emoji,
+    location: fresh?.location ?? cat.location,
+    days: fresh?.days ?? cat.days,
+    quantity: m ? parseFloat(m[1].replace(',', '.')) : 1,
+    unit: m ? m[2] : fresh?.unit ?? 'Stk',
+    price: cat.price,
+  }
+}
+
 export default function Shopping() {
   const entries = useShopping()
   const items = useActiveItems() ?? []
   const toast = useToast()
   const [text, setText] = useState('')
+  const [doneOpen, setDoneOpen] = useState(false)
+  const [picked, setPicked] = useState<Set<number>>(new Set())
 
   const matches = inFridge(text, items)
 
@@ -41,45 +59,52 @@ export default function Shopping() {
   const checked = entries.filter((e) => e.checked)
   const open = entries.filter((e) => !e.checked)
 
-  // Abgehakte Einträge mit einem Tipp in den Vorrat übernehmen (mit geschätztem Ablaufdatum)
+  // „Eingekauft“: Wenn schon etwas abgehakt ist, sind das die gekauften Sachen, sonst alles.
+  const openDone = () => {
+    setPicked(new Set((checked.length ? checked : entries).map((e) => e.id!)))
+    setDoneOpen(true)
+  }
+
+  // Alle ausgewählten Einträge auf einmal in den Vorrat legen (mit geschätztem Ablaufdatum)
   const moveToFridge = async () => {
-    for (const e of checked) {
-      const fresh = findFreshFood(e.name)
-      const cat = CATEGORIES[e.category]
+    const chosen = entries.filter((e) => picked.has(e.id!))
+    for (const e of chosen) {
+      const g = guess(e)
       await addItem({
-        name: e.name, emoji: fresh?.emoji ?? cat.emoji, category: e.category,
-        quantity: 1, unit: fresh?.unit ?? 'Stk', location: fresh?.location ?? cat.location,
-        expiryDate: addDays(todayISO(), fresh?.days ?? cat.days), price: cat.price,
+        name: e.name, emoji: g.emoji, category: e.category, quantity: g.quantity, unit: g.unit,
+        location: g.location, expiryDate: addDays(todayISO(), g.days), price: g.price,
       })
-      await db.shopping.delete(e.id!)
     }
-    toast(`${plural(checked.length, 'Produkt', 'Produkte')} im Vorrat. Ablaufdaten kannst du dort anpassen.`)
+    await db.shopping.bulkDelete(chosen.map((e) => e.id!))
+    setDoneOpen(false)
+    toast(`${plural(chosen.length, 'Produkt', 'Produkte')} im Vorrat`)
   }
 
   const groups = CATEGORY_KEYS.map((k) => ({ key: k, entries: open.filter((e) => e.category === k) })).filter((g) => g.entries.length)
-  const progress = entries.length ? (checked.length / entries.length) * 100 : 0
 
   return (
-    <div className="animate-fade">
-      <PageHeader overline={entries.length ? `${checked.length} von ${entries.length} im Wagen` : 'Einkaufen'} title="Einkaufsliste" />
+    <div>
+      <PageHeader
+        title="Einkauf"
+        subtitle={entries.length ? `${checked.length} von ${entries.length} im Wagen` : 'Deine Einkaufsliste'}
+        right={entries.length > 0 && (
+          <button onClick={openDone} className="rounded-full bg-brand px-3.5 py-1.5 text-[15px] font-semibold text-white active:bg-brand-dark">
+            Eingekauft
+          </button>
+        )}
+      />
 
-      {entries.length > 0 && (
-        <div className="mx-5 mb-4 h-2 overflow-hidden rounded-full bg-sand">
-          <div className="h-full rounded-full bg-gruen transition-all" style={{ width: `${progress}%` }} />
-        </div>
-      )}
-
-      <form className="mx-5 flex items-center gap-2 rounded-2xl bg-white p-1.5 pl-4 shadow-card" onSubmit={(e) => { e.preventDefault(); add() }}>
+      <form className="mx-4 flex items-center gap-2 rounded-2xl bg-card py-1.5 pl-4 pr-1.5" onSubmit={(e) => { e.preventDefault(); add() }}>
         <input placeholder="Was brauchst du?" value={text} onChange={(e) => setText(e.target.value)}
-          className="min-w-0 flex-1 bg-transparent py-2.5 outline-none placeholder:text-braun-hell" />
+          className="min-w-0 flex-1 bg-transparent py-2 text-[17px] outline-none placeholder:text-faint" />
         <button type="submit" disabled={!text.trim()} aria-label="Hinzufügen"
-          className="grid h-11 w-11 place-items-center rounded-xl bg-wald text-white disabled:opacity-30">
+          className="grid h-10 w-10 place-items-center rounded-full bg-brand text-white disabled:bg-fill disabled:text-faint">
           <Plus size={22} strokeWidth={2.6} />
         </button>
       </form>
       {matches.length > 0 && (
-        <div className="animate-rise mx-5 mt-2.5 flex gap-2.5 rounded-2xl bg-gelb-hell p-3.5 text-sm text-[#7a5212]">
-          <Lightbulb size={18} className="mt-0.5 shrink-0" />
+        <div className="animate-rise mx-4 mt-2 flex gap-2.5 rounded-2xl bg-amber-soft p-3.5 text-[15px]">
+          <Lightbulb size={18} className="mt-0.5 shrink-0 text-amber" />
           <p>
             Du hast noch{' '}
             {matches.map((m, i) => (
@@ -93,52 +118,80 @@ export default function Shopping() {
       {entries.length === 0 ? (
         <EmptyState emoji="🧺" title="Alles erledigt" text="Füge Einträge hinzu oder übernimm fehlende Zutaten aus einem Rezept." />
       ) : (
-        <div className="mt-6 space-y-5 px-5">
+        <div className="mt-6 space-y-6 px-4">
           {groups.map((g) => (
             <section key={g.key}>
-              <h2 className="mb-2 flex items-center gap-2 text-sm font-extrabold uppercase tracking-[0.1em] text-braun">
-                <span className="text-base">{CATEGORIES[g.key].emoji}</span>{CATEGORIES[g.key].label}
-              </h2>
-              <div className="divide-y divide-linie/70 overflow-hidden rounded-[1.5rem] bg-white shadow-card">
-                {g.entries.map((e) => <Row key={e.id} e={e} onToggle={toggle} onRemove={remove} />)}
-              </div>
+              <h2 className="mb-1.5 px-1 text-[17px] font-semibold">{CATEGORIES[g.key].label}</h2>
+              <Group>{g.entries.map((e) => <EntryRow key={e.id} e={e} onToggle={toggle} onRemove={remove} />)}</Group>
             </section>
           ))}
 
           {checked.length > 0 && (
             <section>
-              <h2 className="mb-2 text-sm font-extrabold uppercase tracking-[0.1em] text-braun">Im Wagen</h2>
-              <div className="divide-y divide-linie/70 overflow-hidden rounded-[1.5rem] bg-white/70 shadow-card">
-                {checked.map((e) => <Row key={e.id} e={e} onToggle={toggle} onRemove={remove} />)}
-              </div>
-              <Button icon={Refrigerator} className="mt-3 w-full" onClick={moveToFridge}>
-                {plural(checked.length, 'Produkt', 'Produkte')} in den Vorrat
-              </Button>
+              <h2 className="mb-1.5 px-1 text-[17px] font-semibold text-muted">Im Wagen</h2>
+              <Group>{checked.map((e) => <EntryRow key={e.id} e={e} onToggle={toggle} onRemove={remove} />)}</Group>
             </section>
           )}
+
+          <Button icon={Refrigerator} className="w-full" onClick={openDone}>
+            {checked.length ? `${plural(checked.length, 'Produkt', 'Produkte')} in den Vorrat` : 'Alles eingekauft'}
+          </Button>
         </div>
       )}
+
+      {/* Einkauf abschließen: alles auf einmal in den Vorrat */}
+      <Sheet open={doneOpen} onClose={() => setDoneOpen(false)} title="In den Vorrat legen">
+        <div className="mb-1.5 flex items-baseline justify-between px-4 text-[13px] text-muted">
+          <span>{picked.size} von {entries.length} ausgewählt</span>
+          <button className="text-[15px] text-brand"
+            onClick={() => setPicked(picked.size === entries.length ? new Set() : new Set(entries.map((e) => e.id!)))}>
+            {picked.size === entries.length ? 'Keine' : 'Alle'}
+          </button>
+        </div>
+        <Group>
+          {entries.map((e) => {
+            const g = guess(e)
+            const on = picked.has(e.id!)
+            return (
+              <Row key={e.id}
+                onClick={() => {
+                  const next = new Set(picked)
+                  if (on) next.delete(e.id!); else next.add(e.id!)
+                  setPicked(next)
+                }}
+                leading={<span className="w-8 text-center text-[26px] leading-none">{g.emoji}</span>}
+                title={e.name}
+                subtitle={`${String(g.quantity).replace('.', ',')} ${g.unit} · ${LOCATIONS[g.location].label} · hält ca. ${
+                  g.days >= 300 ? '1 Jahr' : g.days >= 60 ? `${Math.round(g.days / 30)} Monate` : `${g.days} Tage`}`}
+                trailing={<CheckCircle checked={on} />}
+              />
+            )
+          })}
+        </Group>
+        <p className="mt-2 px-4 text-[13px] text-muted">Ablaufdaten sind geschätzt. Du kannst sie danach im Vorrat anpassen.</p>
+        <Button icon={Refrigerator} className="mt-4 w-full" disabled={!picked.size} onClick={moveToFridge}>
+          {plural(picked.size, 'Produkt', 'Produkte')} einräumen
+        </Button>
+      </Sheet>
     </div>
   )
 }
 
-function Row({ e, onToggle, onRemove }: { e: ShoppingEntry; onToggle: (e: ShoppingEntry) => void; onRemove: (e: ShoppingEntry) => void }) {
+function EntryRow({ e, onToggle, onRemove }: { e: ShoppingEntry; onToggle: (e: ShoppingEntry) => void; onRemove: (e: ShoppingEntry) => void }) {
+  const note = [e.amount, e.source === 'rezept' ? 'aus Rezept' : e.source === 'nachkaufen' ? 'nachkaufen' : ''].filter(Boolean).join(' · ')
   return (
-    <div className="flex items-center gap-3 py-1 pl-4 pr-2">
-      <button className="flex min-h-13 flex-1 items-center gap-3 text-left" onClick={() => onToggle(e)}>
-        <CheckCircle checked={e.checked} />
-        <span className="min-w-0">
-          <span className={`block font-semibold ${e.checked ? 'text-braun-hell line-through' : ''}`}>{e.name}</span>
-          {(e.amount || e.source !== 'manuell') && (
-            <span className="block text-xs font-medium text-braun-hell">
-              {[e.amount, e.source === 'rezept' ? 'aus Rezept' : e.source === 'nachkaufen' ? 'nachkaufen' : ''].filter(Boolean).join(' · ')}
-            </span>
-          )}
+    <Row
+      onClick={() => onToggle(e)}
+      leading={<CheckCircle checked={e.checked} />}
+      title={<span className={e.checked ? 'text-muted line-through' : ''}>{e.name}</span>}
+      subtitle={note || undefined}
+      trailing={
+        <span role="button" tabIndex={0} aria-label="Löschen"
+          onClick={(ev) => { ev.stopPropagation(); onRemove(e) }}
+          className="-mr-2 grid h-9 w-9 place-items-center rounded-full text-faint active:bg-fill">
+          <X size={18} strokeWidth={2.4} />
         </span>
-      </button>
-      <button onClick={() => onRemove(e)} aria-label="Löschen" className="grid h-10 w-10 place-items-center rounded-full text-braun-hell active:bg-beige">
-        <X size={18} strokeWidth={2.4} />
-      </button>
-    </div>
+      }
+    />
   )
 }

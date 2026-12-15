@@ -1,11 +1,12 @@
-import { CalendarDays, Info } from 'lucide-react'
+import { Info } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { CATEGORIES, CATEGORY_KEYS, LOCATIONS } from '../data/categories'
 import { db } from '../db/db'
 import { addDays, addMonths, daysUntil, formatDate, todayISO } from '../lib/date'
 import { addItem } from '../lib/items'
 import type { CategoryKey, Item, Location, Nutrition } from '../types'
-import { Button, FoodTile, LOCATION_ICONS, Segmented, Sheet, Stepper } from './ui'
+import { Field } from './ItemDetailSheet'
+import { Button, FoodIcon, Group, Segmented, Sheet, Stepper } from './ui'
 
 /** Vorausgefüllte Werte für das Hinzufügen-Formular */
 export interface ItemDraft {
@@ -87,108 +88,98 @@ export function AddItemSheet({ draft, onClose, onSaved }: {
   const suggestedDays = draft.days ?? CATEGORIES[category].days
   const days = daysUntil(expiry)
   const quick: [string, string][] = [
-    ['+3 Tage', addDays(todayISO(), 3)],
-    ['+1 Woche', addDays(todayISO(), 7)],
-    ['+2 Wo.', addDays(todayISO(), 14)],
-    ['+1 Monat', addMonths(todayISO(), 1)],
+    ['3 Tage', addDays(todayISO(), 3)],
+    ['1 Woche', addDays(todayISO(), 7)],
+    ['2 Wochen', addDays(todayISO(), 14)],
+    ['1 Monat', addMonths(todayISO(), 1)],
   ]
   const n = draft.nutrition
 
   return (
     <Sheet open onClose={onClose} title={draft.notFound ? 'Neues Produkt' : 'Hinzufügen'}>
       {draft.notFound && (
-        <p className="mb-4 flex gap-2.5 rounded-2xl bg-gelb-hell p-3.5 text-sm font-medium text-[#7a5212]">
-          <Info size={18} className="mt-0.5 shrink-0" />
-          Dieses Produkt kennen wir noch nicht. Gib einen Namen ein, beim nächsten Scan erkennt FridgeIQ es sofort.
+        <p className="mb-3 flex gap-2.5 rounded-2xl bg-amber-soft p-3.5 text-[15px] text-ink">
+          <Info size={18} className="mt-0.5 shrink-0 text-amber" />
+          Dieses Produkt kennen wir noch nicht. Gib einen Namen ein, beim nächsten Scan wird es sofort erkannt.
         </p>
       )}
 
       {/* Produkt */}
-      <div className="flex items-center gap-4 rounded-[1.5rem] bg-white p-3.5 shadow-card">
-        <FoodTile emoji={draft.emoji} imageUrl={draft.imageUrl} category={category} size={76} />
+      <div className="flex items-center gap-4 px-1 pb-4">
+        <FoodIcon emoji={draft.emoji} imageUrl={draft.imageUrl} size={64} />
         <div className="min-w-0 flex-1">
-          <input className="font-display w-full rounded-xl bg-transparent text-[1.35rem] font-semibold leading-tight outline-none placeholder:text-braun-hell focus:bg-beige"
+          <input className="w-full rounded-lg bg-transparent text-[24px] font-bold leading-tight tracking-tight outline-none placeholder:text-faint focus:bg-card"
             placeholder="Produktname" value={name} onChange={(e) => setName(e.target.value)} autoFocus={draft.notFound || !draft.name} />
-          <p className="mt-0.5 truncate text-sm font-medium text-braun">
+          <p className="truncate text-[15px] text-muted">
             {[draft.brand, draft.packageSize].filter(Boolean).join(' · ') || CATEGORIES[category].label}
           </p>
         </div>
       </div>
       {n?.kcal != null && (
-        <>
-          <div className="mt-2.5 grid grid-cols-4 gap-2 text-center">
-            {[[`${Math.round(n.kcal)}`, 'kcal'], [n.protein, 'Eiweiß'], [n.carbs, 'Kohlenh.'], [n.fat, 'Fett']].map(([v, l]) => (
-              <div key={l as string} className="rounded-2xl bg-white/70 py-2">
-                <p className="text-[15px] font-extrabold">{v == null ? '–' : typeof v === 'number' ? `${de(v)} g` : v}</p>
-                <p className="text-[11px] font-semibold text-braun">{l}</p>
-              </div>
-            ))}
-          </div>
-          <p className="mt-1 text-center text-[11px] font-medium text-braun-hell">Nährwerte pro 100 g</p>
-        </>
+        <Group className="mb-4 grid grid-cols-4 divide-x divide-line py-2.5 text-center">
+          {[[`${Math.round(n.kcal)}`, 'kcal'], [n.protein, 'Eiweiß'], [n.carbs, 'Kohlenh.'], [n.fat, 'Fett']].map(([v, l]) => (
+            <div key={l as string}>
+              <p className="text-[16px] font-semibold tabular-nums">{v == null ? '–' : typeof v === 'number' ? `${de(v)} g` : v}</p>
+              <p className="text-[12px] text-muted">{l}</p>
+            </div>
+          ))}
+        </Group>
       )}
 
-      {/* Haltbarkeit – Stil wie auf dem Plakat */}
-      <div className="mt-4 overflow-hidden rounded-[1.5rem] bg-wald text-white shadow-float">
-        <div className="dots flex items-end justify-between gap-3 p-4">
-          <div>
-            <p className="text-[11px] font-extrabold tracking-[0.2em] text-white/70">HALTBAR BIS:</p>
-            <p className="font-display mt-1 text-[2.4rem] font-semibold leading-none">{formatDate(expiry)}</p>
-            <p className="mt-1.5 text-sm text-white/75">
-              {days <= 0 ? 'Heute fällig' : `In ${days} ${days === 1 ? 'Tag' : 'Tagen'}`}
+      {/* Haltbarkeit */}
+      <p className="mb-1.5 px-4 text-[13px] text-muted">Haltbar bis</p>
+      <Group>
+        <label className="relative flex items-center justify-between gap-3 px-4 py-3">
+          <span>
+            <span className="block text-[22px] font-bold tabular-nums tracking-tight">{formatDate(expiry)}</span>
+            <span className="text-[14px] text-muted">
+              {days <= 0 ? 'Heute fällig' : `in ${days} ${days === 1 ? 'Tag' : 'Tagen'}`}
               {!dateTouched && ` · typisch ca. ${suggestedDays} Tage`}
-            </p>
-          </div>
-          <label className="relative grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/15" aria-label="Datum wählen">
-            <CalendarDays size={22} />
-            <input type="date" value={expiry} min={addDays(todayISO(), -30)}
-              onChange={(e) => e.target.value && setDate(e.target.value)}
-              className="absolute inset-0 opacity-0" />
-          </label>
-        </div>
-        <div className="grid grid-cols-4 gap-1.5 bg-black/10 p-2">
+            </span>
+          </span>
+          <span className="rounded-[9px] bg-fill px-3 py-1.5 text-[15px] font-medium text-brand">Ändern</span>
+          <input type="date" value={expiry} min={addDays(todayISO(), -30)}
+            onChange={(e) => e.target.value && setDate(e.target.value)}
+            className="absolute inset-0 opacity-0" />
+        </label>
+        <div className="grid grid-cols-4 gap-1.5 border-t border-line p-2">
           {quick.map(([label, iso]) => (
             <button key={label} onClick={() => setDate(iso)}
-              className={`rounded-xl py-2.5 text-[13px] font-bold transition ${expiry === iso && dateTouched ? 'bg-white text-wald' : 'text-white/90 active:bg-white/15'}`}>
+              className={`rounded-[9px] py-2 text-[14px] font-medium transition ${expiry === iso && dateTouched ? 'bg-brand text-white' : 'bg-fill text-ink'}`}>
               {label}
             </button>
           ))}
         </div>
-      </div>
-      {draft.hint && <p className="mt-2 px-1 text-xs font-medium text-braun">Tipp: {draft.hint}</p>}
+      </Group>
+      {draft.hint && <p className="mt-1.5 px-4 text-[13px] text-muted">Tipp: {draft.hint}</p>}
 
       {/* Details */}
-      <div className="mt-4 space-y-4 rounded-[1.5rem] bg-white p-4 shadow-card">
-        <div className="flex items-center justify-between gap-2">
-          <span className="font-semibold">Menge</span>
-          <div className="flex items-center gap-1.5">
-            <Stepper value={quantity} onChange={setQuantity} />
-            <select value={unit} onChange={(e) => setUnit(e.target.value)}
-              className="h-12 w-[4.5rem] rounded-2xl bg-beige px-2 font-bold outline-none">
-              {UNITS.map((u) => <option key={u}>{u}</option>)}
-            </select>
-          </div>
-        </div>
-        <div>
-          <p className="mb-2 font-semibold">Lagerort</p>
+      <Group className="mt-4">
+        <Field label="Menge">
+          <Stepper value={quantity} onChange={setQuantity} />
+          <select value={unit} onChange={(e) => setUnit(e.target.value)}
+            className="h-8 rounded-[9px] bg-fill px-1.5 font-medium outline-none">
+            {UNITS.map((u) => <option key={u}>{u}</option>)}
+          </select>
+        </Field>
+        <div className="border-b border-line px-4 py-3">
           <Segmented<Location> value={location} onChange={setLocation}
-            options={(Object.keys(LOCATIONS) as Location[]).map((l) => ({ value: l, label: LOCATIONS[l].short, icon: LOCATION_ICONS[l] }))} />
+            options={(Object.keys(LOCATIONS) as Location[]).map((l) => ({ value: l, label: LOCATIONS[l].short }))} />
         </div>
-        <div className="grid grid-cols-[1fr_6.5rem] gap-2">
-          <label className="text-sm font-semibold">Kategorie
-            <select value={category} onChange={(e) => changeCategory(e.target.value as CategoryKey)}
-              className="mt-1.5 h-12 w-full rounded-2xl bg-beige px-3 font-medium outline-none">
-              {CATEGORY_KEYS.map((k) => <option key={k} value={k}>{CATEGORIES[k].emoji} {CATEGORIES[k].label}</option>)}
-            </select>
-          </label>
-          <label className="text-sm font-semibold">Preis €
-            <input inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)}
-              className="mt-1.5 h-12 w-full rounded-2xl bg-beige px-3 font-medium outline-none" />
-          </label>
-        </div>
-      </div>
+        <Field label="Kategorie">
+          <select value={category} onChange={(e) => changeCategory(e.target.value as CategoryKey)}
+            className="max-w-[11rem] bg-transparent text-right text-muted outline-none" dir="rtl">
+            {CATEGORY_KEYS.map((k) => <option key={k} value={k}>{CATEGORIES[k].label}</option>)}
+          </select>
+        </Field>
+        <Field label="Preis (geschätzt)" last>
+          <input inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)}
+            className="w-16 bg-transparent text-right text-muted outline-none" />
+          <span className="text-muted">€</span>
+        </Field>
+      </Group>
 
-      <Button className="mt-5 w-full text-base" onClick={save} disabled={!name.trim()}>
+      <Button className="mt-5 w-full" onClick={save} disabled={!name.trim()}>
         In den {LOCATIONS[location].label} legen
       </Button>
     </Sheet>

@@ -1,11 +1,13 @@
-import { CalendarDays, Check, ChefHat, Trash2 } from 'lucide-react'
+import { Check, ChefHat, Trash2 } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { CATEGORIES, LOCATIONS } from '../data/categories'
 import { db } from '../db/db'
 import { formatDate, formatEuro } from '../lib/date'
+import { ampel, AMPEL_STYLES, expiryText } from '../lib/expiry'
 import { markConsumed, markDiscarded, undoClose } from '../lib/items'
 import type { Item, Location } from '../types'
-import { AmpelPill, Button, FoodTile, LOCATION_ICONS, Segmented, Sheet, Stepper, useToast } from './ui'
+import { Button, FoodIcon, Group, Segmented, Sheet, Stepper, useToast } from './ui'
 
 /** Detailansicht eines Produkts: Menge ändern, bearbeiten, verbraucht / weggeworfen */
 export function ItemDetailSheet({ item, onClose }: { item: Item | null; onClose: () => void }) {
@@ -33,57 +35,58 @@ export function ItemDetailSheet({ item, onClose }: { item: Item | null; onClose:
 
   return (
     <Sheet open onClose={onClose}>
-      <div className="-mt-12 flex flex-col items-center text-center">
-        <FoodTile emoji={item.emoji} imageUrl={item.imageUrl} category={item.category} size={96} className="shadow-card" />
-        <input defaultValue={item.name} onBlur={(e) => e.target.value.trim() && update({ name: e.target.value.trim() })}
-          className="font-display mt-3 w-full rounded-xl bg-transparent text-center text-[1.75rem] font-semibold outline-none focus:bg-white" />
-        <p className="text-sm font-medium text-braun">{[item.brand, CATEGORIES[item.category].label].filter(Boolean).join(' · ')}</p>
-        <div className="mt-2"><AmpelPill expiryDate={item.expiryDate} /></div>
+      <div className="flex items-center gap-4 px-1 pb-4">
+        <FoodIcon emoji={item.emoji} imageUrl={item.imageUrl} size={64} />
+        <div className="min-w-0 flex-1">
+          <input defaultValue={item.name} onBlur={(e) => e.target.value.trim() && update({ name: e.target.value.trim() })}
+            className="w-full rounded-lg bg-transparent text-[24px] font-bold leading-tight tracking-tight outline-none focus:bg-card" />
+          <p className={`text-[15px] font-semibold ${AMPEL_STYLES[ampel(item.expiryDate)].text}`}>{expiryText(item.expiryDate)}</p>
+        </div>
       </div>
 
-      <div className="mt-5 divide-y divide-linie/70 rounded-[1.5rem] bg-white px-4 shadow-card">
-        <Row label="Menge">
-          <div className="flex items-center gap-2">
-            <Stepper value={item.quantity} onChange={(v) => update({ quantity: v })} />
-            <span className="w-8 text-sm font-semibold text-braun">{item.unit}</span>
-          </div>
-        </Row>
-        <Row label="Haltbar bis">
-          <label className="relative flex items-center gap-2 rounded-xl bg-beige px-3 py-2.5 font-bold">
-            <CalendarDays size={17} className="text-braun" />
+      <Group>
+        <Field label="Menge">
+          <Stepper value={item.quantity} onChange={(v) => update({ quantity: v })} />
+          <span className="w-9 text-[15px] text-muted">{item.unit}</span>
+        </Field>
+        <Field label="Haltbar bis">
+          <label className="relative rounded-[9px] bg-fill px-3 py-1.5 text-[16px] font-medium">
             {formatDate(item.expiryDate)}
             <input type="date" value={item.expiryDate} onChange={(e) => e.target.value && update({ expiryDate: e.target.value })}
               className="absolute inset-0 opacity-0" />
           </label>
-        </Row>
-        <div className="py-3.5">
-          <p className="mb-2.5 font-semibold">Lagerort</p>
+        </Field>
+        <div className="border-b border-line px-4 py-3">
           <Segmented<Location> value={item.location} onChange={(l) => update({ location: l })}
-            options={(Object.keys(LOCATIONS) as Location[]).map((l) => ({ value: l, label: LOCATIONS[l].short, icon: LOCATION_ICONS[l] }))} />
+            options={(Object.keys(LOCATIONS) as Location[]).map((l) => ({ value: l, label: LOCATIONS[l].short }))} />
         </div>
-        <Row label="Wert">
-          <span className="text-sm font-semibold text-braun">
+        <Field label="Kategorie"><span className="text-[16px] text-muted">{CATEGORIES[item.category].label}</span></Field>
+        <Field label="Wert" last>
+          <span className="text-[16px] text-muted">
             ca. {formatEuro(item.price)}{item.nutrition?.kcal != null && ` · ${Math.round(item.nutrition.kcal)} kcal/100 g`}
           </span>
-        </Row>
-      </div>
+        </Field>
+      </Group>
 
-      <Button variant="outline" icon={ChefHat} className="mt-4 w-full" onClick={() => { onClose(); navigate(`/rezepte?zutat=${id}`) }}>
-        Rette es! Passende Rezepte
+      <Button variant="plain" icon={ChefHat} className="mt-4 w-full" onClick={() => { onClose(); navigate(`/rezepte?zutat=${id}`) }}>
+        Rezepte dafür finden
       </Button>
-      <div className="mt-3 grid grid-cols-2 gap-3">
+      <div className="mt-2.5 grid grid-cols-2 gap-2.5">
         <Button icon={Check} onClick={consume}>Verbraucht</Button>
-        <Button variant="danger" icon={Trash2} onClick={discard}>Weggeworfen</Button>
+        <Button variant="destructive" icon={Trash2} onClick={discard}>Weggeworfen</Button>
       </div>
     </Sheet>
   )
 }
 
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
+/** Zeile mit Beschriftung links und Wert rechts */
+export function Field({ label, children, last }: { label: string; children: ReactNode; last?: boolean }) {
   return (
-    <div className="flex min-h-16 items-center justify-between gap-3 py-2.5">
-      <span className="font-semibold">{label}</span>
-      {children}
+    <div className="flex min-h-[52px] items-center gap-3 pl-4">
+      <div className={`flex min-h-[52px] flex-1 items-center justify-between gap-3 py-2 pr-4 ${last ? '' : 'border-b border-line'}`}>
+        <span className="text-[17px]">{label}</span>
+        <div className="flex items-center gap-2">{children}</div>
+      </div>
     </div>
   )
 }
