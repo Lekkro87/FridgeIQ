@@ -42,7 +42,7 @@ export function WgSection() {
   }
 
   const leave = async () => {
-    if (!confirm('WG wirklich verlassen? Deine eigenen Produkte behältst du, die der anderen verschwinden von diesem Handy.')) return
+    if (!confirm('WG wirklich verlassen? Deine eigenen Produkte und Rezepte behältst du, die der anderen verschwinden von diesem Handy.')) return
     try {
       await leaveHousehold()
       toast('Du hast die WG verlassen')
