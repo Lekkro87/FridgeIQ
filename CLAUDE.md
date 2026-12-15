@@ -20,6 +20,7 @@ Zielgruppe: junge Erwachsene, Familien, Studierende/WGs. Personas: Marlene Fink 
 - Supabase (`@supabase/supabase-js` fest auf 2.120.1) nur für den gemeinsamen WG-Vorrat: anonyme Anmeldung (ohne E-Mail), Postgres mit Row Level Security, Realtime. Einrichtung per `supabase/wg-setup.sql` im SQL Editor. Umgebungsvariablen `VITE_SUPABASE_URL` und `VITE_SUPABASE_PUBLISHABLE_KEY` (lokal in `.env.local`, online bei Vercel). Ohne sie läuft die App rein lokal. Im Frontend nur der Publishable Key, nie der Secret Key
 - Scanner: `barcode-detector` (Ponyfill auf Basis zxing-wasm); die WASM-Datei wird selbst ausgeliefert (`zxing-wasm/reader/zxing_reader.wasm?url`), damit es offline geht
 - Produktdaten: Open Food Facts API v2, Ergebnis wird in Tabelle `products` gecacht
+- Rezept-Import (ohne KI): Vercel Function `api/import.ts` (Web-Handler `export function GET`), lokal über das Vite-Plugin `apiDev` in `vite.config.ts`. Webseiten: JSON-LD `Recipe` aus dem HTML. TikTok: Beschreibung aus den Seitendaten (`__UNIVERSAL_DATA_FOR_REHYDRATION__` → `webapp.video-detail`), weil oEmbed keine Beschreibung mehr liefert. Schutz: nur http/https, Ports 80/443, keine internen Adressen (auch nach Weiterleitungen), 8 s, 3 MB. `vercel.json` leitet `/api/` nicht auf `index.html` um. Typen für `node:dns/promises` in `types/node-dns.d.ts` (statt @types/node)
 - Hosting: GitHub `Lekkro87/FridgeIQ` + Vercel-Projekt `fridge-iq/fridgeiq`, live unter https://fridgeiq-inky.vercel.app (HTTPS nötig für die Kamera am iPhone). Jeder Push auf `main` veröffentlicht automatisch. `vercel.json` legt Vite-Preset und Ausgabeordner `dist` fest (ohne das sucht Vercel nach `build/` und der Deploy scheitert).
 - Projekt liegt bewusst **nicht** in OneDrive (`C:\Projekte\FridgeIQ`), wegen `node_modules`.
 
@@ -32,8 +33,9 @@ Zielgruppe: junge Erwachsene, Familien, Studierende/WGs. Personas: Marlene Fink 
 - `src/screens/`: Home, Fridge, Scan, Recipes, RecipeDetail, Shopping, Settings, Onboarding
 - `src/components/`: ui.tsx (PageHeader, Section, Group, Row, Button, IconButton, Sheet, FoodIcon, ExpiryPill, Chip, Segmented, SearchField, Stepper, CheckCircle, Toast …), BottomNav, Scanner, AddItemSheet, ItemRow, ItemDetailSheet, InstallHint
 - `src/db/`: db.ts (Dexie-Schema), backup.ts (JSON Export/Import)
-- `src/data/`: recipes.json (42 Rezepte), freshFoods.ts (Schnellauswahl mit Haltbarkeit), categories.ts (Kategorien, Standard-Haltbarkeit, Schätzpreis, OFF-Mapping)
-- `src/lib/`: date.ts, expiry.ts (Ampel), items.ts (Aktionen + Statistik), recipeMatch.ts (Rezept-Abgleich), openFoodFacts.ts, demo.ts, hooks.ts, portions.ts, id.ts (UUID), store.ts (alle Schreibzugriffe auf Vorrat + Liste), sync.ts (WG-Abgleich), supabase.ts
+- `src/data/`: recipes.json (45 Rezepte), freshFoods.ts (Schnellauswahl mit Haltbarkeit), categories.ts (Kategorien, Standard-Haltbarkeit, Schätzpreis, OFF-Mapping)
+- `src/lib/`: date.ts, expiry.ts (Ampel), items.ts (Aktionen + Statistik), recipeMatch.ts (Rezept-Abgleich), openFoodFacts.ts, demo.ts, hooks.ts, portions.ts, id.ts (UUID), store.ts (alle Schreibzugriffe auf Vorrat + Liste), sync.ts (WG-Abgleich), supabase.ts, recipeImport.ts (Text/JSON-LD → Rezept-Entwurf)
+- Rezept-Import-Fenster: `components/RecipeImportSheet.tsx` (Link oder Text → bearbeitbare Vorschau → speichern; auch zum Bearbeiten)
 - WG-Oberfläche: `components/WgSection.tsx` (Einstellungen, Gründen/Beitreten-Sheet), `screens/Invite.tsx` (`/einladung/:code`)
 
 ## Datenmodell (Dexie, Version 2)
@@ -42,6 +44,7 @@ Zielgruppe: junge Erwachsene, Familien, Studierende/WGs. Personas: Marlene Fink 
 - `products`: Barcode-Cache. `diary`: Kalorien-Tagebuch (für Phase 2 schon angelegt). `settings`: eine Zeile mit `id: 'app'`.
 - Version 2: `items`/`shopping` haben `uid` (UUID, eindeutig, = ID in Supabase), dazu `outbox` (Warteschlange zum Hochladen) und `members` (WG-Mitglieder). Item: `ownerId` (Mitglieds-ID, `null` = gemeinsam), `closedBy` (wer verbraucht/weggeworfen hat).
 - Vorrat und Einkaufsliste **nur über `src/lib/store.ts` ändern** (insertItems, updateItem, insertShopping, updateShopping, deleteShopping), sonst kommt die Änderung nicht bei den Mitbewohnern an.
+- Version 3: `recipes` = eigene, importierte Rezepte (ID `eigen-<uuid>`, `own: true`, optional `source`, `imageUrl`). Nur lokal, nicht in der WG geteilt, aber im Backup.
 - Schemaänderungen immer als neue `db.version(n)` anlegen, nie alte Versionen ändern.
 
 ## WG-Vorrat (Supabase)
@@ -53,6 +56,8 @@ Zielgruppe: junge Erwachsene, Familien, Studierende/WGs. Personas: Marlene Fink 
 
 ## Rezepte
 Zutaten haben `match` (Suchwörter, mit `|` getrennt, Umlaute werden normalisiert: ä→ae …) und optional `basic: true` (Salz, Öl …, zählt nicht bei „X von Y“). Sortierung: Rezepte mit Zutaten, die in ≤ 3 Tagen ablaufen, zuerst.
+
+Importierte Rezepte: `parseIngredient` trennt Menge/Einheit vom Namen und leitet `match` aus den Suchwörtern der eingebauten Rezepte ab (Wortende zählt: „Kirschtomaten“ → `tomate`), sonst aus dem Hauptwort. Grundzutaten (Salz, Öl, Gewürze …) werden `basic`. `parseRecipeText` erkennt Überschriften („Zutaten:“, „So geht's:“ …), trennt Zutaten an Mengenangaben und Kommas und schneidet Hashtags, Emojis und Floskeln weg. Zeit/kcal = 0 heißt unbekannt und wird nicht angezeigt. Testfälle: echte TikTok-Beschreibungen und lecker.de-Seiten.
 
 ## Designregeln
 Stil wie eine echte iPhone-App (Apple-Listen), bewusst **nicht** verspielt: keine Zierschrift, keine Großbuchstaben-Überzeilen, keine Deko-Kreise, keine Pastell-Kacheln.
@@ -67,6 +72,6 @@ Stil wie eine echte iPhone-App (Apple-Listen), bewusst **nicht** verspielt: kein
 
 ## Phasenplan
 - **Phase 1 – MVP ✅**: Onboarding, Dashboard, Scannen (Kamera, manuell, Frisch-Schnellauswahl, Suche), Inventar mit Ampel, Rezepte (Vorschläge, Filter, Detail, Gekocht!, fehlende Zutaten), Einkaufsliste (Gruppen, Übernahme in Kühlschrank, „Du hast noch …“), Einstellungen (Demo-Daten, Backup, Installationshinweis), PWA.
-- **Erweiterungen (Wunsch des Nutzers)**: iOS-Redesign ✅, Portionen +/− im Rezept (`src/lib/portions.ts`) ✅, „Alles eingekauft“ in der Einkaufsliste ✅, gemeinsamer WG-Vorrat (Supabase, Einladungslink/-code, Besitzer pro Produkt, jeder darf alles verbrauchen) ✅. Als Nächstes: Rezept-Import (Webseiten über Vercel Function, TikTok-Text). Später: Aktionen/Rabatte (z. B. Billa −5 % auf Milch).
+- **Erweiterungen (Wunsch des Nutzers)**: iOS-Redesign ✅, Portionen +/− im Rezept (`src/lib/portions.ts`) ✅, „Alles eingekauft“ in der Einkaufsliste ✅, gemeinsamer WG-Vorrat (Supabase, Einladungslink/-code, Besitzer pro Produkt, jeder darf alles verbrauchen) ✅. Rezept-Import (Link zu Rezeptseite/TikTok oder Text, ohne KI) ✅. Später: Aktionen/Rabatte (z. B. Billa −5 % auf Milch).
 - **Phase 2**: Kalorien-Tagebuch, Ernährungsprofil (Mifflin-St-Jeor, Sicherheitsgrenzen 1.500/1.200 kcal, max. 0,5–0,75 kg/Woche, neutrale Sprache), Wochenplan-Generator, Statistik & Rettungs-Punkte.
 - **Phase 3 (nur nach Rückfrage)**: KI-Kühlschrankfoto & KI-Rezepte (Vercel Function + Claude API, Key nur als Env-Variable), Push-Benachrichtigungen, Demo-Screens (Bestellen, Rabatte, FridgeIQ Pro).

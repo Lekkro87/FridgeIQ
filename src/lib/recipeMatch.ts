@@ -39,18 +39,24 @@ export function matchRecipe(recipe: Recipe, active: Item[]): RecipeMatch {
   return { recipe, found, have, total: counted.length, urgency, usesUrgent: urgency <= 3 }
 }
 
-/** Rezepte sortiert: bald ablaufende Zutaten zuerst, dann nach Anteil vorhandener Zutaten */
-export function suggestRecipes(active: Item[]): RecipeMatch[] {
-  return RECIPES.map((r) => matchRecipe(r, active)).sort((a, b) => {
+/** Anteil der vorhandenen Zutaten (0 bis 1) */
+const share = (m: RecipeMatch) => (m.total ? m.have / m.total : 0)
+
+/**
+ * Rezepte sortiert: bald ablaufende Zutaten zuerst, dann nach Anteil vorhandener Zutaten.
+ * `own` sind die selbst importierten Rezepte, sie werden mit abgeglichen.
+ */
+export function suggestRecipes(active: Item[], own: Recipe[] = []): RecipeMatch[] {
+  return [...own, ...RECIPES].map((r) => matchRecipe(r, active)).sort((a, b) => {
     if (a.usesUrgent !== b.usesUrgent) return a.usesUrgent ? -1 : 1
     if (a.usesUrgent && b.usesUrgent && a.urgency !== b.urgency) return a.urgency - b.urgency
-    return b.have / b.total - a.have / a.total || b.have - a.have
+    return share(b) - share(a) || b.have - a.have
   })
 }
 
 /** Rezepte, die ein bestimmtes Produkt verwenden („Rette es!“) */
-export function recipesForItem(item: Item, active: Item[]): RecipeMatch[] {
-  return RECIPES.filter((r) => r.ingredients.some((ing) => itemMatches(item, ing)))
+export function recipesForItem(item: Item, active: Item[], own: Recipe[] = []): RecipeMatch[] {
+  return [...own, ...RECIPES].filter((r) => r.ingredients.some((ing) => itemMatches(item, ing)))
     .map((r) => matchRecipe(r, active))
-    .sort((a, b) => b.have / b.total - a.have / a.total)
+    .sort((a, b) => share(b) - share(a))
 }

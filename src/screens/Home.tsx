@@ -5,7 +5,7 @@ import { ItemDetailSheet } from '../components/ItemDetailSheet'
 import { formatQty } from '../components/ItemRow'
 import { Button, ExpiryPill, FoodIcon, Group, IconButton, PageHeader, Row, Section } from '../components/ui'
 import { formatEuro, plural } from '../lib/date'
-import { ownerName, useActiveItems, useAllItems, useMembers, useSettings } from '../lib/hooks'
+import { ownerName, useActiveItems, useAllItems, useMembers, useOwnRecipes, useSettings } from '../lib/hooks'
 import { isOverdueOrToday, urgentItems, weekStats } from '../lib/items'
 import { suggestRecipes } from '../lib/recipeMatch'
 import { RecipeRow } from './Recipes'
@@ -29,7 +29,8 @@ export default function Home() {
   const overdue = items.filter(isOverdueOrToday)
   const urgent = urgentItems(items).slice(0, 5)
   const stats = weekStats(all)
-  const recipes = suggestRecipes(items).filter((m) => m.have > 0).slice(0, 3)
+  const ownRecipes = useOwnRecipes()
+  const recipes = suggestRecipes(items, ownRecipes).filter((m) => m.have > 0).slice(0, 3)
   const selected = items.find((i) => i.id === selectedId) ?? null
 
   return (

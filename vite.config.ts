@@ -1,7 +1,24 @@
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
+
+// Beim Entwickeln (npm run dev) die Vercel-Funktion /api/import direkt hier ausführen,
+// online übernimmt das Vercel.
+function apiDev(): Plugin {
+  return {
+    name: 'api-dev',
+    configureServer(server) {
+      server.middlewares.use('/api/import', async (req, res) => {
+        const mod = await server.ssrLoadModule('/api/import.ts')
+        const response: Response = await mod.GET(new Request(new URL(req.originalUrl ?? '/', 'http://localhost')))
+        res.statusCode = response.status
+        response.headers.forEach((v, k) => res.setHeader(k, v))
+        res.end(await response.text())
+      })
+    },
+  }
+}
 
 // Vite-Konfiguration: React, Tailwind und das PWA-Plugin
 // (erzeugt Manifest + Service Worker für Offline-Nutzung).
@@ -11,6 +28,7 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    apiDev(),
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
@@ -36,6 +54,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,wasm,webmanifest}'],
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
         navigateFallback: '/index.html',
+        navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
           {
             // Produktbilder von Open Food Facts zwischenspeichern

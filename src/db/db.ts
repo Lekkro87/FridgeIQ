@@ -1,6 +1,6 @@
 import Dexie, { type EntityTable } from 'dexie'
 import { newId } from '../lib/id'
-import type { CachedProduct, DiaryEntry, Item, Member, OutboxOp, Settings, ShoppingEntry } from '../types'
+import type { CachedProduct, DiaryEntry, Item, Member, OutboxOp, Recipe, Settings, ShoppingEntry } from '../types'
 
 // Lokale Datenbank im Browser (IndexedDB). Die App liest immer von hier.
 // In einer WG wird sie zusätzlich mit Supabase abgeglichen (siehe lib/sync.ts).
@@ -12,6 +12,7 @@ export const db = new Dexie('fridgeiq') as Dexie & {
   settings: EntityTable<Settings, 'id'>
   outbox: EntityTable<OutboxOp, 'seq'>
   members: EntityTable<Member, 'id'>
+  recipes: EntityTable<Recipe, 'id'>
 }
 
 // Nur die Felder, nach denen gesucht/sortiert wird, stehen hier als Index.
@@ -32,6 +33,11 @@ db.version(2).stores({
 }).upgrade(async (tx) => {
   await tx.table('items').toCollection().modify((i: Item) => { i.uid ??= newId() })
   await tx.table('shopping').toCollection().modify((s: ShoppingEntry) => { s.uid ??= newId() })
+})
+
+// Version 3: eigene (importierte) Rezepte. Die eingebauten stehen in data/recipes.json.
+db.version(3).stores({
+  recipes: 'id, createdAt',
 })
 
 // Jeder neue Eintrag bekommt automatisch eine eindeutige ID

@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, DEFAULT_SETTINGS } from '../db/db'
-import type { Item, Member, Settings } from '../types'
+import type { Item, Member, Recipe, Settings } from '../types'
 
 // useLiveQuery: die Komponente aktualisiert sich automatisch, wenn sich die Datenbank ändert.
 
@@ -18,6 +18,11 @@ export function useSettings(): Settings | undefined {
 
 export function useShopping() {
   return useLiveQuery(() => db.shopping.toArray(), []) ?? []
+}
+
+/** Selbst importierte Rezepte, neueste zuerst */
+export function useOwnRecipes(): Recipe[] {
+  return useLiveQuery(() => db.recipes.orderBy('createdAt').reverse().toArray(), []) ?? []
 }
 
 /** Mitglieder der WG (leer, wenn man in keiner WG ist) */

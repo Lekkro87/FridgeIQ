@@ -117,7 +117,7 @@ export interface Recipe {
   title: string
   emoji: string
   time: number // Minuten
-  difficulty: 'leicht' | 'mittel' | 'anspruchsvoll'
+  difficulty?: 'leicht' | 'mittel' | 'anspruchsvoll'
   servings: number
   kcal: number // pro Portion
   protein: number
@@ -126,4 +126,10 @@ export interface Recipe {
   tags: string[]
   ingredients: RecipeIngredient[]
   steps: string[]
+  /** Nur bei selbst importierten Rezepten (gespeichert in der Tabelle `recipes`) */
+  own?: boolean
+  /** Woher das Rezept stammt (Link) */
+  source?: string
+  imageUrl?: string
+  createdAt?: string
 }

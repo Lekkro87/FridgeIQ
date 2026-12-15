@@ -1,7 +1,9 @@
-import { Check, ChefHat, ChevronLeft, Play, ShoppingBasket } from 'lucide-react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { Check, ChefHat, ChevronLeft, ExternalLink, Pencil, Play, ShoppingBasket, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { Field } from '../components/ItemDetailSheet'
+import { RecipeImportSheet } from '../components/RecipeImportSheet'
 import { Button, CheckCircle, FoodIcon, Group, Row, Section, Sheet, Stepper, useToast } from '../components/ui'
 import { categoryFromTags } from '../data/categories'
 import { findFreshFood } from '../data/freshFoods'
@@ -19,12 +21,25 @@ export default function RecipeDetail() {
   const navigate = useNavigate()
   const toast = useToast()
   const items = useActiveItems() ?? []
-  const recipe = RECIPES.find((r) => r.id === id)
-  const [servings, setServings] = useState(recipe?.servings ?? 2)
+  const builtIn = RECIPES.find((r) => r.id === id)
+  // Eigene Rezepte liegen in der Datenbank (undefined = lädt noch, null = gibt es nicht)
+  const stored = useLiveQuery(async () => (id?.startsWith('eigen-') ? (await db.recipes.get(id)) ?? null : null), [id])
+  const recipe = builtIn ?? stored ?? undefined
+  const [chosenServings, setServings] = useState<number>()
   const [cookedOpen, setCookedOpen] = useState(false)
+  const [editOpen, setEditOpen] = useState(false)
+  const [imageBroken, setImageBroken] = useState(false)
   const [usedUp, setUsedUp] = useState<Set<number>>(new Set())
 
-  if (!recipe) return <p className="p-8">Rezept nicht gefunden.</p>
+  if (!recipe) return stored === undefined ? null : <p className="p-8">Rezept nicht gefunden.</p>
+  const servings = chosenServings ?? recipe.servings
+  // Quelle nur als normaler Web-Link öffnen
+  const sourceUrl = recipe.source && /^https?:\/\//i.test(recipe.source) ? recipe.source : undefined
+  const sourceHost = sourceUrl ? new URL(sourceUrl).hostname.replace(/^www\./, '') : ''
+  const meta = [
+    recipe.time > 0 && `${recipe.time} Min.`, recipe.difficulty, recipe.tags.join(', '),
+    recipe.own && (sourceHost ? `von ${sourceHost}` : 'Eigenes Rezept'),
+  ].filter(Boolean).join(' · ')
   const m = matchRecipe(recipe, items)
   const missing = m.found.filter((f) => !f.item && !f.ing.basic)
   const usedItems = [...new Map(m.found.filter((f) => f.item).map((f) => [f.item!.id!, f.item!])).values()]
@@ -34,10 +49,12 @@ export default function RecipeDetail() {
   const addMissing = async () => {
     const all = (await db.shopping.toArray()).filter((s) => !s.checked)
     const names = new Set(all.map((s) => normalize(s.name)))
-    const toAdd = missing.filter((f) => !names.has(normalize(f.ing.name)))
+    // Zusätze in Klammern weglassen: „Pasta (z. B. Fusilli)“ → „Pasta“
+    const shortName = (n: string) => n.replace(/\s*\(.*?\)/g, '').trim() || n
+    const toAdd = missing.filter((f) => !names.has(normalize(shortName(f.ing.name))))
     await insertShopping(toAdd.map((f) => ({
-      name: f.ing.name, amount: amount(f.ing.amount),
-      category: findFreshFood(f.ing.name)?.category ?? categoryFromTags([], f.ing.name),
+      name: shortName(f.ing.name), amount: amount(f.ing.amount),
+      category: findFreshFood(shortName(f.ing.name))?.category ?? categoryFromTags([], shortName(f.ing.name)),
       checked: false, source: 'rezept' as const, createdAt: new Date().toISOString(),
     })))
     toast(toAdd.length ? `${plural(toAdd.length, 'Zutat', 'Zutaten')} auf der Einkaufsliste` : 'Steht schon alles auf der Liste')
@@ -48,6 +65,13 @@ export default function RecipeDetail() {
     setUsedUp(new Set(usedItems.filter((i) => daysUntil(i.expiryDate) <= 14).map((i) => i.id!)))
     setCookedOpen(true)
   }
+  const remove = async () => {
+    if (!window.confirm(`„${recipe.title}“ wirklich löschen?`)) return
+    await db.recipes.delete(recipe.id)
+    toast('Rezept gelöscht')
+    navigate('/rezepte', { replace: true })
+  }
+
   const confirmCooked = async () => {
     for (const itemId of usedUp) await markConsumed(itemId)
     setCookedOpen(false)
@@ -66,37 +90,44 @@ export default function RecipeDetail() {
 
       {/* Titel */}
       <div className="px-4 pb-5">
-        <div className="text-[64px] leading-none">{recipe.emoji}</div>
+        {recipe.imageUrl && !imageBroken ? (
+          <img src={recipe.imageUrl} alt="" onError={() => setImageBroken(true)}
+            className="mb-1 aspect-[16/10] w-full rounded-2xl bg-fill object-cover" />
+        ) : (
+          <div className="text-[64px] leading-none">{recipe.emoji}</div>
+        )}
         <h1 className="mt-3 text-[30px] font-bold leading-tight tracking-tight">{recipe.title}</h1>
-        <p className="mt-1 text-[15px] text-muted">
-          {recipe.time} Min. · {recipe.difficulty} · {recipe.tags.join(', ')}
-        </p>
+        {meta && <p className="mt-1 text-[15px] text-muted">{meta}</p>}
       </div>
 
       <div className="space-y-6">
         {/* Portionen und Nährwerte */}
         <div className="px-4">
           <Group>
-            <Field label="Portionen">
-              <Stepper value={servings} onChange={setServings} min={1} max={12} step={1} format={String} />
+            <Field label="Portionen" last={!recipe.kcal}>
+              <Stepper value={servings} onChange={setServings} min={1} max={20} step={1} format={String} />
             </Field>
-            <div className="grid grid-cols-4 divide-x divide-line py-3 text-center">
+            {recipe.kcal > 0 && <div className="grid grid-cols-4 divide-x divide-line py-3 text-center">
               {[['kcal', recipe.kcal, ''], ['Eiweiß', recipe.protein, ' g'], ['Kohlenh.', recipe.carbs, ' g'], ['Fett', recipe.fat, ' g']].map(([l, v, u]) => (
                 <div key={l}>
                   <p className="text-[17px] font-semibold tabular-nums">{v}{u}</p>
                   <p className="text-[12px] text-muted">{l}</p>
                 </div>
               ))}
-            </div>
+            </div>}
           </Group>
-          <p className="mt-1.5 px-4 text-[13px] text-muted">Nährwerte pro Portion, geschätzt</p>
+          {recipe.kcal > 0 && (
+            <p className="mt-1.5 px-4 text-[13px] text-muted">
+              Nährwerte pro Portion, {recipe.own ? 'laut Rezeptseite' : 'geschätzt'}
+            </p>
+          )}
         </div>
 
         {/* Zutaten */}
         <Section title={<>Zutaten <span className="text-[15px] font-normal text-muted">· {m.have} von {m.total} da</span></>}>
           <Group>
-            {m.found.map(({ ing, item }) => (
-              <Row key={ing.name}
+            {m.found.map(({ ing, item }, i) => (
+              <Row key={`${i}-${ing.name}`}
                 leading={item
                   ? <CheckCircle checked />
                   : ing.basic
@@ -119,7 +150,7 @@ export default function RecipeDetail() {
         </Section>
 
         {/* Zubereitung */}
-        <Section title="Zubereitung">
+        {recipe.steps.length > 0 && <Section title="Zubereitung">
           <Group>
             {recipe.steps.map((s, i) => (
               <div key={i} className="flex gap-3 border-b border-line px-4 py-3.5 last:border-b-0">
@@ -128,10 +159,15 @@ export default function RecipeDetail() {
               </div>
             ))}
           </Group>
-        </Section>
+        </Section>}
 
         <div className="space-y-2.5 px-4">
           <Group>
+            {sourceUrl && (
+              <Row onClick={() => window.open(sourceUrl, '_blank', 'noopener')}
+                leading={<ExternalLink size={20} className="text-brand" />}
+                title="Original ansehen" subtitle={sourceHost} chevron />
+            )}
             <Row
               onClick={() => window.open(`https://www.youtube.com/results?search_query=${encodeURIComponent(recipe.title + ' Rezept')}`, '_blank', 'noopener')}
               leading={<Play size={20} className="text-red" fill="currentColor" />}
@@ -139,9 +175,17 @@ export default function RecipeDetail() {
               chevron
             />
           </Group>
+          {recipe.own && (
+            <Group>
+              <Row onClick={() => setEditOpen(true)} leading={<Pencil size={20} className="text-brand" />} title="Rezept bearbeiten" chevron />
+              <Row onClick={remove} leading={<Trash2 size={20} className="text-red" />} title={<span className="text-red">Rezept löschen</span>} />
+            </Group>
+          )}
           <Button icon={ChefHat} className="w-full" onClick={openCooked}>Gekocht!</Button>
         </div>
       </div>
+
+      {recipe.own && <RecipeImportSheet open={editOpen} onClose={() => setEditOpen(false)} initial={recipe} />}
 
       <Sheet open={cookedOpen} onClose={() => setCookedOpen(false)} title="Was ist aufgebraucht?">
         {usedItems.length === 0 ? (

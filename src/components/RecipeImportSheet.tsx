@@ -1,0 +1,182 @@
+import { FileText, Link2 } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router'
+import { db } from '../db/db'
+import { draftToRecipe, importFromUrl, parseRecipeText, type RecipeDraft } from '../lib/recipeImport'
+import type { Recipe } from '../types'
+import { Field } from './ItemDetailSheet'
+import { Button, Group, Section, Segmented, Sheet, Stepper, useToast } from './ui'
+
+// Rezept hinzufügen: Link (Rezeptseite oder TikTok) oder Text einfügen → Vorschau bearbeiten → speichern.
+// Mit `initial` öffnet das Fenster direkt die Bearbeitung eines gespeicherten Rezepts.
+
+type Mode = 'link' | 'text'
+
+const lines = (s: string) => s.split('\n').map((l) => l.trim()).filter(Boolean)
+
+function recipeToDraft(r: Recipe): RecipeDraft {
+  return {
+    title: r.title, servings: r.servings, time: r.time,
+    ingredients: r.ingredients.map((i) => [i.amount, i.name].filter(Boolean).join(' ')),
+    steps: r.steps, imageUrl: r.imageUrl, source: r.source,
+    kcal: r.kcal || undefined, protein: r.protein || undefined, carbs: r.carbs || undefined, fat: r.fat || undefined,
+  }
+}
+
+const textareaClass = 'block w-full resize-none bg-transparent px-4 py-3 text-[17px] leading-relaxed outline-none placeholder:text-faint'
+
+export function RecipeImportSheet({ open, onClose, initial }: { open: boolean; onClose: () => void; initial?: Recipe }) {
+  const navigate = useNavigate()
+  const toast = useToast()
+  const [mode, setMode] = useState<Mode>('link')
+  const [url, setUrl] = useState('')
+  const [text, setText] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const [draft, setDraft] = useState<RecipeDraft | null>(null)
+  // Die Felder der Vorschau als Text, damit man frei tippen kann
+  const [title, setTitle] = useState('')
+  const [servings, setServings] = useState(2)
+  const [time, setTime] = useState('')
+  const [ingText, setIngText] = useState('')
+  const [stepText, setStepText] = useState('')
+
+  const showDraft = (d: RecipeDraft) => {
+    setDraft(d)
+    setTitle(d.title)
+    setServings(d.servings)
+    setTime(d.time ? String(d.time) : '')
+    setIngText(d.ingredients.join('\n'))
+    setStepText(d.steps.join('\n'))
+  }
+
+  // Beim Öffnen zurücksetzen (bzw. das gespeicherte Rezept laden)
+  useEffect(() => {
+    if (!open) return
+    setError('')
+    setLoading(false)
+    if (initial) showDraft(recipeToDraft(initial))
+    else {
+      setDraft(null)
+      setUrl('')
+      setText('')
+    }
+  }, [open, initial])
+
+  const loadLink = async () => {
+    setLoading(true)
+    setError('')
+    try {
+      showDraft(await importFromUrl(url))
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Das hat nicht geklappt.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const readText = () => {
+    const d = parseRecipeText(text)
+    if (!d.ingredients.length && !d.steps.length) {
+      setError('Darin haben wir kein Rezept erkannt. Du kannst es trotzdem selbst eintragen.')
+    }
+    showDraft(d)
+  }
+
+  const ingredientCount = lines(ingText).length
+  const stepCount = lines(stepText).length
+
+  const save = async () => {
+    const recipe = draftToRecipe({
+      ...draft!,
+      title, servings, time: Number(time.replace(',', '.')) || 0,
+      ingredients: lines(ingText), steps: lines(stepText),
+    })
+    const saved = initial ? { ...recipe, id: initial.id, createdAt: initial.createdAt } : recipe
+    await db.recipes.put(saved)
+    onClose()
+    toast('Rezept gespeichert')
+    if (!initial) navigate(`/rezepte/${saved.id}`)
+  }
+
+  return (
+    <Sheet open={open} onClose={onClose} title={initial ? 'Rezept bearbeiten' : 'Rezept hinzufügen'}>
+      {!draft ? (
+        <div className="space-y-4">
+          <Segmented<Mode> value={mode} onChange={(m) => { setMode(m); setError('') }}
+            options={[{ value: 'link', label: 'Link', icon: Link2 }, { value: 'text', label: 'Text einfügen', icon: FileText }]} />
+
+          {mode === 'link' ? (
+            <>
+              <Group>
+                <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…" type="url"
+                  inputMode="url" autoCapitalize="off" autoCorrect="off" autoComplete="off" autoFocus
+                  onKeyDown={(e) => { if (e.key === 'Enter' && url.trim()) void loadLink() }}
+                  className="block h-[52px] w-full bg-transparent px-4 text-[17px] outline-none placeholder:text-faint" />
+              </Group>
+              <p className="px-4 text-[13px] text-muted">
+                Link zu einer Rezeptseite (z. B. Chefkoch, lecker.de) oder zu einem TikTok-Video mit dem Rezept in der Beschreibung.
+              </p>
+              <Button className="w-full" disabled={!url.trim() || loading} onClick={loadLink}>
+                {loading ? 'Wird geladen …' : 'Rezept laden'}
+              </Button>
+            </>
+          ) : (
+            <>
+              <Group>
+                <textarea value={text} onChange={(e) => setText(e.target.value)} rows={9} autoFocus
+                  placeholder="Rezepttext hier einfügen, z. B. die Beschreibung unter einem Video" className={textareaClass} />
+              </Group>
+              <p className="px-4 text-[13px] text-muted">Wir erkennen Zutaten und Schritte. Danach kannst du alles noch anpassen.</p>
+              <Button className="w-full" disabled={!text.trim()} onClick={readText}>Weiter</Button>
+            </>
+          )}
+          {error && <p className="px-4 text-[15px] text-red">{error}</p>}
+        </div>
+      ) : (
+        <div className="space-y-5">
+          {error && <p className="px-4 text-[15px] text-red">{error}</p>}
+          {draft.imageUrl && (
+            <img src={draft.imageUrl} alt="" onError={(e) => { e.currentTarget.style.display = 'none' }}
+              className="aspect-[16/9] w-full rounded-2xl object-cover" />
+          )}
+          <Group>
+            <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Name des Rezepts"
+              className="block h-[52px] w-full border-b border-line bg-transparent px-4 text-[17px] font-semibold outline-none placeholder:font-normal placeholder:text-faint" />
+            <Field label="Portionen">
+              <Stepper value={servings} onChange={setServings} min={1} max={20} step={1} format={String} />
+            </Field>
+            <Field label="Zeit" last>
+              <input value={time} onChange={(e) => setTime(e.target.value.replace(/[^\d]/g, ''))} inputMode="numeric"
+                placeholder="–" className="w-14 bg-transparent text-right text-[17px] outline-none placeholder:text-faint" />
+              <span className="text-[17px] text-muted">Min.</span>
+            </Field>
+          </Group>
+
+          <Section title="Zutaten" className="px-0!">
+            <Group>
+              <textarea value={ingText} onChange={(e) => setIngText(e.target.value)} rows={Math.max(5, ingredientCount + 1)}
+                placeholder={'200 g Spaghetti\n2 Tomaten\nSalz'} className={textareaClass} />
+            </Group>
+            <p className="mt-1.5 px-4 text-[13px] text-muted">Eine Zutat pro Zeile, Menge vorne</p>
+          </Section>
+
+          <Section title="Zubereitung" className="px-0!">
+            <Group>
+              <textarea value={stepText} onChange={(e) => setStepText(e.target.value)} rows={Math.max(5, stepCount * 2 + 1)}
+                placeholder="Ein Schritt pro Zeile" className={textareaClass} />
+            </Group>
+            <p className="mt-1.5 px-4 text-[13px] text-muted">Ein Schritt pro Zeile</p>
+          </Section>
+
+          <div className="space-y-2.5">
+            <Button className="w-full" disabled={!ingredientCount} onClick={save}>Speichern</Button>
+            {!initial && (
+              <Button variant="plain" className="w-full" onClick={() => { setDraft(null); setError('') }}>Zurück</Button>
+            )}
+          </div>
+        </div>
+      )}
+    </Sheet>
+  )
+}

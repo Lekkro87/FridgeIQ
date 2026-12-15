@@ -13,6 +13,7 @@ export async function exportBackup() {
     shopping: await db.shopping.toArray(),
     products: await db.products.toArray(),
     diary: await db.diary.toArray(),
+    recipes: await db.recipes.toArray(),
     settings: await db.settings.toArray(),
   }
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
@@ -27,12 +28,13 @@ export async function exportBackup() {
 export async function importBackup(file: File) {
   const data = JSON.parse(await file.text())
   if (data?.app !== 'FridgeIQ') throw new Error('Das ist keine FridgeIQ-Backup-Datei.')
-  await db.transaction('rw', [db.items, db.shopping, db.products, db.diary, db.settings], async () => {
-    await Promise.all([db.items.clear(), db.shopping.clear(), db.products.clear(), db.diary.clear(), db.settings.clear()])
+  await db.transaction('rw', [db.items, db.shopping, db.products, db.diary, db.recipes, db.settings], async () => {
+    await Promise.all([db.items.clear(), db.shopping.clear(), db.products.clear(), db.diary.clear(), db.recipes.clear(), db.settings.clear()])
     await db.items.bulkAdd(data.items ?? [])
     await db.shopping.bulkAdd(data.shopping ?? [])
     await db.products.bulkPut(data.products ?? [])
     await db.diary.bulkAdd(data.diary ?? [])
+    await db.recipes.bulkPut(data.recipes ?? [])
     await db.settings.bulkPut(data.settings ?? [])
   })
   // In einer WG: importierte Daten auch hochladen
@@ -43,5 +45,5 @@ export async function deleteAllData() {
   // Erst aus der WG austreten (sonst kommen die Daten beim nächsten Abgleich zurück)
   if ((await getSettings()).householdId) await leaveHousehold().catch(() => {})
   await Promise.all([db.items.clear(), db.shopping.clear(), db.products.clear(), db.diary.clear(), db.settings.clear(),
-    db.outbox.clear(), db.members.clear()])
+    db.outbox.clear(), db.members.clear(), db.recipes.clear()])
 }
