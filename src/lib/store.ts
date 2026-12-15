@@ -1,0 +1,59 @@
+import { db, getSettings } from '../db/db'
+import type { Item, ShoppingEntry } from '../types'
+import { newId } from './id'
+import { requestFlush } from './sync'
+
+// Alle Änderungen an Vorrat und Einkaufsliste laufen über diese Funktionen.
+// Sie speichern lokal und merken die Änderung für den WG-Abgleich vor.
+
+type Table = 'items' | 'shopping'
+
+/** Änderungen für den Upload vormerken (nur wenn man in einer WG ist) */
+async function queue(table: Table, uids: (string | undefined)[]) {
+  const s = await getSettings()
+  if (!s.householdId) return
+  const ops = uids.filter((u): u is string => !!u).map((uid) => ({ table, uid }))
+  if (!ops.length) return
+  await db.outbox.bulkAdd(ops)
+  requestFlush()
+}
+
+/** Alles neu hochladen (z. B. nach Beispieldaten oder Backup-Import) */
+export async function queueAll() {
+  await queue('items', (await db.items.toArray()).map((i) => i.uid))
+  await queue('shopping', (await db.shopping.toArray()).map((e) => e.uid))
+}
+
+// ---------- Vorrat ----------
+
+export async function insertItems(items: Omit<Item, 'id'>[]) {
+  const s = await getSettings()
+  // In der WG gehört Neues standardmäßig dir
+  const rows = items.map((i) => ({ ...i, uid: i.uid ?? newId(), ownerId: i.ownerId !== undefined ? i.ownerId : s.memberId }))
+  await db.items.bulkAdd(rows)
+  await queue('items', rows.map((r) => r.uid))
+}
+
+export async function updateItem(id: number, patch: Partial<Item>) {
+  await db.items.update(id, patch)
+  await queue('items', [(await db.items.get(id))?.uid])
+}
+
+// ---------- Einkaufsliste ----------
+
+export async function insertShopping(entries: Omit<ShoppingEntry, 'id'>[]) {
+  const rows = entries.map((e) => ({ ...e, uid: e.uid ?? newId() }))
+  await db.shopping.bulkAdd(rows)
+  await queue('shopping', rows.map((r) => r.uid))
+}
+
+export async function updateShopping(id: number, patch: Partial<ShoppingEntry>) {
+  await db.shopping.update(id, patch)
+  await queue('shopping', [(await db.shopping.get(id))?.uid])
+}
+
+export async function deleteShopping(ids: number[]) {
+  const rows = await db.shopping.bulkGet(ids)
+  await db.shopping.bulkDelete(ids)
+  await queue('shopping', rows.map((r) => r?.uid))
+}

@@ -6,7 +6,7 @@ import { Button, EmptyState, Group, PageHeader, SearchField, Segmented } from '.
 import { LOCATIONS } from '../data/categories'
 import { plural } from '../lib/date'
 import { ampel, type Ampel } from '../lib/expiry'
-import { useActiveItems } from '../lib/hooks'
+import { ownerName, useActiveItems, useMembers, useSettings } from '../lib/hooks'
 import type { Location } from '../types'
 
 // Produkte werden nach Dringlichkeit in Abschnitte gruppiert
@@ -19,15 +19,20 @@ const GROUPS: { key: Ampel; title: string; color: string }[] = [
 export default function Fridge() {
   const items = useActiveItems()
   const navigate = useNavigate()
+  const settings = useSettings()
+  const members = useMembers()
   const [filter, setFilter] = useState<Location | 'alle'>('alle')
+  const [whose, setWhose] = useState<'alle' | 'meins' | 'gemeinsam'>('alle')
   const [query, setQuery] = useState('')
   const [selectedId, setSelectedId] = useState<number>()
 
   if (!items) return null
   const selected = items.find((i) => i.id === selectedId) ?? null
   const q = query.trim().toLowerCase()
+  const inWg = !!settings?.householdId
   const visible = items.filter(
-    (i) => (filter === 'alle' || i.location === filter) && (!q || i.name.toLowerCase().includes(q)),
+    (i) => (filter === 'alle' || i.location === filter) && (!q || i.name.toLowerCase().includes(q))
+      && (!inWg || whose === 'alle' || (whose === 'meins' ? i.ownerId === settings?.memberId : i.ownerId === null)),
   )
 
   return (
@@ -36,6 +41,10 @@ export default function Fridge() {
 
       <div className="space-y-3 px-4 pb-5">
         <SearchField value={query} onChange={setQuery} placeholder="Suchen" />
+        {inWg && (
+          <Segmented value={whose} onChange={setWhose}
+            options={[{ value: 'alle', label: 'Alle' }, { value: 'meins', label: 'Meins' }, { value: 'gemeinsam', label: 'Gemeinsam' }]} />
+        )}
         <Segmented<Location | 'alle'> value={filter} onChange={setFilter}
           options={[{ value: 'alle', label: 'Alle' }, ...(Object.keys(LOCATIONS) as Location[]).map((l) => ({ value: l, label: LOCATIONS[l].short }))]} />
       </div>
@@ -45,7 +54,13 @@ export default function Fridge() {
           <Button onClick={() => navigate('/scan')}>Jetzt scannen</Button>
         </EmptyState>
       ) : visible.length === 0 ? (
-        <EmptyState emoji="🔎" title="Nichts gefunden" text="Probier einen anderen Suchbegriff oder Lagerort." />
+        !q && inWg && whose === 'meins' ? (
+          <EmptyState emoji="🙋" title="Noch nichts von dir" text="Was du einscannst oder einkaufst, gehört automatisch dir." />
+        ) : !q && inWg && whose === 'gemeinsam' ? (
+          <EmptyState emoji="🤝" title="Noch nichts Gemeinsames" text="Tippe auf ein Produkt und wähle bei „Gehört“ den Eintrag „Gemeinsam“." />
+        ) : (
+          <EmptyState emoji="🔎" title="Nichts gefunden" text="Probier einen anderen Suchbegriff oder Lagerort." />
+        )
       ) : (
         <div className="space-y-6 px-4">
           {GROUPS.map((g) => {
@@ -58,7 +73,10 @@ export default function Fridge() {
                   <span className="text-[15px] font-normal text-muted">{list.length}</span>
                 </h2>
                 <Group>
-                  {list.map((i) => <ItemRow key={i.id} item={i} showLocation={filter === 'alle'} onClick={() => setSelectedId(i.id)} />)}
+                  {list.map((i) => (
+                    <ItemRow key={i.id} item={i} showLocation={filter === 'alle'} onClick={() => setSelectedId(i.id)}
+                      owner={whose === 'alle' ? ownerName(i.ownerId, members) : undefined} />
+                  ))}
                 </Group>
               </section>
             )

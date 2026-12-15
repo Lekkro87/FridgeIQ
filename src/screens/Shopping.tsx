@@ -4,10 +4,10 @@ import { formatQty } from '../components/ItemRow'
 import { Button, CheckCircle, EmptyState, Group, PageHeader, Row, Sheet, useToast } from '../components/ui'
 import { CATEGORIES, CATEGORY_KEYS, categoryFromTags, LOCATIONS } from '../data/categories'
 import { findFreshFood } from '../data/freshFoods'
-import { db } from '../db/db'
 import { addDays, daysUntil, formatShort, plural, todayISO } from '../lib/date'
 import { useActiveItems, useShopping } from '../lib/hooks'
 import { addItem } from '../lib/items'
+import { deleteShopping, insertShopping, updateShopping } from '../lib/store'
 import { normalize } from '../lib/recipeMatch'
 import type { Item, ShoppingEntry } from '../types'
 
@@ -49,12 +49,12 @@ export default function Shopping() {
     const name = text.trim()
     if (!name) return
     const category = findFreshFood(name)?.category ?? categoryFromTags([], name)
-    await db.shopping.add({ name, category, checked: false, source: 'manuell', createdAt: new Date().toISOString() })
+    await insertShopping([{ name, category, checked: false, source: 'manuell', createdAt: new Date().toISOString() }])
     setText('')
   }
 
-  const toggle = (e: ShoppingEntry) => db.shopping.update(e.id!, { checked: !e.checked })
-  const remove = (e: ShoppingEntry) => db.shopping.delete(e.id!)
+  const toggle = (e: ShoppingEntry) => updateShopping(e.id!, { checked: !e.checked })
+  const remove = (e: ShoppingEntry) => deleteShopping([e.id!])
 
   const checked = entries.filter((e) => e.checked)
   const open = entries.filter((e) => !e.checked)
@@ -75,7 +75,7 @@ export default function Shopping() {
         location: g.location, expiryDate: addDays(todayISO(), g.days), price: g.price,
       })
     }
-    await db.shopping.bulkDelete(chosen.map((e) => e.id!))
+    await deleteShopping(chosen.map((e) => e.id!))
     setDoneOpen(false)
     toast(`${plural(chosen.length, 'Produkt', 'Produkte')} im Vorrat`)
   }

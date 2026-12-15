@@ -1,25 +1,28 @@
-import { db } from '../db/db'
+import { getSettings } from '../db/db'
 import type { Item } from '../types'
 import { daysUntil, startOfWeekISO, todayISO } from './date'
+import { insertItems, updateItem } from './store'
 
 // Aktionen rund ums Inventar
 
 export async function addItem(item: Omit<Item, 'id' | 'addedAt' | 'status'>) {
-  return db.items.add({ ...item, addedAt: new Date().toISOString(), status: 'aktiv' })
+  await insertItems([{ ...item, addedAt: new Date().toISOString(), status: 'aktiv' }])
 }
 
-/** Verbraucht ✅ – zählt als „gerettet“, wenn es vor/am Ablaufdatum passiert */
+/** Verbraucht – zählt als „gerettet“, wenn es vor/am Ablaufdatum passiert. In der WG merken wir, wer. */
 export async function markConsumed(id: number) {
-  await db.items.update(id, { status: 'verbraucht', closedAt: new Date().toISOString() })
+  const { memberId } = await getSettings()
+  await updateItem(id, { status: 'verbraucht', closedAt: new Date().toISOString(), closedBy: memberId })
 }
 
-/** Weggeworfen 🗑️ */
+/** Weggeworfen */
 export async function markDiscarded(id: number) {
-  await db.items.update(id, { status: 'weggeworfen', closedAt: new Date().toISOString() })
+  const { memberId } = await getSettings()
+  await updateItem(id, { status: 'weggeworfen', closedAt: new Date().toISOString(), closedBy: memberId })
 }
 
 export async function undoClose(id: number) {
-  await db.items.update(id, { status: 'aktiv', closedAt: undefined })
+  await updateItem(id, { status: 'aktiv', closedAt: undefined, closedBy: undefined })
 }
 
 export function isRescued(item: Item): boolean {

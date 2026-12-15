@@ -2,14 +2,16 @@ import { LOCATIONS } from '../data/categories'
 import type { Item } from '../types'
 import { ExpiryPill, FoodIcon, Row } from './ui'
 
-/** Eine Zeile im Vorrat: Bild/Emoji, Name, Menge + Lagerort, Ablauf rechts */
-export function ItemRow({ item, onClick, showLocation = true }: { item: Item; onClick?: () => void; showLocation?: boolean }) {
+/** Eine Zeile im Vorrat: Bild/Emoji, Name, Menge + Lagerort (+ Besitzer in der WG), Ablauf rechts */
+export function ItemRow({ item, onClick, showLocation = true, owner }: {
+  item: Item; onClick?: () => void; showLocation?: boolean; owner?: string
+}) {
   return (
     <Row
       onClick={onClick}
       leading={<FoodIcon emoji={item.emoji} imageUrl={item.imageUrl} size={36} />}
       title={item.name}
-      subtitle={[formatQty(item), showLocation ? LOCATIONS[item.location].label : ''].filter(Boolean).join(' · ')}
+      subtitle={[formatQty(item), showLocation ? LOCATIONS[item.location].label : '', owner].filter(Boolean).join(' · ')}
       trailing={<ExpiryPill expiryDate={item.expiryDate} />}
     />
   )

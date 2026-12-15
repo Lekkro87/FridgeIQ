@@ -64,6 +64,31 @@ export function Row({ leading, title, subtitle, trailing, onClick, chevron, clas
   )
 }
 
+/** Eingabezeile in einer Gruppe: Beschriftung links, Eingabefeld rechts */
+export function InputRow({ label, value, onChange, placeholder, autoFocus, maxLength, upper }: {
+  label: string; value: string; onChange: (v: string) => void; placeholder?: string
+  autoFocus?: boolean; maxLength?: number; upper?: boolean
+}) {
+  return (
+    <label className="flex min-h-[52px] items-center gap-3 border-b border-line px-4 last:border-b-0">
+      <span className="shrink-0 text-[17px]">{label}</span>
+      <input value={value} placeholder={placeholder} autoFocus={autoFocus} maxLength={maxLength}
+        onChange={(e) => onChange(upper ? e.target.value.toUpperCase() : e.target.value)}
+        autoCapitalize={upper ? 'characters' : 'words'} autoComplete="off"
+        className="min-w-0 flex-1 bg-transparent py-3 text-right text-[17px] outline-none placeholder:text-faint" />
+    </label>
+  )
+}
+
+/** Farbiges Quadrat mit weißem Icon, wie in den iPhone-Einstellungen */
+export function Badge({ icon: Icon, color }: { icon: LucideIcon; color: string }) {
+  return (
+    <span className={`grid h-[30px] w-[30px] shrink-0 place-items-center rounded-[8px] text-white ${color}`}>
+      <Icon size={18} strokeWidth={2.2} />
+    </span>
+  )
+}
+
 type ButtonVariant = 'primary' | 'secondary' | 'destructive' | 'plain'
 const BTN: Record<ButtonVariant, string> = {
   primary: 'bg-brand text-white active:bg-brand-dark',

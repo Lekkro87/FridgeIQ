@@ -1,4 +1,6 @@
-import { db } from './db'
+import { queueAll } from '../lib/store'
+import { leaveHousehold } from '../lib/sync'
+import { db, getSettings } from './db'
 
 // Backup: alle Tabellen als JSON-Datei herunterladen bzw. wieder einlesen.
 
@@ -33,8 +35,13 @@ export async function importBackup(file: File) {
     await db.diary.bulkAdd(data.diary ?? [])
     await db.settings.bulkPut(data.settings ?? [])
   })
+  // In einer WG: importierte Daten auch hochladen
+  await queueAll()
 }
 
 export async function deleteAllData() {
-  await Promise.all([db.items.clear(), db.shopping.clear(), db.products.clear(), db.diary.clear(), db.settings.clear()])
+  // Erst aus der WG austreten (sonst kommen die Daten beim nächsten Abgleich zurück)
+  if ((await getSettings()).householdId) await leaveHousehold().catch(() => {})
+  await Promise.all([db.items.clear(), db.shopping.clear(), db.products.clear(), db.diary.clear(), db.settings.clear(),
+    db.outbox.clear(), db.members.clear()])
 }

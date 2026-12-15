@@ -1,13 +1,17 @@
 import Dexie, { type EntityTable } from 'dexie'
-import type { CachedProduct, DiaryEntry, Item, Settings, ShoppingEntry } from '../types'
+import { newId } from '../lib/id'
+import type { CachedProduct, DiaryEntry, Item, Member, OutboxOp, Settings, ShoppingEntry } from '../types'
 
-// Lokale Datenbank im Browser (IndexedDB). Alles bleibt auf dem Gerät.
+// Lokale Datenbank im Browser (IndexedDB). Die App liest immer von hier.
+// In einer WG wird sie zusätzlich mit Supabase abgeglichen (siehe lib/sync.ts).
 export const db = new Dexie('fridgeiq') as Dexie & {
   items: EntityTable<Item, 'id'>
   shopping: EntityTable<ShoppingEntry, 'id'>
   products: EntityTable<CachedProduct, 'barcode'>
   diary: EntityTable<DiaryEntry, 'id'>
   settings: EntityTable<Settings, 'id'>
+  outbox: EntityTable<OutboxOp, 'seq'>
+  members: EntityTable<Member, 'id'>
 }
 
 // Nur die Felder, nach denen gesucht/sortiert wird, stehen hier als Index.
@@ -18,6 +22,21 @@ db.version(1).stores({
   diary: '++id, date',
   settings: 'id',
 })
+
+// Version 2: eindeutige IDs für den WG-Abgleich, Warteschlange und Mitbewohner
+db.version(2).stores({
+  items: '++id, status, expiryDate, location, closedAt, &uid',
+  shopping: '++id, category, &uid',
+  outbox: '++seq',
+  members: 'id',
+}).upgrade(async (tx) => {
+  await tx.table('items').toCollection().modify((i: Item) => { i.uid ??= newId() })
+  await tx.table('shopping').toCollection().modify((s: ShoppingEntry) => { s.uid ??= newId() })
+})
+
+// Jeder neue Eintrag bekommt automatisch eine eindeutige ID
+db.items.hook('creating', (_key, obj) => { obj.uid ??= newId() })
+db.shopping.hook('creating', (_key, obj) => { obj.uid ??= newId() })
 
 export const DEFAULT_SETTINGS: Settings = {
   id: 'app',

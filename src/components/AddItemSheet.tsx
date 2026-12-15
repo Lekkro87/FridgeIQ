@@ -1,11 +1,11 @@
 import { Info } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { CATEGORIES, CATEGORY_KEYS, LOCATIONS } from '../data/categories'
-import { db } from '../db/db'
+import { db, getSettings } from '../db/db'
 import { addDays, addMonths, daysUntil, formatDate, todayISO } from '../lib/date'
 import { addItem } from '../lib/items'
 import type { CategoryKey, Item, Location, Nutrition } from '../types'
-import { Field } from './ItemDetailSheet'
+import { Field, OwnerField } from './ItemDetailSheet'
 import { Button, FoodIcon, Group, Segmented, Sheet, Stepper } from './ui'
 
 /** Vorausgefüllte Werte für das Hinzufügen-Formular */
@@ -43,6 +43,7 @@ export function AddItemSheet({ draft, onClose, onSaved }: {
   const [unit, setUnit] = useState('Stk')
   const [location, setLocation] = useState<Location>('kuehlschrank')
   const [price, setPrice] = useState('')
+  const [owner, setOwner] = useState<string | null>(null)
 
   // Beim Öffnen mit den Vorschlägen füllen
   useEffect(() => {
@@ -56,6 +57,8 @@ export function AddItemSheet({ draft, onClose, onSaved }: {
     setUnit(draft.unit ?? (draft.barcode ? 'Pkg' : 'Stk'))
     setLocation(draft.location ?? cat.location)
     setPrice(cat.price.toFixed(2).replace('.', ','))
+    // In der WG gehört Neues erstmal dir
+    getSettings().then((s) => setOwner(s.memberId ?? null))
   }, [draft])
 
   if (!draft) return null
@@ -76,6 +79,7 @@ export function AddItemSheet({ draft, onClose, onSaved }: {
       name: name.trim(), emoji, category, quantity, unit, location, expiryDate: expiry,
       barcode: draft.barcode, brand: draft.brand, imageUrl: draft.imageUrl, nutrition: draft.nutrition,
       price: parseFloat(price.replace(',', '.')) || 0,
+      ...(owner !== null || (await getSettings()).householdId ? { ownerId: owner } : {}),
     }
     await addItem(item)
     // Unbekannten Barcode merken → beim nächsten Scan sofort erkannt
@@ -166,6 +170,7 @@ export function AddItemSheet({ draft, onClose, onSaved }: {
           <Segmented<Location> value={location} onChange={setLocation}
             options={(Object.keys(LOCATIONS) as Location[]).map((l) => ({ value: l, label: LOCATIONS[l].short }))} />
         </div>
+        <OwnerField value={owner} onChange={setOwner} />
         <Field label="Kategorie">
           <select value={category} onChange={(e) => changeCategory(e.target.value as CategoryKey)}
             className="max-w-[11rem] bg-transparent text-right text-muted outline-none" dir="rtl">

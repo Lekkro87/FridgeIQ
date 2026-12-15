@@ -10,6 +10,7 @@ import { daysUntil, plural } from '../lib/date'
 import { expiryText } from '../lib/expiry'
 import { useActiveItems } from '../lib/hooks'
 import { markConsumed } from '../lib/items'
+import { insertShopping } from '../lib/store'
 import { scaleAmount } from '../lib/portions'
 import { matchRecipe, normalize, RECIPES } from '../lib/recipeMatch'
 
@@ -34,7 +35,7 @@ export default function RecipeDetail() {
     const all = (await db.shopping.toArray()).filter((s) => !s.checked)
     const names = new Set(all.map((s) => normalize(s.name)))
     const toAdd = missing.filter((f) => !names.has(normalize(f.ing.name)))
-    await db.shopping.bulkAdd(toAdd.map((f) => ({
+    await insertShopping(toAdd.map((f) => ({
       name: f.ing.name, amount: amount(f.ing.amount),
       category: findFreshFood(f.ing.name)?.category ?? categoryFromTags([], f.ing.name),
       checked: false, source: 'rezept' as const, createdAt: new Date().toISOString(),

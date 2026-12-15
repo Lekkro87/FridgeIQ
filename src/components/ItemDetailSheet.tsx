@@ -2,10 +2,11 @@ import { Check, ChefHat, Trash2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { CATEGORIES, LOCATIONS } from '../data/categories'
-import { db } from '../db/db'
 import { formatDate, formatEuro } from '../lib/date'
 import { ampel, AMPEL_STYLES, expiryText } from '../lib/expiry'
+import { useMembers } from '../lib/hooks'
 import { markConsumed, markDiscarded, undoClose } from '../lib/items'
+import { insertShopping, updateItem } from '../lib/store'
 import type { Item, Location } from '../types'
 import { Button, FoodIcon, Group, Segmented, Sheet, Stepper, useToast } from './ui'
 
@@ -15,7 +16,7 @@ export function ItemDetailSheet({ item, onClose }: { item: Item | null; onClose:
   const navigate = useNavigate()
   if (!item?.id) return null
   const id = item.id
-  const update = (patch: Partial<Item>) => db.items.update(id, patch)
+  const update = (patch: Partial<Item>) => updateItem(id, patch)
 
   const consume = async () => {
     await markConsumed(id)
@@ -23,7 +24,7 @@ export function ItemDetailSheet({ item, onClose }: { item: Item | null; onClose:
     toast(`${item.name} verbraucht. Nachkaufen?`, {
       label: 'Auf die Liste',
       onClick: () => {
-        db.shopping.add({ name: item.name, category: item.category, checked: false, source: 'nachkaufen', createdAt: new Date().toISOString() })
+        insertShopping([{ name: item.name, category: item.category, checked: false, source: 'nachkaufen', createdAt: new Date().toISOString() }])
       },
     })
   }
@@ -60,6 +61,7 @@ export function ItemDetailSheet({ item, onClose }: { item: Item | null; onClose:
           <Segmented<Location> value={item.location} onChange={(l) => update({ location: l })}
             options={(Object.keys(LOCATIONS) as Location[]).map((l) => ({ value: l, label: LOCATIONS[l].short }))} />
         </div>
+        <OwnerField value={item.ownerId} onChange={(o) => update({ ownerId: o })} />
         <Field label="Kategorie"><span className="text-[16px] text-muted">{CATEGORIES[item.category].label}</span></Field>
         <Field label="Wert" last>
           <span className="text-[16px] text-muted">
@@ -76,6 +78,21 @@ export function ItemDetailSheet({ item, onClose }: { item: Item | null; onClose:
         <Button variant="destructive" icon={Trash2} onClick={discard}>Weggeworfen</Button>
       </div>
     </Sheet>
+  )
+}
+
+/** WG: Auswahl, wem das Produkt gehört (ohne WG unsichtbar) */
+export function OwnerField({ value, onChange }: { value: string | null | undefined; onChange: (o: string | null) => void }) {
+  const members = useMembers()
+  if (!members.length) return null
+  return (
+    <Field label="Gehört">
+      <select value={value ?? ''} onChange={(e) => onChange(e.target.value || null)}
+        className="max-w-[11rem] bg-transparent text-right text-muted outline-none" dir="rtl">
+        {members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+        <option value="">Gemeinsam</option>
+      </select>
+    </Field>
   )
 }
 

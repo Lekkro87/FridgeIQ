@@ -1,8 +1,9 @@
-import { ChevronLeft, Download, Sparkles, Trash2, Upload, type LucideIcon } from 'lucide-react'
+import { ChevronLeft, Download, Sparkles, Trash2, Upload } from 'lucide-react'
 import { useRef, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { InstallSteps, isStandalone } from '../components/InstallHint'
-import { Group, Row, Segmented, useToast } from '../components/ui'
+import { WgSection } from '../components/WgSection'
+import { Badge, Group, Row, Segmented, useToast } from '../components/ui'
 import { deleteAllData, exportBackup, importBackup } from '../db/backup'
 import { db, saveSettings } from '../db/db'
 import { loadDemoData } from '../lib/demo'
@@ -51,7 +52,9 @@ export default function Settings() {
           </Group>
         </Block>
 
-        <Block title="Daten" note="Deine Daten liegen nur auf diesem Gerät. Sichere sie ab und zu als Datei.">
+        <WgSection />
+
+        <Block title="Daten" note={settings.householdId ? "Das Backup enthält alles, was auf diesem Handy gespeichert ist." : "Deine Daten liegen nur auf diesem Gerät. Sichere sie ab und zu als Datei."}>
           <Group>
             <Row onClick={async () => { await loadDemoData(); toast('Beispieldaten geladen'); navigate('/') }}
               leading={<Badge icon={Sparkles} color="bg-amber" />} title="Beispieldaten laden" chevron />
@@ -99,14 +102,5 @@ function Block({ title, note, children }: { title: string; note?: string; childr
       {children}
       {note && <p className="mt-1.5 px-4 text-[13px] text-muted">{note}</p>}
     </section>
-  )
-}
-
-/** Farbiges Quadrat mit weißem Icon, wie in den iPhone-Einstellungen */
-export function Badge({ icon: Icon, color }: { icon: LucideIcon; color: string }) {
-  return (
-    <span className={`grid h-[30px] w-[30px] shrink-0 place-items-center rounded-[8px] text-white ${color}`}>
-      <Icon size={18} strokeWidth={2.2} />
-    </span>
   )
 }

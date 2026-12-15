@@ -21,6 +21,7 @@ export interface Nutrition {
 /** Ein Lebensmittel im Inventar */
 export interface Item {
   id?: number
+  uid?: string // weltweit eindeutige ID (für den WG-Abgleich)
   name: string
   emoji: string
   barcode?: string
@@ -36,10 +37,13 @@ export interface Item {
   nutrition?: Nutrition
   status: ItemStatus
   closedAt?: string // wann verbraucht / weggeworfen
+  ownerId?: string | null // WG: wem es gehört (Mitglieds-ID), null = gemeinsam
+  closedBy?: string // WG: wer es verbraucht / weggeworfen hat
 }
 
 export interface ShoppingEntry {
   id?: number
+  uid?: string
   name: string
   category: CategoryKey
   amount?: string
@@ -78,6 +82,25 @@ export interface Settings {
   goal?: string
   onboardingDone: boolean
   installHintDismissed?: boolean
+  // Gemeinsamer WG-Vorrat (Supabase)
+  householdId?: string
+  householdName?: string
+  inviteCode?: string
+  memberId?: string
+}
+
+/** Ein Mitglied der WG */
+export interface Member {
+  id: string
+  name: string
+  joinedAt?: string // für die Reihenfolge: wer zuerst da war, steht oben
+}
+
+/** Noch nicht hochgeladene Änderung (Warteschlange für den WG-Abgleich) */
+export interface OutboxOp {
+  seq?: number
+  table: 'items' | 'shopping'
+  uid: string
 }
 
 export interface RecipeIngredient {

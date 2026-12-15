@@ -52,6 +52,6 @@ Jeder `git push` auf GitHub veröffentlicht automatisch eine neue Version.
 
 ## Technik
 
-Vite · React · TypeScript · Tailwind CSS · lucide-react (Icons) · vite-plugin-pwa · Dexie (IndexedDB) · barcode-detector (ZXing) · Open Food Facts API
+Vite · React · TypeScript · Tailwind CSS · lucide-react (Icons) · vite-plugin-pwa · Dexie (IndexedDB) · Supabase (gemeinsamer WG-Vorrat) · barcode-detector (ZXing) · Open Food Facts API
 
 Die Nährwerte der Rezepte sind Schätzwerte. Produktdaten: © Open Food Facts, Lizenz ODbL.

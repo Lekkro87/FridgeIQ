@@ -5,7 +5,7 @@ import { ItemDetailSheet } from '../components/ItemDetailSheet'
 import { formatQty } from '../components/ItemRow'
 import { Button, ExpiryPill, FoodIcon, Group, IconButton, PageHeader, Row, Section } from '../components/ui'
 import { formatEuro, plural } from '../lib/date'
-import { useActiveItems, useAllItems, useSettings } from '../lib/hooks'
+import { ownerName, useActiveItems, useAllItems, useMembers, useSettings } from '../lib/hooks'
 import { isOverdueOrToday, urgentItems, weekStats } from '../lib/items'
 import { suggestRecipes } from '../lib/recipeMatch'
 import { RecipeRow } from './Recipes'
@@ -22,6 +22,7 @@ export default function Home() {
   const settings = useSettings()
   const items = useActiveItems() ?? []
   const all = useAllItems()
+  const members = useMembers()
   const navigate = useNavigate()
   const [selectedId, setSelectedId] = useState<number>()
 
@@ -83,7 +84,7 @@ export default function Home() {
                 <Row key={i.id} onClick={() => setSelectedId(i.id)}
                   leading={<FoodIcon emoji={i.emoji} imageUrl={i.imageUrl} size={36} />}
                   title={i.name}
-                  subtitle={formatQty(i)}
+                  subtitle={[formatQty(i), ownerName(i.ownerId, members)].filter(Boolean).join(' · ')}
                   trailing={<ExpiryPill expiryDate={i.expiryDate} />}
                 />
               ))}

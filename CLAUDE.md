@@ -16,7 +16,8 @@ Zielgruppe: junge Erwachsene, Familien, Studierende/WGs. Personas: Marlene Fink 
 - Icons: `lucide-react`. Schrift: Systemschrift (am iPhone SF Pro), keine eigenen Schriftdateien
 - `react-router` 8 (BrowserRouter; `vercel.json` leitet alle Pfade auf `index.html` um)
 - `vite-plugin-pwa` 2 (Manifest + Service Worker in `vite.config.ts`, precacht auch die `.wasm`-Datei)
-- Dexie 4 + `dexie-react-hooks` (IndexedDB, alles lokal, kein Login/Server)
+- Dexie 4 + `dexie-react-hooks` (IndexedDB). Die App liest immer lokal; ohne WG gibt es keinen Server und kein Login
+- Supabase (`@supabase/supabase-js` fest auf 2.120.1) nur für den gemeinsamen WG-Vorrat: anonyme Anmeldung (ohne E-Mail), Postgres mit Row Level Security, Realtime. Einrichtung per `supabase/wg-setup.sql` im SQL Editor. Umgebungsvariablen `VITE_SUPABASE_URL` und `VITE_SUPABASE_PUBLISHABLE_KEY` (lokal in `.env.local`, online bei Vercel). Ohne sie läuft die App rein lokal. Im Frontend nur der Publishable Key, nie der Secret Key
 - Scanner: `barcode-detector` (Ponyfill auf Basis zxing-wasm); die WASM-Datei wird selbst ausgeliefert (`zxing-wasm/reader/zxing_reader.wasm?url`), damit es offline geht
 - Produktdaten: Open Food Facts API v2, Ergebnis wird in Tabelle `products` gecacht
 - Hosting: GitHub `Lekkro87/FridgeIQ` + Vercel-Projekt `fridge-iq/fridgeiq`, live unter https://fridgeiq-inky.vercel.app (HTTPS nötig für die Kamera am iPhone). Jeder Push auf `main` veröffentlicht automatisch. `vercel.json` legt Vite-Preset und Ausgabeordner `dist` fest (ohne das sucht Vercel nach `build/` und der Deploy scheitert).
@@ -32,13 +33,23 @@ Zielgruppe: junge Erwachsene, Familien, Studierende/WGs. Personas: Marlene Fink 
 - `src/components/`: ui.tsx (PageHeader, Section, Group, Row, Button, IconButton, Sheet, FoodIcon, ExpiryPill, Chip, Segmented, SearchField, Stepper, CheckCircle, Toast …), BottomNav, Scanner, AddItemSheet, ItemRow, ItemDetailSheet, InstallHint
 - `src/db/`: db.ts (Dexie-Schema), backup.ts (JSON Export/Import)
 - `src/data/`: recipes.json (42 Rezepte), freshFoods.ts (Schnellauswahl mit Haltbarkeit), categories.ts (Kategorien, Standard-Haltbarkeit, Schätzpreis, OFF-Mapping)
-- `src/lib/`: date.ts, expiry.ts (Ampel), items.ts (Aktionen + Statistik), recipeMatch.ts (Rezept-Abgleich), openFoodFacts.ts, demo.ts, hooks.ts
+- `src/lib/`: date.ts, expiry.ts (Ampel), items.ts (Aktionen + Statistik), recipeMatch.ts (Rezept-Abgleich), openFoodFacts.ts, demo.ts, hooks.ts, portions.ts, id.ts (UUID), store.ts (alle Schreibzugriffe auf Vorrat + Liste), sync.ts (WG-Abgleich), supabase.ts
+- WG-Oberfläche: `components/WgSection.tsx` (Einstellungen, Gründen/Beitreten-Sheet), `screens/Invite.tsx` (`/einladung/:code`)
 
-## Datenmodell (Dexie, Version 1)
+## Datenmodell (Dexie, Version 2)
 - `items`: Inventar. `status` aktiv | verbraucht | weggeworfen, `expiryDate` als `YYYY-MM-DD`, `price` (Schätzwert €). „Gerettet“ = verbraucht mit `closedAt` ≤ `expiryDate`.
 - `shopping`: Einkaufsliste (`source` manuell | rezept | nachkaufen). Booleans NICHT indizieren (IndexedDB kann das nicht).
 - `products`: Barcode-Cache. `diary`: Kalorien-Tagebuch (für Phase 2 schon angelegt). `settings`: eine Zeile mit `id: 'app'`.
-- Schemaänderungen immer als neue `db.version(n)` anlegen, nie Version 1 ändern.
+- Version 2: `items`/`shopping` haben `uid` (UUID, eindeutig, = ID in Supabase), dazu `outbox` (Warteschlange zum Hochladen) und `members` (WG-Mitglieder). Item: `ownerId` (Mitglieds-ID, `null` = gemeinsam), `closedBy` (wer verbraucht/weggeworfen hat).
+- Vorrat und Einkaufsliste **nur über `src/lib/store.ts` ändern** (insertItems, updateItem, insertShopping, updateShopping, deleteShopping), sonst kommt die Änderung nicht bei den Mitbewohnern an.
+- Schemaänderungen immer als neue `db.version(n)` anlegen, nie alte Versionen ändern.
+
+## WG-Vorrat (Supabase)
+- Tabellen `households` (Name, 12-stelliger Einladungscode), `members`, `items`, `shopping` (Produkt als JSON in `data`). Jeder sieht nur die eigene WG (RLS über `private.my_household_id()`).
+- Nie echt löschen: `deleted = true`, weil Supabase gefilterte DELETE-Ereignisse nicht live meldet.
+- Gründen/Beitreten/Verlassen nur über die Funktionen `create_household`, `join_household`, `leave_household`. Höchstens 10 falsche Codes pro Stunde und Konto.
+- Abgleich: lokal speichern → `outbox` → hochladen; holen beim Start, beim Zurückkehren in die App und live (Realtime). Noch nicht hochgeladene eigene Änderungen gewinnen.
+- iPhone: Safari und die installierte App speichern getrennt, deshalb Code auch zum Eintippen (Einstellungen → „Einladungscode eingeben“).
 
 ## Rezepte
 Zutaten haben `match` (Suchwörter, mit `|` getrennt, Umlaute werden normalisiert: ä→ae …) und optional `basic: true` (Salz, Öl …, zählt nicht bei „X von Y“). Sortierung: Rezepte mit Zutaten, die in ≤ 3 Tagen ablaufen, zuerst.
@@ -56,6 +67,6 @@ Stil wie eine echte iPhone-App (Apple-Listen), bewusst **nicht** verspielt: kein
 
 ## Phasenplan
 - **Phase 1 – MVP ✅**: Onboarding, Dashboard, Scannen (Kamera, manuell, Frisch-Schnellauswahl, Suche), Inventar mit Ampel, Rezepte (Vorschläge, Filter, Detail, Gekocht!, fehlende Zutaten), Einkaufsliste (Gruppen, Übernahme in Kühlschrank, „Du hast noch …“), Einstellungen (Demo-Daten, Backup, Installationshinweis), PWA.
-- **Erweiterungen (Wunsch des Nutzers)**: iOS-Redesign ✅, Portionen +/− im Rezept (`src/lib/portions.ts`) ✅, „Alles eingekauft“ in der Einkaufsliste ✅. Als Nächstes: gemeinsamer WG-Vorrat (Server + Anmeldung + Einladungslink, Besitzer pro Produkt, jeder darf alles verbrauchen), Rezept-Import (Webseiten über Vercel Function, TikTok-Text). Später: Aktionen/Rabatte (z. B. Billa −5 % auf Milch).
+- **Erweiterungen (Wunsch des Nutzers)**: iOS-Redesign ✅, Portionen +/− im Rezept (`src/lib/portions.ts`) ✅, „Alles eingekauft“ in der Einkaufsliste ✅, gemeinsamer WG-Vorrat (Supabase, Einladungslink/-code, Besitzer pro Produkt, jeder darf alles verbrauchen) ✅. Als Nächstes: Rezept-Import (Webseiten über Vercel Function, TikTok-Text). Später: Aktionen/Rabatte (z. B. Billa −5 % auf Milch).
 - **Phase 2**: Kalorien-Tagebuch, Ernährungsprofil (Mifflin-St-Jeor, Sicherheitsgrenzen 1.500/1.200 kcal, max. 0,5–0,75 kg/Woche, neutrale Sprache), Wochenplan-Generator, Statistik & Rettungs-Punkte.
 - **Phase 3 (nur nach Rückfrage)**: KI-Kühlschrankfoto & KI-Rezepte (Vercel Function + Claude API, Key nur als Env-Variable), Push-Benachrichtigungen, Demo-Screens (Bestellen, Rabatte, FridgeIQ Pro).

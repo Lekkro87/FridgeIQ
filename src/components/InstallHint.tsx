@@ -1,5 +1,6 @@
 import { Compass, Share, SquarePlus, Sparkles, type LucideIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router'
 import { saveSettings } from '../db/db'
 import { useSettings } from '../lib/hooks'
 import { Button, Group, Row, Sheet } from './ui'
@@ -15,11 +16,14 @@ export function isStandalone(): boolean {
 /** Hinweis „So installierst du FridgeIQ“ – nur im Browser, nicht in der installierten App */
 export function InstallHint() {
   const settings = useSettings()
+  const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
+  const onInvite = pathname.startsWith('/einladung')
 
   useEffect(() => {
-    if (settings && settings.onboardingDone && !settings.installHintDismissed && !isStandalone()) setOpen(true)
-  }, [settings])
+    // Auf der Einladungsseite stört er: dort steht ein eigener Hinweis
+    if (settings && settings.onboardingDone && !settings.installHintDismissed && !isStandalone() && !onInvite) setOpen(true)
+  }, [settings, onInvite])
 
   const close = () => {
     setOpen(false)

@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, DEFAULT_SETTINGS } from '../db/db'
-import type { Item, Settings } from '../types'
+import type { Item, Member, Settings } from '../types'
 
 // useLiveQuery: die Komponente aktualisiert sich automatisch, wenn sich die Datenbank ändert.
 
@@ -18,4 +18,17 @@ export function useSettings(): Settings | undefined {
 
 export function useShopping() {
   return useLiveQuery(() => db.shopping.toArray(), []) ?? []
+}
+
+/** Mitglieder der WG (leer, wenn man in keiner WG ist) */
+export function useMembers(): Member[] {
+  const members = useLiveQuery(() => db.members.toArray(), []) ?? []
+  return members.sort((a, b) => (a.joinedAt ?? '').localeCompare(b.joinedAt ?? ''))
+}
+
+/** Anzeigename des Besitzers: Name, „Gemeinsam“ oder nichts (ohne WG) */
+export function ownerName(ownerId: string | null | undefined, members: Member[]): string | undefined {
+  if (ownerId === null) return 'Gemeinsam'
+  if (!ownerId || !members.length) return undefined
+  return members.find((m) => m.id === ownerId)?.name ?? 'ehem. Mitbewohner'
 }

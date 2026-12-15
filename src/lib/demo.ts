@@ -1,5 +1,5 @@
 import { CATEGORIES } from '../data/categories'
-import { db } from '../db/db'
+import { insertItems, insertShopping } from './store'
 import type { CategoryKey, Item, Location, ShoppingEntry } from '../types'
 import { addDays, todayISO } from './date'
 
@@ -63,8 +63,7 @@ export async function loadDemoData() {
     name, category: category as CategoryKey, checked: false, source: 'manuell', createdAt: now.toISOString(),
   }))
 
-  await db.transaction('rw', db.items, db.shopping, async () => {
-    await db.items.bulkAdd(items)
-    await db.shopping.bulkAdd(shopping)
-  })
+  // Über store, damit die Beispieldaten in einer WG auch bei den anderen ankommen
+  await insertItems(items)
+  await insertShopping(shopping)
 }

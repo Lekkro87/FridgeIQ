@@ -4,8 +4,10 @@ import { BottomNav } from './components/BottomNav'
 import { InstallHint } from './components/InstallHint'
 import { ToastProvider } from './components/ui'
 import { useSettings } from './lib/hooks'
+import { startSync } from './lib/sync'
 import Fridge from './screens/Fridge'
 import Home from './screens/Home'
+import Invite from './screens/Invite'
 import Onboarding from './screens/Onboarding'
 import RecipeDetail from './screens/RecipeDetail'
 import Recipes from './screens/Recipes'
@@ -25,6 +27,11 @@ function ScrollToTop() {
 export default function App() {
   const settings = useSettings()
 
+  // In einer WG: mit den Mitbewohnern abgleichen
+  useEffect(() => {
+    startSync().catch((e) => console.warn('WG-Abgleich nicht gestartet', e))
+  }, [])
+
   // Datenbank lädt noch
   if (!settings) return <div className="min-h-dvh bg-bg" />
 
@@ -43,6 +50,7 @@ export default function App() {
           <Route path="/rezepte/:id" element={<RecipeDetail />} />
           <Route path="/einkauf" element={<Shopping />} />
           <Route path="/einstellungen" element={<Settings />} />
+          <Route path="/einladung/:code" element={<Invite />} />
           <Route path="*" element={<Home />} />
         </Routes>
       </main>
