@@ -1,5 +1,5 @@
 import { ChefHat, House, Refrigerator, ScanLine, ShoppingBasket, type LucideIcon } from 'lucide-react'
-import { NavLink } from 'react-router'
+import { NavLink, useLocation } from 'react-router'
 import { useActiveItems } from '../lib/hooks'
 import { isOverdueOrToday } from '../lib/items'
 
@@ -15,6 +15,8 @@ const tabs: { to: string; label: string; icon: LucideIcon }[] = [
 export function BottomNav() {
   const active = useActiveItems() ?? []
   const urgent = active.filter(isOverdueOrToday).length
+  // Beim Ändern des Ernährungsziels (eigener Ablauf mit Knöpfen unten) ausblenden
+  if (useLocation().pathname === '/ziel') return null
 
   return (
     <nav className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-bg/85 backdrop-blur-xl">

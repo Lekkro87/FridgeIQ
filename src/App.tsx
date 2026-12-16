@@ -3,11 +3,13 @@ import { Route, Routes, useLocation } from 'react-router'
 import { BottomNav } from './components/BottomNav'
 import { InstallHint } from './components/InstallHint'
 import { ToastProvider } from './components/ui'
+import { useAuthStatus } from './lib/account'
 import { useSettings } from './lib/hooks'
 import { startSync } from './lib/sync'
 import Fridge from './screens/Fridge'
 import Home from './screens/Home'
 import Invite from './screens/Invite'
+import Login from './screens/Login'
 import Onboarding from './screens/Onboarding'
 import RecipeDetail from './screens/RecipeDetail'
 import Recipes from './screens/Recipes'
@@ -32,11 +34,16 @@ export default function App() {
     startSync().catch((e) => console.warn('WG-Abgleich nicht gestartet', e))
   }, [])
 
-  // Datenbank lädt noch
-  if (!settings) return <div className="min-h-dvh bg-bg" />
+  const auth = useAuthStatus()
 
-  // Beim ersten Start: Onboarding
-  if (!settings.onboardingDone) return <Onboarding />
+  // Datenbank oder Anmeldung lädt noch
+  if (!settings || auth === 'loading') return <div className="min-h-dvh bg-bg" />
+
+  // Ohne Konto geht es nicht weiter (außer Supabase ist gar nicht eingerichtet)
+  if (auth === 'signedOut') return <Login />
+
+  // Nach der ersten Anmeldung: Startfragen
+  if (!settings.profileDone) return <Onboarding />
 
   return (
     <ToastProvider>
@@ -51,6 +58,7 @@ export default function App() {
           <Route path="/einkauf" element={<Shopping />} />
           <Route path="/einstellungen" element={<Settings />} />
           <Route path="/einladung/:code" element={<Invite />} />
+          <Route path="/ziel" element={<Onboarding goalOnly />} />
           <Route path="*" element={<Home />} />
         </Routes>
       </main>

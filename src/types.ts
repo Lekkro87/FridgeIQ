@@ -75,6 +75,29 @@ export interface DiaryEntry {
   fat?: number
 }
 
+export type Sex = 'm' | 'w' | 'd'
+export type Activity = 'wenig' | 'leicht' | 'mittel' | 'viel'
+export type WeightGoal = 'abnehmen' | 'halten' | 'zunehmen'
+
+/** Körperdaten für das Kalorienziel */
+export interface Body {
+  sex: Sex
+  age: number
+  heightCm: number
+  weightKg: number
+  activity: Activity
+}
+
+/** Antworten aus den Startfragen (gespeichert im Konto, Tabelle profiles) */
+export interface Profile {
+  reasons: string[] // warum man FridgeIQ nutzt
+  referral?: string // wie man davon erfahren hat
+  nutritionGoal: boolean // hat ein Ernährungsziel
+  body?: Body
+  weightGoal?: WeightGoal
+  kcalGoal?: number // berechnetes Tagesziel
+}
+
 export interface Settings {
   id: 'app'
   name: string
@@ -82,6 +105,12 @@ export interface Settings {
   goal?: string
   onboardingDone: boolean
   installHintDismissed?: boolean
+  // Konto (Anmeldung mit E-Mail)
+  accountUserId?: string // für welches Konto Profil und Antworten geladen sind
+  accountEmail?: string
+  profile?: Profile
+  profileDone?: boolean // Startfragen beantwortet
+  profileSynced?: boolean // Profil ist im Konto gespeichert
   // Gemeinsamer WG-Vorrat (Supabase)
   householdId?: string
   householdName?: string

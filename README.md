@@ -17,7 +17,9 @@ FridgeIQ ist eine Handy-App (Progressive Web App) für alle, die nichts mehr weg
 - **Eigene Rezepte importieren**: Link zu einer Rezeptseite (z. B. Chefkoch, lecker.de) oder zu einem TikTok-Video einfügen, oder Rezepttext hineinkopieren. Die App erkennt Zutaten und Schritte (ohne KI), man kann alles vor dem Speichern anpassen. In einer WG sehen alle Mitbewohner die eigenen Rezepte.
 - **Einkaufsliste**: nach Kategorien sortiert, fehlende Rezeptzutaten mit einem Tipp hinzufügen, Gekauftes direkt in den Kühlschrank übernehmen. Hinweis, wenn du etwas noch zu Hause hast.
 - **Statistik**: Produkte im Kühlschrank, diese Woche gerettet, gespartes Geld.
-- **Offline nutzbar**, alle Daten bleiben auf dem Handy (kein Konto nötig). Backup als Datei in den Einstellungen.
+- **Konto mit E-Mail-Code** (ohne Passwort). Danach ein paar Startfragen: wofür man die App nutzt, ob sie empfohlen wurde und ob man ein Ernährungsziel hat.
+- **Kalorienziel**: Aus Alter, Größe, Gewicht, Geschlecht und Bewegung berechnet die App den Tagesbedarf (Mifflin-St-Jeor) und ein Ziel zum Abnehmen, Halten oder Zunehmen, mit Sicherheitsgrenzen. Der BMI wird nur zur Info angezeigt.
+- **Offline nutzbar**: Vorrat und Liste liegen auf dem Handy. Backup als Datei in den Einstellungen.
 - **Demo-Modus** in den Einstellungen für Präsentationen.
 
 ## Lokal starten
@@ -53,6 +55,6 @@ Jeder `git push` auf GitHub veröffentlicht automatisch eine neue Version.
 
 ## Technik
 
-Vite · React · TypeScript · Tailwind CSS · lucide-react (Icons) · vite-plugin-pwa · Dexie (IndexedDB) · Supabase (gemeinsamer WG-Vorrat) · barcode-detector (ZXing) · Open Food Facts API
+Vite · React · TypeScript · Tailwind CSS · lucide-react (Icons) · vite-plugin-pwa · Dexie (IndexedDB) · Supabase (Konto, Profil, gemeinsamer WG-Vorrat) · barcode-detector (ZXing) · Open Food Facts API
 
 Die Nährwerte der Rezepte sind Schätzwerte. Produktdaten: © Open Food Facts, Lizenz ODbL.

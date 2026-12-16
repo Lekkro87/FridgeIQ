@@ -65,17 +65,19 @@ export function Row({ leading, title, subtitle, trailing, onClick, chevron, clas
 }
 
 /** Eingabezeile in einer Gruppe: Beschriftung links, Eingabefeld rechts */
-export function InputRow({ label, value, onChange, placeholder, autoFocus, maxLength, upper }: {
+export function InputRow({ label, value, onChange, placeholder, autoFocus, maxLength, upper, inputMode, suffix }: {
   label: string; value: string; onChange: (v: string) => void; placeholder?: string
   autoFocus?: boolean; maxLength?: number; upper?: boolean
+  inputMode?: 'text' | 'numeric' | 'decimal'; suffix?: string
 }) {
   return (
     <label className="flex min-h-[52px] items-center gap-3 border-b border-line px-4 last:border-b-0">
       <span className="shrink-0 text-[17px]">{label}</span>
-      <input value={value} placeholder={placeholder} autoFocus={autoFocus} maxLength={maxLength}
+      <input value={value} placeholder={placeholder} autoFocus={autoFocus} maxLength={maxLength} inputMode={inputMode}
         onChange={(e) => onChange(upper ? e.target.value.toUpperCase() : e.target.value)}
         autoCapitalize={upper ? 'characters' : 'words'} autoComplete="off"
         className="min-w-0 flex-1 bg-transparent py-3 text-right text-[17px] outline-none placeholder:text-faint" />
+      {suffix && <span className="shrink-0 text-[17px] text-muted">{suffix}</span>}
     </label>
   )
 }

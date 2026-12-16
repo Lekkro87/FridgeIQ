@@ -254,6 +254,12 @@ function subscribe(householdId: string) {
     })
 }
 
+/** Live-Abgleich beenden (beim Abmelden) */
+export function stopSync() {
+  if (channel && supabase) void supabase.removeChannel(channel)
+  channel = null
+}
+
 let listening = false
 
 /** Beim App-Start aufrufen: verbindet sich mit der WG, falls man in einer ist */

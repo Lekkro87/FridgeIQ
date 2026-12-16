@@ -17,7 +17,7 @@ Zielgruppe: junge Erwachsene, Familien, Studierende/WGs. Personas: Marlene Fink 
 - `react-router` 8 (BrowserRouter; `vercel.json` leitet alle Pfade auf `index.html` um)
 - `vite-plugin-pwa` 2 (Manifest + Service Worker in `vite.config.ts`, precacht auch die `.wasm`-Datei)
 - Dexie 4 + `dexie-react-hooks` (IndexedDB). Die App liest immer lokal; ohne WG gibt es keinen Server und kein Login
-- Supabase (`@supabase/supabase-js` fest auf 2.120.1) nur für den gemeinsamen WG-Vorrat: anonyme Anmeldung (ohne E-Mail), Postgres mit Row Level Security, Realtime. Einrichtung per `supabase/wg-setup.sql`, danach `supabase/wg-rezepte.sql` im SQL Editor. Umgebungsvariablen `VITE_SUPABASE_URL` und `VITE_SUPABASE_PUBLISHABLE_KEY` (lokal in `.env.local`, online bei Vercel). Ohne sie läuft die App rein lokal. Im Frontend nur der Publishable Key, nie der Secret Key
+- Supabase (`@supabase/supabase-js` fest auf 2.120.1) für Konto (E-Mail-Anmeldung ohne Passwort), Profil und den gemeinsamen WG-Vorrat: Postgres mit Row Level Security, Realtime. Einrichtung per `supabase/wg-setup.sql`, danach `supabase/wg-rezepte.sql` und `supabase/profil.sql` im SQL Editor. Umgebungsvariablen `VITE_SUPABASE_URL` und `VITE_SUPABASE_PUBLISHABLE_KEY` (lokal in `.env.local`, online bei Vercel). Ohne sie läuft die App rein lokal. Im Frontend nur der Publishable Key, nie der Secret Key
 - Scanner: `barcode-detector` (Ponyfill auf Basis zxing-wasm); die WASM-Datei wird selbst ausgeliefert (`zxing-wasm/reader/zxing_reader.wasm?url`), damit es offline geht
 - Produktdaten: Open Food Facts API v2, Ergebnis wird in Tabelle `products` gecacht
 - Rezept-Import (ohne KI): Vercel Function `api/import.ts` (Web-Handler `export function GET`), lokal über das Vite-Plugin `apiDev` in `vite.config.ts`. Webseiten: JSON-LD `Recipe` aus dem HTML. TikTok: Beschreibung aus den Seitendaten (`__UNIVERSAL_DATA_FOR_REHYDRATION__` → `webapp.video-detail`), weil oEmbed keine Beschreibung mehr liefert. Schutz: nur http/https, Ports 80/443, keine internen Adressen (auch nach Weiterleitungen), 8 s, 3 MB. `vercel.json` leitet `/api/` nicht auf `index.html` um. Typen für `node:dns/promises` in `types/node-dns.d.ts` (statt @types/node)
@@ -30,22 +30,29 @@ Zielgruppe: junge Erwachsene, Familien, Studierende/WGs. Personas: Marlene Fink 
 - `npm run icons`: App-Icons aus `scripts/make-icons.mjs` neu erzeugen
 
 ## Struktur
-- `src/screens/`: Home, Fridge, Scan, Recipes, RecipeDetail, Shopping, Settings, Onboarding
+- `src/screens/`: Home, Fridge, Scan, Recipes, RecipeDetail, Shopping, Settings, Login (E-Mail → Code), Onboarding (Startfragen; mit `goalOnly` unter `/ziel` zum Ändern des Ernährungsziels)
 - `src/components/`: ui.tsx (PageHeader, Section, Group, Row, Button, IconButton, Sheet, FoodIcon, ExpiryPill, Chip, Segmented, SearchField, Stepper, CheckCircle, Toast …), BottomNav, Scanner, AddItemSheet, ItemRow, ItemDetailSheet, InstallHint
 - `src/db/`: db.ts (Dexie-Schema), backup.ts (JSON Export/Import)
 - `src/data/`: recipes.json (45 Rezepte), freshFoods.ts (Schnellauswahl mit Haltbarkeit), categories.ts (Kategorien, Standard-Haltbarkeit, Schätzpreis, OFF-Mapping)
-- `src/lib/`: date.ts, expiry.ts (Ampel), items.ts (Aktionen + Statistik), recipeMatch.ts (Rezept-Abgleich), openFoodFacts.ts, demo.ts, hooks.ts, portions.ts, id.ts (UUID), store.ts (alle Schreibzugriffe auf Vorrat, Liste und eigene Rezepte), sync.ts (WG-Abgleich), supabase.ts, recipeImport.ts (Text/JSON-LD → Rezept-Entwurf)
+- `src/lib/`: date.ts, expiry.ts (Ampel), items.ts (Aktionen + Statistik), recipeMatch.ts (Rezept-Abgleich), openFoodFacts.ts, demo.ts, hooks.ts, portions.ts, id.ts (UUID), store.ts (alle Schreibzugriffe auf Vorrat, Liste und eigene Rezepte), sync.ts (WG-Abgleich), supabase.ts, recipeImport.ts (Text/JSON-LD → Rezept-Entwurf), account.ts (Anmeldung, Profil laden/speichern), nutritionGoal.ts (BMI, Kalorienziel)
 - Rezept-Import-Fenster: `components/RecipeImportSheet.tsx` (Link oder Text → bearbeitbare Vorschau → speichern; auch zum Bearbeiten)
 - WG-Oberfläche: `components/WgSection.tsx` (Einstellungen, Gründen/Beitreten-Sheet), `screens/Invite.tsx` (`/einladung/:code`)
 
 ## Datenmodell (Dexie, Version 2)
 - `items`: Inventar. `status` aktiv | verbraucht | weggeworfen, `expiryDate` als `YYYY-MM-DD`, `price` (Schätzwert €). „Gerettet“ = verbraucht mit `closedAt` ≤ `expiryDate`.
 - `shopping`: Einkaufsliste (`source` manuell | rezept | nachkaufen). Booleans NICHT indizieren (IndexedDB kann das nicht).
-- `products`: Barcode-Cache. `diary`: Kalorien-Tagebuch (für Phase 2 schon angelegt). `settings`: eine Zeile mit `id: 'app'`.
+- `products`: Barcode-Cache. `diary`: Kalorien-Tagebuch (für Phase 2 schon angelegt). `settings`: eine Zeile mit `id: 'app'` (auch Konto: `accountUserId`, `accountEmail`, `profile`, `profileDone`, `profileSynced`).
 - Version 2: `items`/`shopping` haben `uid` (UUID, eindeutig, = ID in Supabase), dazu `outbox` (Warteschlange zum Hochladen) und `members` (WG-Mitglieder). Item: `ownerId` (Mitglieds-ID, `null` = gemeinsam), `closedBy` (wer verbraucht/weggeworfen hat).
 - Vorrat und Einkaufsliste **nur über `src/lib/store.ts` ändern** (insertItems, updateItem, insertShopping, updateShopping, deleteShopping), sonst kommt die Änderung nicht bei den Mitbewohnern an.
 - Version 3: `recipes` = eigene, importierte Rezepte (ID `eigen-<uuid>`, `own: true`, optional `source`, `imageUrl`, `createdBy` = Mitglieds-ID in der WG). Im Backup. Ändern nur über `saveRecipe`/`deleteRecipe` in `store.ts`.
 - Schemaänderungen immer als neue `db.version(n)` anlegen, nie alte Versionen ändern.
+
+## Konto und Startfragen
+- Ohne Anmeldung geht nichts (außer Supabase ist nicht eingerichtet, dann läuft alles lokal ohne Login). Reihenfolge in `App.tsx`: Anmeldung (`useAuthStatus`) → Startfragen (`settings.profileDone`) → App.
+- Anmeldung: `signInWithOtp` mit E-Mail, dann Code eingeben (`verifyOtp` Typ `email`) **oder** auf den Link in der E-Mail tippen (`emailRedirectTo` = aktuelle Seite, implicit flow). Alte Gast-Konten (anonym, WG) bekommen die E-Mail per `updateUser({ email })` (Typ `email_change`), damit die WG-Mitgliedschaft bleibt. Gibt es die Adresse schon, normale Anmeldung (WG dann neu beitreten).
+- E-Mail-Versand: Mit dem eingebauten Supabase-Versand nur an Team-Adressen und max. 2 Mails pro Stunde; Vorlagen können neue Free-Projekte dann nicht ändern (Standard-Mail hat nur den Link). Für echte Nutzer eigenes SMTP (z. B. Brevo) einrichten und in den Vorlagen „Magic link“, „Confirm sign up“ und „Change email address“ `{{ .Token }}` ergänzen. In Supabase unter URL Configuration die Site URL (Vercel-Adresse) und Redirect URLs (`…/**`, auch `http://localhost:5173/**`) eintragen.
+- Profil (Name, Antworten, Ernährungsziel samt Körperdaten) liegt lokal in `settings.profile` und im Konto (Tabelle `profiles`, nur die eigene Zeile sichtbar). Nur über `saveProfile` ändern. Beim ersten Anmelden auf einem Gerät wird es geladen (`accountUserId`), gibt es keins, kommen die Startfragen. Vorrat und Liste bleiben auf dem Gerät (bzw. in der WG), Abmelden löscht nichts.
+- Kalorienziel: Mifflin-St-Jeor × Bewegung, abnehmen −500 kcal (nie unter 1.500 m / 1.200 w kcal und nie über dem Bedarf), zunehmen +300 kcal. Kein Abnehmen unter 18 oder bei BMI < 18,5. BMI nur als neutrale Info. Tests mit Beispielpersonen (Justus 21 m 180/80 regelmäßig: halten 2.830, abnehmen 2.330).
 
 ## WG-Vorrat (Supabase)
 - Tabellen `households` (Name, 12-stelliger Einladungscode), `members`, `items`, `shopping` (Produkt als JSON in `data`), `recipes` (eigene Rezepte, Schlüssel `household_id` + `id` = UUID ohne „eigen-“). Jeder sieht nur die eigene WG (RLS über `private.my_household_id()`).
@@ -64,7 +71,8 @@ Importierte Rezepte: `parseIngredient` trennt Menge/Einheit vom Namen und leitet
 Stil wie eine echte iPhone-App (Apple-Listen), bewusst **nicht** verspielt: keine Zierschrift, keine Großbuchstaben-Überzeilen, keine Deko-Kreise, keine Pastell-Kacheln.
 - Farben (in `src/index.css`): Hintergrund `bg #F2F1EE`, Listen/Karten `card #FFFFFF`, Text `ink #1C1B19`, Nebentext `muted #78736A`, `faint #ADA89F`, Linien `line #E4E1DB`, graue Flächen `fill #E8E6E1`. Hauptfarbe `brand #1E7F45` (`brand-dark`, `brand-soft`). Ampel: `red #D93B30`, `amber #C97A00` (je mit `-soft`).
 - Große Titel 34 px fett (`PageHeader`), Abschnittstitel 17–20 px fett, Text 17 px, Nebentext 13–15 px `text-muted`.
-- Inhalte in weißen `Group`-Flächen (`rounded-2xl`, ohne Schatten) mit `Row`-Zeilen und feinen Trennlinien. Lebensmittel als Emoji ohne Kachel bzw. Produktfoto (`FoodIcon`).
+- Startseite: grüner Kopf (`brand-dark`, Statusleiste per `useThemeColor`) mit Wochenbilanz, darunter helle Fläche mit runden Ecken; Rezeptideen als waagrechte Karten mit Bild (`RecipeCard`).
+- Inhalte in weißen `Group`-Flächen (`rounded-[20px]`, ohne Schatten) mit `Row`-Zeilen und feinen Trennlinien. Lebensmittel als Emoji ohne Kachel bzw. Produktfoto (`FoodIcon`).
 - UI-Icons nur aus lucide-react (keine Emojis für Bedienelemente). Einstellungen: farbige Quadrate mit weißem Icon (`Badge`).
 - Neue Bausteine immer zuerst in `src/components/ui.tsx` suchen, nicht neu bauen.
 - Ampel: grün > 3 Tage, gelb 1–3 Tage, rot heute fällig / abgelaufen. Anzeige rechts in der Zeile als `ExpiryPill` („Heute“, „Morgen“, „2 Tage“).
@@ -73,6 +81,6 @@ Stil wie eine echte iPhone-App (Apple-Listen), bewusst **nicht** verspielt: kein
 
 ## Phasenplan
 - **Phase 1 – MVP ✅**: Onboarding, Dashboard, Scannen (Kamera, manuell, Frisch-Schnellauswahl, Suche), Inventar mit Ampel, Rezepte (Vorschläge, Filter, Detail, Gekocht!, fehlende Zutaten), Einkaufsliste (Gruppen, Übernahme in Kühlschrank, „Du hast noch …“), Einstellungen (Demo-Daten, Backup, Installationshinweis), PWA.
-- **Erweiterungen (Wunsch des Nutzers)**: iOS-Redesign ✅, Portionen +/− im Rezept (`src/lib/portions.ts`) ✅, „Alles eingekauft“ in der Einkaufsliste ✅, gemeinsamer WG-Vorrat (Supabase, Einladungslink/-code, Besitzer pro Produkt, jeder darf alles verbrauchen) ✅. Rezept-Import (Link zu Rezeptseite/TikTok oder Text, ohne KI) ✅. Später: Aktionen/Rabatte (z. B. Billa −5 % auf Milch).
+- **Erweiterungen (Wunsch des Nutzers)**: iOS-Redesign ✅, Portionen +/− im Rezept (`src/lib/portions.ts`) ✅, „Alles eingekauft“ in der Einkaufsliste ✅, gemeinsamer WG-Vorrat (Supabase, Einladungslink/-code, Besitzer pro Produkt, jeder darf alles verbrauchen) ✅. Rezept-Import (Link zu Rezeptseite/TikTok oder Text, ohne KI) ✅. Startseite mit grünem Dashboard-Kopf ✅. Konto mit E-Mail-Code, Startfragen (warum, Empfehlung, Ernährungsziel) und Kalorienziel ✅. Später: Aktionen/Rabatte (z. B. Billa −5 % auf Milch).
 - **Phase 2**: Kalorien-Tagebuch, Ernährungsprofil (Mifflin-St-Jeor, Sicherheitsgrenzen 1.500/1.200 kcal, max. 0,5–0,75 kg/Woche, neutrale Sprache), Wochenplan-Generator, Statistik & Rettungs-Punkte.
 - **Phase 3 (nur nach Rückfrage)**: KI-Kühlschrankfoto & KI-Rezepte (Vercel Function + Claude API, Key nur als Env-Variable), Push-Benachrichtigungen, Demo-Screens (Bestellen, Rabatte, FridgeIQ Pro).

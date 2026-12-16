@@ -1,12 +1,13 @@
-import { Carrot, ChefHat, Leaf, ScanLine, Settings, TriangleAlert, type LucideIcon } from 'lucide-react'
+import { Carrot, ChefHat, Leaf, ScanLine, Settings, Target, TriangleAlert, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ItemDetailSheet } from '../components/ItemDetailSheet'
 import { formatQty } from '../components/ItemRow'
-import { ExpiryPill, FoodIcon, Group, Row, Section } from '../components/ui'
+import { Badge, ExpiryPill, FoodIcon, Group, Row, Section } from '../components/ui'
 import { formatEuro, plural } from '../lib/date'
 import { ownerName, useActiveItems, useAllItems, useMembers, useOwnRecipes, useSettings, useThemeColor } from '../lib/hooks'
 import { isOverdueOrToday, urgentItems, weekStats } from '../lib/items'
+import { formatNumber, WEIGHT_GOALS } from '../lib/nutritionGoal'
 import { suggestRecipes } from '../lib/recipeMatch'
 import { RecipeCard } from './Recipes'
 
@@ -39,6 +40,7 @@ export default function Home() {
   const ownRecipes = useOwnRecipes()
   const recipes = suggestRecipes(items, ownRecipes).filter((m) => m.have > 0).slice(0, 6)
   const selected = items.find((i) => i.id === selectedId) ?? null
+  const profile = settings?.profile
 
   return (
     <div>
@@ -91,6 +93,19 @@ export default function Home() {
           <ActionTile icon={ScanLine} title="Einkauf scannen" caption="Barcode und Ablaufdatum" onClick={() => navigate('/scan')} primary />
           <ActionTile icon={Carrot} title="Frisches" caption="Obst, Gemüse, Fleisch" onClick={() => navigate('/scan?modus=frisch')} />
         </div>
+
+        {/* Ernährungsziel aus den Startfragen */}
+        {profile?.kcalGoal && profile.weightGoal && (
+          <div className="px-4">
+            <Group>
+              <Row onClick={() => navigate('/einstellungen')}
+                leading={<Badge icon={Target} color="bg-brand" />}
+                title={<span className="font-semibold">Tagesziel {formatNumber(profile.kcalGoal)} kcal</span>}
+                subtitle={`${WEIGHT_GOALS[profile.weightGoal].label} · ${formatNumber(Math.round(profile.kcalGoal / 30) * 10)} kcal pro Mahlzeit`}
+                chevron />
+            </Group>
+          </div>
+        )}
 
         {/* Läuft bald ab */}
         <Section title="Läuft bald ab" action={items.length ? 'Alle' : undefined} onAction={() => navigate('/kuehlschrank')}>

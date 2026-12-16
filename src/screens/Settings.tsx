@@ -1,4 +1,4 @@
-import { ChevronLeft, Download, Sparkles, Trash2, Upload } from 'lucide-react'
+import { ChevronLeft, Download, LogOut, Mail, Sparkles, Target, Trash2, Upload } from 'lucide-react'
 import { useRef, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { InstallSteps, isStandalone } from '../components/InstallHint'
@@ -6,8 +6,10 @@ import { WgSection } from '../components/WgSection'
 import { Badge, Group, Row, Segmented, useToast } from '../components/ui'
 import { deleteAllData, exportBackup, importBackup } from '../db/backup'
 import { db, saveSettings } from '../db/db'
+import { accountsEnabled, saveProfile, signOut } from '../lib/account'
 import { loadDemoData } from '../lib/demo'
 import { useSettings } from '../lib/hooks'
+import { bmi, formatNumber, WEIGHT_GOALS } from '../lib/nutritionGoal'
 import type { Household } from '../types'
 
 export default function Settings() {
@@ -27,6 +29,9 @@ export default function Settings() {
     }
   }
 
+  const profile = settings.profile
+  const hasGoal = !!(profile?.nutritionGoal && profile.body && profile.weightGoal && profile.kcalGoal)
+
   return (
     <div>
       <div className="pt-safe">
@@ -37,12 +42,45 @@ export default function Settings() {
       </div>
 
       <div className="space-y-7 px-4">
+        {accountsEnabled && settings.accountEmail && (
+          <Block title="Konto">
+            <Group>
+              <Row leading={<Badge icon={Mail} color="bg-brand" />} title={settings.accountEmail} subtitle="Angemeldet" />
+              <Row
+                onClick={async () => {
+                  if (!confirm('Abmelden? Dein Vorrat und deine Liste bleiben auf diesem Gerät gespeichert.')) return
+                  await signOut()
+                }}
+                leading={<Badge icon={LogOut} color="bg-faint" />}
+                title="Abmelden"
+              />
+            </Group>
+          </Block>
+        )}
+
+        <Block title="Mein Ziel" note={hasGoal ? 'Richtwert, keine medizinische Beratung.' : undefined}>
+          <Group>
+            {hasGoal && (
+              <>
+                <Row leading={<Badge icon={Target} color="bg-brand" />} title="Tagesziel"
+                  trailing={<span className="text-muted tabular-nums">{formatNumber(profile!.kcalGoal!)} kcal</span>} />
+                <Row leading={<Spacer />} title="Ziel" trailing={<span className="text-muted">{WEIGHT_GOALS[profile!.weightGoal!].label}</span>} />
+                <Row leading={<Spacer />} title="BMI" trailing={<span className="text-muted tabular-nums">{formatNumber(bmi(profile!.body!), 1)}</span>} />
+              </>
+            )}
+            <Row onClick={() => navigate('/ziel')}
+              leading={hasGoal ? <Spacer /> : <Badge icon={Target} color="bg-brand" />}
+              title={hasGoal ? <span className="text-brand">Ziel ändern</span> : 'Ernährungsziel festlegen'}
+              chevron />
+          </Group>
+        </Block>
+
         <Block title="Profil">
           <Group>
             <div className="flex min-h-[52px] items-center gap-3 border-b border-line px-4">
               <span className="text-[17px]">Name</span>
               <input className="min-w-0 flex-1 bg-transparent py-3 text-right text-[17px] text-muted outline-none"
-                placeholder="Dein Name" defaultValue={settings.name} onBlur={(e) => saveSettings({ name: e.target.value.trim() })} />
+                placeholder="Dein Name" defaultValue={settings.name} onBlur={(e) => { const name = e.target.value.trim(); if (name && name !== settings.name) void saveProfile({ name }) }} />
             </div>
             <div className="px-4 py-3">
               <p className="mb-2 text-[17px]">Haushalt</p>
@@ -93,6 +131,9 @@ export default function Settings() {
     </div>
   )
 }
+
+/** Platz in der Breite eines Badge, damit Zeilen ohne Icon bündig sind */
+const Spacer = () => <span className="w-[30px] shrink-0" />
 
 /** Abschnitt mit kleiner Überschrift und optionaler Fußnote */
 function Block({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
