@@ -2,13 +2,14 @@ import { Check, ChefHat, Trash2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { CATEGORIES, LOCATIONS } from '../data/categories'
+import { FRESH_NUTRITION, NUTRITION_SOURCE } from '../data/freshFoods'
 import { formatDate, formatEuro } from '../lib/date'
 import { ampel, AMPEL_STYLES, expiryText } from '../lib/expiry'
 import { useMembers } from '../lib/hooks'
 import { markConsumed, markDiscarded, undoClose } from '../lib/items'
 import { insertShopping, updateItem } from '../lib/store'
 import type { Item, Location } from '../types'
-import { Button, FoodIcon, Group, Segmented, Sheet, Stepper, useToast } from './ui'
+import { Button, FoodIcon, Group, NutritionGrid, Segmented, Sheet, Stepper, useToast } from './ui'
 
 /** Detailansicht eines Produkts: Menge ändern, bearbeiten, verbraucht / weggeworfen */
 export function ItemDetailSheet({ item, onClose }: { item: Item | null; onClose: () => void }) {
@@ -17,6 +18,9 @@ export function ItemDetailSheet({ item, onClose }: { item: Item | null; onClose:
   if (!item?.id) return null
   const id = item.id
   const update = (patch: Partial<Item>) => updateItem(id, patch)
+  // Nährwerte: vom gescannten Produkt, sonst vom frischen Lebensmittel mit genau diesem Namen
+  // (z. B. „Tomaten“, aber nicht „Passierte Tomaten“)
+  const nutrition = item.nutrition ?? (item.barcode ? undefined : FRESH_NUTRITION[item.name])
 
   const consume = async () => {
     await markConsumed(id)
@@ -69,6 +73,12 @@ export function ItemDetailSheet({ item, onClose }: { item: Item | null; onClose:
           </span>
         </Field>
       </Group>
+
+      {nutrition?.kcal != null && (
+        <div className="mt-4">
+          <NutritionGrid n={nutrition} source={item.barcode ? 'Open Food Facts' : NUTRITION_SOURCE} />
+        </div>
+      )}
 
       <Button variant="plain" icon={ChefHat} className="mt-4 w-full" onClick={() => { onClose(); navigate(`/rezepte?zutat=${id}`) }}>
         Rezepte dafür finden

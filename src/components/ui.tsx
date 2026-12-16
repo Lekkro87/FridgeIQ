@@ -1,6 +1,7 @@
 import { Check, ChevronRight, Minus, Plus, Search, X, type LucideIcon } from 'lucide-react'
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { ampel, AMPEL_STYLES, expiryShort } from '../lib/expiry'
+import type { Nutrition } from '../types'
 
 // Wiederverwendbare UI-Bausteine im Stil von iOS-Apps:
 // große Titel, weiße Listen mit feinen Trennlinien, Systemschrift.
@@ -32,6 +33,28 @@ export function Section({ title, titleClass = '', action, onAction, children, cl
       )}
       {children}
     </section>
+  )
+}
+
+/** Nährwerte pro 100 g: kcal, Eiweiß, Kohlenhydrate, Fett, darunter Zucker/Ballaststoffe und Quelle */
+export function NutritionGrid({ n, source }: { n: Nutrition; source?: string }) {
+  const num = (v: number) => v.toLocaleString('de-AT', { maximumFractionDigits: 1 })
+  const g = (v?: number) => (v == null ? '–' : `${num(v)} g`)
+  const extra = [n.sugar != null && `davon Zucker ${num(n.sugar)} g`, n.fiber != null && `Ballaststoffe ${num(n.fiber)} g`].filter(Boolean)
+  return (
+    <div>
+      <Group className="grid grid-cols-4 divide-x divide-line py-2.5 text-center">
+        {[[n.kcal == null ? '–' : String(Math.round(n.kcal)), 'kcal'], [g(n.protein), 'Eiweiß'], [g(n.carbs), 'Kohlenh.'], [g(n.fat), 'Fett']].map(([v, l]) => (
+          <div key={l}>
+            <p className="text-[16px] font-semibold tabular-nums">{v}</p>
+            <p className="text-[12px] text-muted">{l}</p>
+          </div>
+        ))}
+      </Group>
+      <p className="mt-1.5 px-4 text-[13px] text-muted">
+        Pro 100 g{extra.length > 0 && `, ${extra.join(', ')}`}{source && `. Quelle: ${source}`}
+      </p>
+    </div>
   )
 }
 

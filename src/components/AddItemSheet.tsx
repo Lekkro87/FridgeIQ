@@ -6,7 +6,7 @@ import { addDays, addMonths, daysUntil, formatDate, todayISO } from '../lib/date
 import { addItem } from '../lib/items'
 import type { CategoryKey, Item, Location, Nutrition } from '../types'
 import { Field, OwnerField } from './ItemDetailSheet'
-import { Button, FoodIcon, Group, Segmented, Sheet, Stepper } from './ui'
+import { Button, FoodIcon, Group, NutritionGrid, Segmented, Sheet, Stepper } from './ui'
 
 /** Vorausgefüllte Werte für das Hinzufügen-Formular */
 export interface ItemDraft {
@@ -18,15 +18,13 @@ export interface ItemDraft {
   imageUrl?: string
   packageSize?: string
   nutrition?: Nutrition
+  nutritionSource?: string // woher die Nährwerte stammen (Open Food Facts, USDA)
   days?: number // typische Haltbarkeit
   location?: Location
   unit?: string
   hint?: string
   notFound?: boolean
 }
-
-/** Zahl mit deutschem Komma */
-const de = (n: number) => n.toLocaleString('de-AT')
 
 export const UNITS = ['Stk', 'Pkg', 'g', 'kg', 'ml', 'l', 'Bund', 'Portion']
 
@@ -120,14 +118,9 @@ export function AddItemSheet({ draft, onClose, onSaved }: {
         </div>
       </div>
       {n?.kcal != null && (
-        <Group className="mb-4 grid grid-cols-4 divide-x divide-line py-2.5 text-center">
-          {[[`${Math.round(n.kcal)}`, 'kcal'], [n.protein, 'Eiweiß'], [n.carbs, 'Kohlenh.'], [n.fat, 'Fett']].map(([v, l]) => (
-            <div key={l as string}>
-              <p className="text-[16px] font-semibold tabular-nums">{v == null ? '–' : typeof v === 'number' ? `${de(v)} g` : v}</p>
-              <p className="text-[12px] text-muted">{l}</p>
-            </div>
-          ))}
-        </Group>
+        <div className="mb-4">
+          <NutritionGrid n={n} source={draft.nutritionSource} />
+        </div>
       )}
 
       {/* Haltbarkeit */}

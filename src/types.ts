@@ -16,6 +16,7 @@ export interface Nutrition {
   carbs?: number
   fat?: number
   sugar?: number
+  fiber?: number
 }
 
 /** Ein Lebensmittel im Inventar */

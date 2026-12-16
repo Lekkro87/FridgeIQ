@@ -6,7 +6,7 @@ import { AddItemSheet, type ItemDraft } from '../components/AddItemSheet'
 import { Scanner } from '../components/Scanner'
 import { FoodIcon, Group, PageHeader, Row, SearchField, Segmented, useToast } from '../components/ui'
 import { CATEGORIES } from '../data/categories'
-import { FRESH_FOODS, findFreshFood, type FreshFood } from '../data/freshFoods'
+import { FRESH_FOODS, FRESH_NUTRITION, findFreshFood, NUTRITION_SOURCE, type FreshFood } from '../data/freshFoods'
 import { db } from '../db/db'
 import { formatDate } from '../lib/date'
 import { lookupBarcode } from '../lib/openFoodFacts'
@@ -17,13 +17,18 @@ type Mode = 'barcode' | 'frisch' | 'suche'
 function draftFromProduct(p: CachedProduct): ItemDraft {
   return {
     name: p.name, category: p.category, barcode: p.barcode, brand: p.brand, imageUrl: p.imageUrl,
-    packageSize: p.quantity, nutrition: p.nutrition,
+    packageSize: p.quantity, nutrition: p.nutrition, nutritionSource: 'Open Food Facts',
     emoji: findFreshFood(p.name)?.emoji ?? CATEGORIES[p.category].emoji,
   }
 }
 
 function draftFromFresh(f: FreshFood): ItemDraft {
-  return { name: f.name, emoji: f.emoji, category: f.category, days: f.days, location: f.location, unit: f.unit, hint: f.hint }
+  // Nährwerte pro 100 g aus der USDA-Datenbank (fest in der App, geht auch offline)
+  const nutrition = FRESH_NUTRITION[f.name]
+  return {
+    name: f.name, emoji: f.emoji, category: f.category, days: f.days, location: f.location, unit: f.unit, hint: f.hint,
+    ...(nutrition && { nutrition, nutritionSource: NUTRITION_SOURCE }),
+  }
 }
 
 export default function Scan() {
