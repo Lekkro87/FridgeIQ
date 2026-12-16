@@ -1,11 +1,12 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Check, ChefHat, ChevronLeft, ExternalLink, Pencil, Play, ShoppingBasket, Trash2 } from 'lucide-react'
+import { Check, ChefHat, ChevronLeft, Crown, ExternalLink, Pencil, Play, ShoppingBasket, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { Field } from '../components/ItemDetailSheet'
 import { RecipeImportSheet } from '../components/RecipeImportSheet'
 import { Button, CheckCircle, FoodIcon, Group, Row, Section, Sheet, Stepper, useToast } from '../components/ui'
 import { categoryFromTags } from '../data/categories'
+import { recipeAllowed } from '../data/plans'
 import { findFreshFood } from '../data/freshFoods'
 import { db } from '../db/db'
 import { daysUntil, plural } from '../lib/date'
@@ -35,6 +36,21 @@ export default function RecipeDetail() {
   const [usedUp, setUsedUp] = useState<Set<number>>(new Set())
 
   if (!recipe) return stored === undefined ? null : <p className="p-8">Rezept nicht gefunden.</p>
+  if (!recipeAllowed(recipe, settings?.plan)) {
+    return (
+      <div className="pt-safe">
+        <button onClick={() => navigate(-1)} className="flex h-11 items-center gap-0.5 pl-2 pr-4 text-[17px] text-brand active:opacity-60">
+          <ChevronLeft size={28} strokeWidth={2.2} /> Zurück
+        </button>
+        <div className="px-6 pt-16 text-center">
+          <Crown size={40} className="mx-auto text-amber" />
+          <h1 className="mt-4 text-[22px] font-bold tracking-tight">{recipe.title}</h1>
+          <p className="mt-2 text-[15px] text-muted">Dieses Rezept gibt es mit FridgeIQ Premium.</p>
+          <Button className="mt-6 w-full" onClick={() => navigate('/abo')}>Abos ansehen</Button>
+        </div>
+      </div>
+    )
+  }
   const servings = chosenServings ?? recipe.servings
   // Quelle nur als normaler Web-Link öffnen
   const sourceUrl = recipe.source && /^https?:\/\//i.test(recipe.source) ? recipe.source : undefined

@@ -1,4 +1,4 @@
-import { ChevronLeft, Download, LogOut, Mail, Sparkles, Target, Trash2, Upload } from 'lucide-react'
+import { ChevronLeft, Crown, Download, LogOut, Mail, Sparkles, Target, Trash2, Upload } from 'lucide-react'
 import { useRef, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { InstallSteps, isStandalone } from '../components/InstallHint'
@@ -10,6 +10,7 @@ import { accountsEnabled, saveProfile, signOut } from '../lib/account'
 import { loadDemoData } from '../lib/demo'
 import { useSettings } from '../lib/hooks'
 import { bmi, formatNumber, WEIGHT_GOALS } from '../lib/nutritionGoal'
+import { PLANS } from '../data/plans'
 import type { Household } from '../types'
 
 export default function Settings() {
@@ -57,6 +58,13 @@ export default function Settings() {
             </Group>
           </Block>
         )}
+
+        <Block title="Abo" note="Demo zur Vorschau, ohne Zahlung.">
+          <Group>
+            <Row onClick={() => navigate('/abo')} leading={<Badge icon={Crown} color="bg-amber" />}
+              title="FridgeIQ Abo" trailing={<span className="text-muted">{settings.plan ? PLANS[settings.plan].name.replace('FridgeIQ ', '') : 'Keins'}</span>} chevron />
+          </Group>
+        </Block>
 
         <Block title="Mein Ziel" note={hasGoal ? 'Richtwert, keine medizinische Beratung.' : undefined}>
           <Group>

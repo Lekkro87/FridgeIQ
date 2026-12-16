@@ -1,4 +1,4 @@
-import { Plus, X } from 'lucide-react'
+import { ChevronRight, Crown, Plus, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { RecipeImportSheet } from '../components/RecipeImportSheet'
@@ -7,7 +7,8 @@ import { addDays, todayISO } from '../lib/date'
 import { expiryText } from '../lib/expiry'
 import { useActiveItems, useOwnRecipes, useSettings } from '../lib/hooks'
 import { fitsGoal, goalRecipeHint, hasKcalGoal, WEIGHT_GOALS } from '../lib/nutritionGoal'
-import { recipesForItem, sizedImage, suggestRecipes, type RecipeMatch } from '../lib/recipeMatch'
+import { RECIPES, recipesForItem, sizedImage, suggestRecipes, type RecipeMatch } from '../lib/recipeMatch'
+import { BASIS_RECIPE_LIMIT, recipeAllowed } from '../data/plans'
 import type { Profile, Recipe } from '../types'
 
 // Filter für die Rezeptliste
@@ -32,6 +33,7 @@ export default function Recipes() {
   const [importOpen, setImportOpen] = useState(false)
   const own = useOwnRecipes()
   const settings = useSettings()
+  const navigate = useNavigate()
   const inWg = !!settings?.householdId
   const profile = settings?.profile
   const withGoal = hasKcalGoal(profile)
@@ -40,12 +42,14 @@ export default function Recipes() {
   const rescueItem = items.find((i) => String(i.id) === params.get('zutat'))
 
   const list = useMemo(() => {
-    const base = rescueItem ? recipesForItem(rescueItem, items, own) : suggestRecipes(items, own)
+    // Im Basis-Abo nur ein Teil der eingebauten Rezepte
+    const base = (rescueItem ? recipesForItem(rescueItem, items, own) : suggestRecipes(items, own))
+      .filter((m) => recipeAllowed(m.recipe, settings?.plan))
     const f = FILTERS.find((x) => x.key === filter)!
     const q = query.trim().toLowerCase()
     return base.filter((m) => f.test(m, profile) && (!q || m.recipe.title.toLowerCase().includes(q)
       || m.recipe.ingredients.some((i) => i.name.toLowerCase().includes(q))))
-  }, [items, rescueItem, filter, query, own, profile])
+  }, [items, rescueItem, filter, query, own, profile, settings?.plan])
 
   return (
     <div>
@@ -91,6 +95,16 @@ export default function Recipes() {
       ) : (
         <div className="px-4">
           <Group>{list.map((m) => <RecipeRow key={m.recipe.id} match={m} />)}</Group>
+        </div>
+      )}
+
+      {settings?.plan === 'basis' && (
+        <div className="px-4 pt-4">
+          <Group>
+            <Row onClick={() => navigate('/abo')} leading={<Crown size={22} className="text-amber" />}
+              title={`Basis: ${BASIS_RECIPE_LIMIT} von ${RECIPES.length} Rezepten`}
+              subtitle="Alle Rezepte gibt es mit Premium" trailing={<ChevronRight size={18} className="text-faint" />} />
+          </Group>
         </div>
       )}
 

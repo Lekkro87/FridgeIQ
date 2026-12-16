@@ -11,6 +11,7 @@ import Home from './screens/Home'
 import Invite from './screens/Invite'
 import Login from './screens/Login'
 import Onboarding from './screens/Onboarding'
+import Plans from './screens/Plans'
 import RecipeDetail from './screens/RecipeDetail'
 import Recipes from './screens/Recipes'
 import Scan from './screens/Scan'
@@ -59,6 +60,7 @@ export default function App() {
           <Route path="/einstellungen" element={<Settings />} />
           <Route path="/einladung/:code" element={<Invite />} />
           <Route path="/ziel" element={<Onboarding goalOnly />} />
+          <Route path="/abo" element={<Plans />} />
           <Route path="*" element={<Home />} />
         </Routes>
       </main>

@@ -99,6 +99,9 @@ export interface Profile {
   kcalGoal?: number // berechnetes Tagesziel
 }
 
+/** Demo-Abo (ohne Zahlung) */
+export type Plan = 'basis' | 'premium'
+
 export interface Settings {
   id: 'app'
   name: string
@@ -112,6 +115,7 @@ export interface Settings {
   profile?: Profile
   profileDone?: boolean // Startfragen beantwortet
   profileSynced?: boolean // Profil ist im Konto gespeichert
+  plan?: Plan // gewähltes Demo-Abo, leer = noch keins gewählt (alles frei)
   // Gemeinsamer WG-Vorrat (Supabase)
   householdId?: string
   householdName?: string

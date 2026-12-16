@@ -9,6 +9,7 @@ import { ownerName, useActiveItems, useAllItems, useMembers, useOwnRecipes, useS
 import { isOverdueOrToday, urgentItems, weekStats } from '../lib/items'
 import { fitsGoal, formatNumber, hasKcalGoal, WEIGHT_GOALS } from '../lib/nutritionGoal'
 import { suggestRecipes } from '../lib/recipeMatch'
+import { recipeAllowed } from '../data/plans'
 import { RecipeCard } from './Recipes'
 
 // Farbe des grünen Kopfbereichs (= brand-dark), auch für die Statusleiste am iPhone
@@ -38,7 +39,7 @@ export default function Home() {
   const closed = stats.rescuedCount + stats.wastedCount
   const quote = closed ? `${Math.round((stats.rescuedCount / closed) * 100)} %` : '–'
   const ownRecipes = useOwnRecipes()
-  const suggestions = suggestRecipes(items, ownRecipes)
+  const suggestions = suggestRecipes(items, ownRecipes).filter((m) => recipeAllowed(m.recipe, settings?.plan))
   const recipes = suggestions.filter((m) => m.have > 0).slice(0, 6)
   const selected = items.find((i) => i.id === selectedId) ?? null
   const profile = settings?.profile

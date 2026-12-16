@@ -3,10 +3,11 @@ import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { CATEGORIES, LOCATIONS } from '../data/categories'
 import { FRESH_NUTRITION, NUTRITION_SOURCE } from '../data/freshFoods'
+import { tipsAllowed } from '../data/plans'
 import { storageTipFor } from '../data/storageTips'
 import { addMonths, formatDate, formatEuro, todayISO } from '../lib/date'
 import { ampel, AMPEL_STYLES, expiryText } from '../lib/expiry'
-import { useMembers } from '../lib/hooks'
+import { useMembers, useSettings } from '../lib/hooks'
 import { markConsumed, markDiscarded, undoClose } from '../lib/items'
 import { insertShopping, updateItem } from '../lib/store'
 import type { Item, Location } from '../types'
@@ -17,6 +18,7 @@ import { Button, FoodIcon, Group, NutritionGrid, Segmented, Sheet, Stepper, useT
 export function ItemDetailSheet({ item, onClose }: { item: Item | null; onClose: () => void }) {
   const toast = useToast()
   const navigate = useNavigate()
+  const settings = useSettings()
   if (!item?.id) return null
   const id = item.id
   const update = (patch: Partial<Item>) => updateItem(id, patch)
@@ -36,7 +38,8 @@ export function ItemDetailSheet({ item, onClose }: { item: Item | null; onClose:
   }
   // Einfrieren statt wegwerfen: in den Gefrierschrank, neues Ablaufdatum nach Gefrier-Haltbarkeit
   const freezeMonths = storageTipFor(item).freezeMonths
-  const canFreeze = freezeMonths > 0 && item.location !== 'gefrierschrank'
+  // Einfrieren-Knopf gehört zu den Konservierungstipps (Premium)
+  const canFreeze = freezeMonths > 0 && item.location !== 'gefrierschrank' && tipsAllowed(settings?.plan)
   const freeze = async () => {
     const before = { location: item.location, expiryDate: item.expiryDate }
     const expiryDate = addMonths(todayISO(), freezeMonths)

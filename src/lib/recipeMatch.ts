@@ -4,6 +4,9 @@ import { daysUntil } from './date'
 
 export const RECIPES = recipesJson as Recipe[]
 
+/** Position jedes eingebauten Rezepts (für die Rezept-Grenze im Basis-Abo) */
+export const RECIPE_INDEX = new Map(RECIPES.map((r, i) => [r.id, i]))
+
 /** Kleinbuchstaben + Umlaute vereinheitlichen, damit „Käse“ = „kaese“ */
 export function normalize(s: string): string {
   return s
