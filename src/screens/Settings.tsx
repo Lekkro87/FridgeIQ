@@ -130,7 +130,7 @@ export default function Settings() {
         </Group>
 
         <div className="pb-4 text-center">
-          <img src="/icon-192.png" alt="" className="mx-auto h-14 w-14 rounded-[14px]" />
+          <img src="/icons/icon-192-v2.png" alt="" className="mx-auto h-14 w-14 rounded-[14px]" />
           <p className="mt-2 text-[17px] font-semibold">FridgeIQ</p>
           <p className="text-[13px] text-muted">Scan. Plan. Enjoy.</p>
           <p className="mt-3 text-[12px] text-muted">Produktdaten: Open Food Facts (ODbL)<br />Nährwerte der Rezepte sind Schätzwerte.</p>

@@ -55,7 +55,7 @@ export default function Login() {
   return (
     <form onSubmit={submit} noValidate className="pt-safe pb-safe mx-auto flex min-h-dvh max-w-lg flex-col px-5">
       <div className="animate-rise flex flex-1 flex-col justify-center py-6">
-        <img src="/icon-512.png" alt="" className="h-20 w-20 rounded-[20px]" />
+        <img src="/icons/icon-512-v2.png" alt="" className="h-20 w-20 rounded-[20px]" />
         <h1 className="mt-5 text-[34px] font-bold leading-tight tracking-tight">Willkommen bei FridgeIQ</h1>
         <p className="mt-1 text-[17px] text-muted">Weniger wegwerfen, mehr Geld sparen.</p>
         <div className="mt-8 space-y-5">

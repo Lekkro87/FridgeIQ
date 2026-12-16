@@ -40,14 +40,20 @@ function svg({ rounded = false, scale = 1 } = {}) {
 </svg>`
 }
 
-mkdirSync('public', { recursive: true })
-writeFileSync('public/favicon.svg', svg({ rounded: true }))
+// Version im Dateinamen: Handys und Browser speichern App-Symbole sehr lange zwischen.
+// Bei neuem Logo VERSION erhöhen und die Namen in index.html, vite.config.ts und den Screens anpassen.
+const VERSION = 'v2'
+
+mkdirSync('public/icons', { recursive: true })
+writeFileSync(`public/icons/logo-${VERSION}.svg`, svg({ rounded: true }))
+writeFileSync('public/favicon.svg', svg({ rounded: true })) // Standardname, falls ein Browser danach fragt
 
 const jobs = [
-  ['public/icon-192.png', 192, svg({ rounded: true })],
-  ['public/icon-512.png', 512, svg({ rounded: true })],
-  ['public/icon-maskable-512.png', 512, svg({ scale: 0.78 })],
-  ['public/apple-touch-icon.png', 180, svg()], // iOS rundet selbst ab
+  [`public/icons/icon-192-${VERSION}.png`, 192, svg({ rounded: true })],
+  [`public/icons/icon-512-${VERSION}.png`, 512, svg({ rounded: true })],
+  [`public/icons/icon-maskable-512-${VERSION}.png`, 512, svg({ scale: 0.78 })],
+  [`public/icons/apple-touch-icon-${VERSION}.png`, 180, svg()], // iOS rundet selbst ab
+  ['public/apple-touch-icon.png', 180, svg()], // Standardname für iOS
 ]
 for (const [file, size, s] of jobs) {
   await sharp(Buffer.from(s)).resize(size, size).png().toFile(file)

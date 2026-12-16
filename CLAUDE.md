@@ -27,7 +27,7 @@ Zielgruppe: junge Erwachsene, Familien, Studierende/WGs. Personas: Marlene Fink 
 ## Befehle
 - `npm run dev`: Entwicklungsserver (mit `--host`, damit das Handy im WLAN zugreifen kann; Kamera braucht aber https)
 - `npm run build`: Typprüfung + Produktions-Build nach `dist/`
-- `npm run icons`: Logo (`public/favicon.svg`) und App-Icons aus `scripts/make-icons.mjs` neu erzeugen
+- `npm run icons`: Logo und App-Icons aus `scripts/make-icons.mjs` neu erzeugen (nach `public/icons/` mit Version im Dateinamen, z. B. `icon-512-v2.png`; bei neuem Logo Version erhöhen, sonst zeigen Handys weiter das alte Symbol)
 
 ## Struktur
 - `src/screens/`: Home, Fridge, Scan, Recipes, RecipeDetail, Shopping, Settings, Login (Konto erstellen / Anmelden mit E-Mail + Passwort), Onboarding (Startfragen; mit `goalOnly` unter `/ziel` zum Ändern des Ernährungsziels)
@@ -75,7 +75,7 @@ Importierte Rezepte: `parseIngredient` trennt Menge/Einheit vom Namen und leitet
 
 ## Designregeln
 Stil wie eine echte iPhone-App (Apple-Listen), bewusst **nicht** verspielt: keine Zierschrift, keine Großbuchstaben-Überzeilen, keine Deko-Kreise, keine Pastell-Kacheln.
-- Logo: Scan-Rahmen (weiß) um eine Tomate mit lindgrünem Kelch auf Waldgrün, erzeugt von `scripts/make-icons.mjs`. In der App als `<img src="/favicon.svg">` (Startseite) bzw. `icon-512.png` (Anmeldung).
+- Logo: Scan-Rahmen (weiß) um eine Tomate mit lindgrünem Kelch auf Waldgrün, erzeugt von `scripts/make-icons.mjs`. In der App als `/icons/logo-v2.svg` (Startseite) bzw. `/icons/icon-512-v2.png` (Anmeldung). iPhone übernimmt ein neues Symbol erst, wenn man die App vom Home-Bildschirm entfernt und neu hinzufügt.
 - Farben (in `src/index.css`): Hintergrund `bg #F6F5F1`, Listen/Karten `card #FFFFFF`, Text `ink #17211B`, Nebentext `muted #66716A`, `faint #A9AFA9`, Linien `line #E7E4DE`, graue Flächen `fill #ECEAE5`. Hauptfarbe Waldgrün `brand #0F5C3A` (`brand-dark`, `brand-soft`). Akzent Lindgrün `lime #B7E36B` (`lime-soft`, `lime-ink` für Text darauf), nur sparsam. Nährwerte immer `protein` (blau), `carbs` (gelb), `fat` (rosa). Ampel: `red #D93B30`, `amber #C97A00` (je mit `-soft`).
 - Große Titel 34 px fett (`PageHeader`), Abschnittstitel 17–20 px fett, Text 17 px, Nebentext 13–15 px `text-muted`.
 - Startseite „Heute“: grüner Kopf (`brand`, Statusleiste per `useThemeColor`) mit Logo, Datum, Begrüßung und Wochenbilanz, darunter helle Fläche mit runden Ecken; vier Schnellaktionen (`QuickTile`); Rezeptideen als waagrechte Karten mit Bild (`RecipeCard`).

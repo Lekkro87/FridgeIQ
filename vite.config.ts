@@ -31,7 +31,7 @@ export default defineConfig({
     apiDev(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
+      includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'icons/*'],
       manifest: {
         name: 'FridgeIQ',
         short_name: 'FridgeIQ',
@@ -44,9 +44,10 @@ export default defineConfig({
         background_color: '#F6F5F1',
         theme_color: '#F6F5F1',
         icons: [
-          { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: '/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          // Dateinamen mit Version, damit Handys das neue App-Symbol laden (siehe scripts/make-icons.mjs)
+          { src: '/icons/icon-192-v2.png', sizes: '192x192', type: 'image/png' },
+          { src: '/icons/icon-512-v2.png', sizes: '512x512', type: 'image/png' },
+          { src: '/icons/icon-maskable-512-v2.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {

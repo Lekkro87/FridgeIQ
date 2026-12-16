@@ -52,7 +52,7 @@ export default function Home() {
       <header className="pt-safe bg-brand px-5 pb-14 text-white">
         <div className="flex items-center justify-between gap-3 pt-2">
           <div className="flex min-w-0 items-center gap-2.5">
-            <img src="/favicon.svg" alt="" className="h-8 w-8 shrink-0 rounded-[9px] ring-1 ring-white/20" />
+            <img src="/icons/logo-v2.svg" alt="" className="h-8 w-8 shrink-0 rounded-[9px] ring-1 ring-white/20" />
             <p className="truncate text-[15px] text-white/75">{today()}</p>
           </div>
           <Link to="/einstellungen" aria-label="Einstellungen"
