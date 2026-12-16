@@ -53,6 +53,10 @@ Die Kamera funktioniert am iPhone nur über eine sichere **https**-Adresse. Desh
 
 Jeder `git push` auf GitHub veröffentlicht automatisch eine neue Version.
 
+## Mit mehreren Handys und Konten testen
+
+Anmelden geht per E-Mail-Code (Supabase). Damit beliebige E-Mail-Adressen einen Code bekommen, braucht Supabase einen Mail-Absender. Kostenlos geht das über ein eigenes Gmail-Konto für FridgeIQ: Schritt-für-Schritt-Anleitung und fertige deutsche E-Mail-Vorlagen stehen in [docs/anmeldung-einrichten.md](docs/anmeldung-einrichten.md).
+
 ## Technik
 
 Vite · React · TypeScript · Tailwind CSS · lucide-react (Icons) · vite-plugin-pwa · Dexie (IndexedDB) · Supabase (Konto, Profil, gemeinsamer WG-Vorrat) · barcode-detector (ZXing) · Open Food Facts API
