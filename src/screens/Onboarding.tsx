@@ -10,8 +10,8 @@ import {
   weeklyChangeKg, WEIGHT_GOALS,
 } from '../lib/nutritionGoal'
 import { PLANS } from '../data/plans'
-import { PlanFeatures } from './Plans'
-import type { Activity, Body, Household, Plan, Profile, Settings, Sex, WeightGoal } from '../types'
+import { PeriodPicker, PlanFeatures, PriceTag } from './Plans'
+import type { Activity, Body, Household, Plan, PlanPeriod, Profile, Settings, Sex, WeightGoal } from '../types'
 
 // Startfragen nach der Anmeldung: Name, wofür man die App nutzt, ob sie empfohlen wurde,
 // Ernährungsziel. Mit Ziel: Körperdaten, Bewegung, abnehmen/halten/zunehmen → Tagesziel.
@@ -59,6 +59,7 @@ function Questions({ settings, goalOnly }: { settings: Settings; goalOnly: boole
   const [activity, setActivity] = useState<Activity | undefined>(p?.body?.activity)
   const [target, setTarget] = useState<WeightGoal | undefined>(p?.weightGoal)
   const [plan, setPlan] = useState<Plan | undefined>(settings.plan)
+  const [period, setPeriod] = useState<PlanPeriod>(settings.planPeriod ?? 'monat')
   const [index, setIndex] = useState(0)
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
@@ -108,7 +109,7 @@ function Questions({ settings, goalOnly }: { settings: Settings; goalOnly: boole
       ...(hasGoal && body && goal ? { body, weightGoal: goal, kcalGoal: kcalGoal(body, goal) } : {}),
     }
     await saveProfile({
-      ...(goalOnly ? {} : { name: name.trim(), household, plan }),
+      ...(goalOnly ? {} : { name: name.trim(), household, plan, planPeriod: period }),
       profile, profileDone: true, onboardingDone: true,
     })
     if (demo) await loadDemoData()
@@ -247,7 +248,8 @@ function Questions({ settings, goalOnly }: { settings: Settings; goalOnly: boole
           <>
             <Title>Wähle dein Abo</Title>
             <Hint>Demo zur Vorschau: Es wird nichts bezahlt. Ändern kannst du es später in den Einstellungen.</Hint>
-            <div className="mt-5 space-y-3">
+            <div className="mt-5"><PeriodPicker value={period} onChange={setPeriod} /></div>
+            <div className="mt-4 space-y-3">
               {(Object.keys(PLANS) as Plan[]).map((key) => (
                 <button key={key} type="button" onClick={() => setPlan(key)}
                   className={`w-full rounded-[20px] bg-card p-4 text-left active:opacity-80 ${plan === key ? 'ring-2 ring-brand' : ''}`}>
@@ -255,10 +257,7 @@ function Questions({ settings, goalOnly }: { settings: Settings; goalOnly: boole
                     <span className="text-[19px] font-bold tracking-tight">{PLANS[key].name}</span>
                     <CheckCircle checked={plan === key} />
                   </div>
-                  <p className="mb-3 flex items-baseline gap-1">
-                    <span className="text-[26px] font-bold tracking-tight tabular-nums">{PLANS[key].price}</span>
-                    <span className="text-[15px] text-muted">pro Monat</span>
-                  </p>
+                  <div className="mb-3"><PriceTag plan={key} period={period} small /></div>
                   <PlanFeatures plan={key} small />
                 </button>
               ))}

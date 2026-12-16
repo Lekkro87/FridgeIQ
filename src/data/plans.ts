@@ -1,11 +1,14 @@
 import { RECIPE_INDEX } from '../lib/recipeMatch'
-import type { Plan, Recipe } from '../types'
+import type { Plan, PlanPeriod, Recipe } from '../types'
 
 // Abo-Modelle (nur Demo/Vorschau: Auswahl wird lokal gespeichert, es gibt keine Zahlung).
 
 export interface PlanInfo {
   name: string
-  price: string
+  /** Preis pro Monat im Monatsabo (€) */
+  monthly: number
+  /** Rabatt im Jahresabo (0,25 = 25 %) */
+  yearlyDiscount: number
   features: string[]
   /** Funktion ist nur angekündigt (in der Demo noch nicht gebaut) */
   soon?: string[]
@@ -17,7 +20,8 @@ export const BASIS_RECIPE_LIMIT = 30
 export const PLANS: Record<Plan, PlanInfo> = {
   basis: {
     name: 'FridgeIQ Basis',
-    price: '4,99 €',
+    monthly: 4.99,
+    yearlyDiscount: 0,
     features: [
       'Ablaufwarnungen für Lebensmittel',
       `${BASIS_RECIPE_LIMIT} Rezepte`,
@@ -29,7 +33,8 @@ export const PLANS: Record<Plan, PlanInfo> = {
   },
   premium: {
     name: 'FridgeIQ Premium',
-    price: '8,99 €',
+    monthly: 8.99,
+    yearlyDiscount: 0.25,
     features: [
       'Alle Funktionen von Basis',
       'Alle 75 Rezepte',
@@ -38,6 +43,40 @@ export const PLANS: Record<Plan, PlanInfo> = {
     ],
     soon: ['Einkaufsrechnung fotografieren: gekaufte Lebensmittel landen automatisch im Vorrat'],
   },
+}
+
+export const PERIODS: { value: PlanPeriod; label: string }[] = [
+  { value: 'monat', label: 'Monatlich' },
+  { value: 'jahr', label: 'Jährlich' },
+]
+
+const euro = (n: number) => `${n.toFixed(2).replace('.', ',')} €`
+const cents = (n: number) => Math.round(n * 100) / 100
+
+/**
+ * Preis zum Anzeigen. Jahresabo: 12 Monate, abzüglich Rabatt (Premium 25 %).
+ * Beispiel Premium jährlich: 12 × 8,99 € = 107,88 €, minus 25 % = 80,91 € (≈ 6,74 € pro Monat).
+ */
+export interface PriceInfo {
+  price: string
+  unit: string
+  perMonth?: string
+  was?: string
+  discount?: string
+}
+
+export function planPrice(plan: Plan, period: PlanPeriod): PriceInfo {
+  const { monthly, yearlyDiscount } = PLANS[plan]
+  if (period === 'monat') return { price: euro(monthly), unit: 'pro Monat' }
+  const full = cents(monthly * 12)
+  const total = cents(full * (1 - yearlyDiscount))
+  return {
+    price: euro(total),
+    unit: 'pro Jahr',
+    perMonth: `entspricht ${euro(Math.floor((total / 12) * 100) / 100)} pro Monat`,
+    // Nur mit Rabatt: alter Preis zum Durchstreichen und Rabatt in Prozent
+    ...(yearlyDiscount > 0 ? { was: euro(full), discount: `−${Math.round(yearlyDiscount * 100)} %` } : {}),
+  }
 }
 
 /** Im Basis-Abo nur die ersten Rezepte, eigene Rezepte immer */

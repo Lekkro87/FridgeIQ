@@ -101,6 +101,8 @@ export interface Profile {
 
 /** Demo-Abo (ohne Zahlung) */
 export type Plan = 'basis' | 'premium'
+/** Zahlweise des Demo-Abos */
+export type PlanPeriod = 'monat' | 'jahr'
 
 export interface Settings {
   id: 'app'
@@ -116,6 +118,7 @@ export interface Settings {
   profileDone?: boolean // Startfragen beantwortet
   profileSynced?: boolean // Profil ist im Konto gespeichert
   plan?: Plan // gewähltes Demo-Abo, leer = noch keins gewählt (alles frei)
+  planPeriod?: PlanPeriod // monatlich oder jährlich (leer = monatlich)
   // Gemeinsamer WG-Vorrat (Supabase)
   householdId?: string
   householdName?: string
