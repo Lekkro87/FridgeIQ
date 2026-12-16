@@ -60,3 +60,17 @@ export function recipesForItem(item: Item, active: Item[], own: Recipe[] = []): 
     .map((r) => matchRecipe(r, active))
     .sort((a, b) => share(b) - share(a))
 }
+
+/**
+ * Rezeptbild in passender Größe. Unsplash-Bilder können über die Adresse verkleinert
+ * werden, das spart Datenvolumen (kleine Vorschau in der Liste, großes Bild im Rezept).
+ */
+export function sizedImage(url: string, width: number): string {
+  if (!url.startsWith('https://images.unsplash.com/')) return url
+  const u = new URL(url)
+  u.searchParams.set('w', String(width))
+  u.searchParams.set('q', '70')
+  u.searchParams.set('fit', 'crop')
+  u.searchParams.set('auto', 'format')
+  return u.toString()
+}

@@ -11,10 +11,11 @@ import { db } from '../db/db'
 import { daysUntil, plural } from '../lib/date'
 import { expiryText } from '../lib/expiry'
 import { useActiveItems, useMembers, useSettings } from '../lib/hooks'
+import { fitsGoal, formatNumber, hasKcalGoal } from '../lib/nutritionGoal'
 import { markConsumed } from '../lib/items'
 import { deleteRecipe, insertShopping } from '../lib/store'
 import { scaleAmount } from '../lib/portions'
-import { matchRecipe, normalize, RECIPES } from '../lib/recipeMatch'
+import { matchRecipe, normalize, RECIPES, sizedImage } from '../lib/recipeMatch'
 
 export default function RecipeDetail() {
   const { id } = useParams()
@@ -97,8 +98,16 @@ export default function RecipeDetail() {
       {/* Titel */}
       <div className="px-4 pb-5">
         {recipe.imageUrl && !imageBroken ? (
-          <img src={recipe.imageUrl} alt="" onError={() => setImageBroken(true)}
-            className="mb-1 aspect-[16/10] w-full rounded-2xl bg-fill object-cover" />
+          <figure>
+            <img src={sizedImage(recipe.imageUrl, 1080)} alt="" onError={() => setImageBroken(true)}
+              className="mb-1 aspect-[16/10] w-full rounded-[20px] bg-fill object-cover" />
+            {recipe.imageCredit && (
+              <figcaption className="px-1 text-[12px] text-muted">
+                Foto: <a href={recipe.imageCredit.url} target="_blank" rel="noreferrer" className="underline">{recipe.imageCredit.name}</a>
+                {' '}auf <a href="https://unsplash.com/?utm_source=fridgeiq&utm_medium=referral" target="_blank" rel="noreferrer" className="underline">Unsplash</a>
+              </figcaption>
+            )}
+          </figure>
         ) : (
           <div className="text-[64px] leading-none">{recipe.emoji}</div>
         )}
@@ -125,6 +134,13 @@ export default function RecipeDetail() {
           {recipe.kcal > 0 && (
             <p className="mt-1.5 px-4 text-[13px] text-muted">
               Nährwerte pro Portion, {recipe.own ? 'laut Rezeptseite' : 'geschätzt'}
+              {/* Mit Ernährungsziel: wie viel vom Tag eine Portion ausmacht */}
+              {hasKcalGoal(settings?.profile) && (
+                <>
+                  . Eine Portion ist etwa {formatNumber(Math.round((recipe.kcal / settings.profile.kcalGoal) * 100))} % deines Tagesziels
+                  {fitsGoal(recipe, settings.profile) && <span className="font-medium text-brand"> und passt zu deinem Ziel</span>}.
+                </>
+              )}
             </p>
           )}
         </div>

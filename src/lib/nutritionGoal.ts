@@ -1,4 +1,4 @@
-import type { Activity, Body, Sex, WeightGoal } from '../types'
+import type { Activity, Body, Profile, Recipe, Sex, WeightGoal } from '../types'
 
 // Kalorienziel: Grundumsatz nach der Mifflin-St-Jeor-Formel × Bewegung, dazu ein
 // kleines Minus (abnehmen) oder Plus (zunehmen). Der BMI wird nur als Info gezeigt:
@@ -88,4 +88,37 @@ export function formatNumber(n: number, digits = 0): string {
 /** Eingabe wie „72,5“ in eine Zahl umwandeln */
 export function parseNumber(text: string): number {
   return Number(text.replace(',', '.').trim() || NaN)
+}
+
+// ---------- Rezepte passend zum Ziel ----------
+
+/** Ungefähre kcal pro Mahlzeit bei drei Mahlzeiten am Tag */
+export const perMeal = (kcalGoal: number) => Math.round(kcalGoal / 30) * 10
+
+/** Hat die Person ein Ziel mit berechnetem Tagesziel? */
+export const hasKcalGoal = (p?: Profile): p is Profile & { kcalGoal: number; weightGoal: WeightGoal } =>
+  !!(p?.nutritionGoal && p.kcalGoal && p.weightGoal)
+
+/**
+ * Passt eine Portion zum Ziel?
+ * Abnehmen: höchstens eine Mahlzeit und eiweißreich (satt bei weniger kcal).
+ * Zunehmen: kräftige Gerichte mit viel Eiweiß. Halten: ungefähr eine Mahlzeit.
+ */
+export function fitsGoal(recipe: Recipe, profile?: Profile): boolean {
+  if (!hasKcalGoal(profile) || recipe.kcal <= 0) return false
+  const meal = profile.kcalGoal / 3
+  const proteinShare = (recipe.protein * 4) / recipe.kcal // Anteil der kcal aus Eiweiß
+  switch (profile.weightGoal) {
+    case 'abnehmen': return recipe.kcal >= meal * 0.35 && recipe.kcal <= meal * 1.05 && proteinShare >= 0.2
+    case 'zunehmen': return recipe.kcal >= Math.min(meal * 0.8, 600) && proteinShare >= 0.18
+    default: return recipe.kcal >= meal * 0.6 && recipe.kcal <= meal * 1.3 && proteinShare >= 0.12
+  }
+}
+
+/** Kurze Erklärung, welche Rezepte als passend gelten */
+export function goalRecipeHint(profile: Profile & { kcalGoal: number; weightGoal: WeightGoal }): string {
+  const meal = formatNumber(perMeal(profile.kcalGoal))
+  if (profile.weightGoal === 'abnehmen') return `Bis etwa ${meal} kcal pro Portion und viel Eiweiß, damit du satt wirst.`
+  if (profile.weightGoal === 'zunehmen') return 'Kräftige Gerichte mit viel Eiweiß. Nimm ruhig eine größere Portion.'
+  return `Etwa ${meal} kcal pro Portion, ausgewogen.`
 }

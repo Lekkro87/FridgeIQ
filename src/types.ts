@@ -161,6 +161,8 @@ export interface Recipe {
   /** Woher das Rezept stammt (Link) */
   source?: string
   imageUrl?: string
+  /** Fotograf des Rezeptfotos (Unsplash verlangt die Namensnennung) */
+  imageCredit?: { name: string; url: string }
   createdAt?: string
   /** In der WG: wer das Rezept hinzugefügt hat (Mitglieds-ID) */
   createdBy?: string

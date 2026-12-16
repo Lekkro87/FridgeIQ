@@ -6,12 +6,14 @@ import { Button, Chip, EmptyState, FoodIcon, Group, IconButton, PageHeader, Row,
 import { addDays, todayISO } from '../lib/date'
 import { expiryText } from '../lib/expiry'
 import { useActiveItems, useOwnRecipes, useSettings } from '../lib/hooks'
-import { recipesForItem, suggestRecipes, type RecipeMatch } from '../lib/recipeMatch'
-import type { Recipe } from '../types'
+import { fitsGoal, goalRecipeHint, hasKcalGoal, WEIGHT_GOALS } from '../lib/nutritionGoal'
+import { recipesForItem, sizedImage, suggestRecipes, type RecipeMatch } from '../lib/recipeMatch'
+import type { Profile, Recipe } from '../types'
 
 // Filter für die Rezeptliste
-const FILTERS: { key: string; label: string; test: (m: RecipeMatch) => boolean }[] = [
+const FILTERS: { key: string; label: string; test: (m: RecipeMatch, profile?: Profile) => boolean }[] = [
   { key: 'alle', label: 'Alle', test: () => true },
+  { key: 'ziel', label: 'Mein Ziel', test: (m, profile) => fitsGoal(m.recipe, profile) },
   { key: 'eigene', label: 'Meine Rezepte', test: (m) => !!m.recipe.own },
   { key: 'schnell', label: 'Bis 20 Min.', test: (m) => m.recipe.time <= 20 },
   { key: 'veggie', label: 'Vegetarisch', test: (m) => m.recipe.tags.includes('vegetarisch') },
@@ -25,11 +27,14 @@ const FILTERS: { key: string; label: string; test: (m: RecipeMatch) => boolean }
 export default function Recipes() {
   const items = useActiveItems() ?? []
   const [params, setParams] = useSearchParams()
-  const [filter, setFilter] = useState('alle')
+  const [filter, setFilter] = useState(params.get('filter') ?? 'alle')
   const [query, setQuery] = useState('')
   const [importOpen, setImportOpen] = useState(false)
   const own = useOwnRecipes()
-  const inWg = !!useSettings()?.householdId
+  const settings = useSettings()
+  const inWg = !!settings?.householdId
+  const profile = settings?.profile
+  const withGoal = hasKcalGoal(profile)
 
   // „Rezepte dafür finden“: Rezepte für ein bestimmtes Produkt
   const rescueItem = items.find((i) => String(i.id) === params.get('zutat'))
@@ -38,9 +43,9 @@ export default function Recipes() {
     const base = rescueItem ? recipesForItem(rescueItem, items, own) : suggestRecipes(items, own)
     const f = FILTERS.find((x) => x.key === filter)!
     const q = query.trim().toLowerCase()
-    return base.filter((m) => f.test(m) && (!q || m.recipe.title.toLowerCase().includes(q)
+    return base.filter((m) => f.test(m, profile) && (!q || m.recipe.title.toLowerCase().includes(q)
       || m.recipe.ingredients.some((i) => i.name.toLowerCase().includes(q))))
-  }, [items, rescueItem, filter, query, own])
+  }, [items, rescueItem, filter, query, own, profile])
 
   return (
     <div>
@@ -67,13 +72,19 @@ export default function Recipes() {
         )}
       </div>
       <div className="flex gap-2 overflow-x-auto px-4 py-3">
-        {FILTERS.filter((f) => f.key !== 'eigene' || own.length > 0).map((f) => (
+        {FILTERS.filter((f) => (f.key !== 'eigene' || own.length > 0) && (f.key !== 'ziel' || withGoal)).map((f) => (
           <Chip key={f.key} active={filter === f.key} onClick={() => setFilter(f.key)}>
             {/* In der WG sind es die Rezepte aller Mitbewohner */}
             {f.key === 'eigene' && inWg ? 'WG-Rezepte' : f.label}
           </Chip>
         ))}
       </div>
+
+      {filter === 'ziel' && withGoal && (
+        <p className="-mt-1 px-5 pb-3 text-[14px] text-muted">
+          {WEIGHT_GOALS[profile.weightGoal].label}: {goalRecipeHint(profile)}
+        </p>
+      )}
 
       {list.length === 0 ? (
         <EmptyState emoji="🍳" title="Kein passendes Rezept" text="Versuch einen anderen Filter oder Suchbegriff." />
@@ -137,7 +148,7 @@ export function RecipeCard({ match: m }: { match: RecipeMatch }) {
   return (
     <button onClick={() => navigate(`/rezepte/${m.recipe.id}`)}
       className="w-[224px] shrink-0 snap-start overflow-hidden rounded-[22px] bg-card text-left transition-transform active:scale-[0.98]">
-      <RecipeImage recipe={m.recipe} className="h-[132px] w-full" emojiClass="text-[60px]" />
+      <RecipeImage recipe={m.recipe} className="h-[132px] w-full" emojiClass="text-[60px]" width={480} />
       <div className="min-h-[86px] px-3.5 pb-3.5 pt-3">
         <p className="line-clamp-2 text-[16px] font-semibold leading-snug">{m.recipe.title}</p>
         <p className="truncate text-[13px] text-muted">{facts.join(' · ')}</p>
@@ -148,14 +159,14 @@ export function RecipeCard({ match: m }: { match: RecipeMatch }) {
 }
 
 /** Rezeptbild oder, wenn es keins gibt (oder es nicht lädt), das Emoji auf grauem Grund */
-export function RecipeImage({ recipe, className, emojiClass }: { recipe: Recipe; className: string; emojiClass: string }) {
+export function RecipeImage({ recipe, className, emojiClass, width }: { recipe: Recipe; className: string; emojiClass: string; width: number }) {
   const [broken, setBroken] = useState(false)
   if (recipe.imageUrl && !broken) {
-    return <img src={recipe.imageUrl} alt="" loading="lazy" onError={() => setBroken(true)} className={`shrink-0 bg-fill object-cover ${className}`} />
+    return <img src={sizedImage(recipe.imageUrl, width)} alt="" loading="lazy" onError={() => setBroken(true)} className={`shrink-0 bg-fill object-cover ${className}`} />
   }
   return <span className={`grid shrink-0 place-items-center bg-fill leading-none ${className} ${emojiClass}`}>{recipe.emoji}</span>
 }
 
 function RecipeThumb({ recipe }: { recipe: Recipe }) {
-  return <RecipeImage recipe={recipe} className="h-14 w-14 rounded-[14px]" emojiClass="text-[32px]" />
+  return <RecipeImage recipe={recipe} className="h-14 w-14 rounded-[14px]" emojiClass="text-[32px]" width={160} />
 }

@@ -11,12 +11,26 @@ setZXingModuleOverrides({
 const detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128'] })
 
 /**
+ * Nur die Frontkamera (Selfie-Kamera, Laptop-Webcam) wird gespiegelt angezeigt, wie ein Spiegel.
+ * Die Rückkamera am Handy zeigt das Bild richtig herum.
+ */
+function isFrontCamera(track: MediaStreamTrack): boolean {
+  const facing = track.getSettings().facingMode
+  if (facing) return facing === 'user'
+  // Manche Geräte melden die Richtung nicht: Rückkamera am Namen erkennen,
+  // sonst gilt am Handy/Tablet „Rückkamera“, am Computer „Webcam“
+  if (/back|rear|environment|rück/i.test(track.label)) return false
+  return !matchMedia('(pointer: coarse)').matches
+}
+
+/**
  * Kamera-Vorschau mit Scan-Rahmen. Ruft onDetected auf, sobald ein Barcode erkannt wurde.
  * Läuft nur, solange `active` true ist (Kamera wird sonst freigegeben).
  */
 export function Scanner({ active, onDetected, hint }: { active: boolean; onDetected: (code: string) => void; hint?: string }) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const [error, setError] = useState<string>()
+  const [mirrored, setMirrored] = useState(false)
   const callback = useRef(onDetected)
   callback.current = onDetected
 
@@ -39,6 +53,8 @@ export function Scanner({ active, onDetected, hint }: { active: boolean; onDetec
         })
         if (stopped) return stream.getTracks().forEach((t) => t.stop())
         const video = videoRef.current!
+        const track = stream.getVideoTracks()[0]
+        setMirrored(!!track && isFrontCamera(track))
         video.srcObject = stream
         await video.play()
         scan()
@@ -81,9 +97,9 @@ export function Scanner({ active, onDetected, hint }: { active: boolean; onDetec
 
   return (
     <div className="relative aspect-[4/4.4] w-full overflow-hidden rounded-[22px] bg-black">
-      {/* Vorschau gespiegelt (wie ein Spiegel). Die Barcode-Erkennung liest das
-          ungespiegelte Kamerabild, sie wird davon nicht beeinflusst. */}
-      <video ref={videoRef} playsInline muted autoPlay className="h-full w-full -scale-x-100 object-cover" />
+      {/* Frontkamera gespiegelt, Rückkamera normal. Die Barcode-Erkennung liest immer das
+          ungespiegelte Kamerabild, die Anzeige ändert daran nichts. */}
+      <video ref={videoRef} playsInline muted autoPlay className={`h-full w-full object-cover ${mirrored ? '-scale-x-100' : ''}`} />
       {error ? (
         <div className="absolute inset-0 grid place-items-center p-8 text-center text-white">
           <div className="flex flex-col items-center">

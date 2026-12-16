@@ -57,6 +57,15 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
           {
+            // Rezeptfotos (Unsplash): einmal angesehen, danach auch offline da
+            urlPattern: /^https:\/\/images\.unsplash\.com\/.*/,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'rezeptbilder',
+              expiration: { maxEntries: 300, maxAgeSeconds: 60 * 60 * 24 * 60 },
+            },
+          },
+          {
             // Produktbilder von Open Food Facts zwischenspeichern
             urlPattern: /^https:\/\/images\.openfoodfacts\.org\/.*/,
             handler: 'CacheFirst',

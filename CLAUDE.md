@@ -18,7 +18,7 @@ Zielgruppe: junge Erwachsene, Familien, Studierende/WGs. Personas: Marlene Fink 
 - `vite-plugin-pwa` 2 (Manifest + Service Worker in `vite.config.ts`, precacht auch die `.wasm`-Datei)
 - Dexie 4 + `dexie-react-hooks` (IndexedDB). Die App liest immer lokal; ohne WG gibt es keinen Server und kein Login
 - Supabase (`@supabase/supabase-js` fest auf 2.120.1) für Konto (E-Mail-Anmeldung ohne Passwort), Profil und den gemeinsamen WG-Vorrat: Postgres mit Row Level Security, Realtime. Einrichtung per `supabase/wg-setup.sql`, danach `supabase/wg-rezepte.sql` und `supabase/profil.sql` im SQL Editor. Umgebungsvariablen `VITE_SUPABASE_URL` und `VITE_SUPABASE_PUBLISHABLE_KEY` (lokal in `.env.local`, online bei Vercel). Ohne sie läuft die App rein lokal. Im Frontend nur der Publishable Key, nie der Secret Key
-- Scanner: `barcode-detector` (Ponyfill auf Basis zxing-wasm); die WASM-Datei wird selbst ausgeliefert (`zxing-wasm/reader/zxing_reader.wasm?url`), damit es offline geht
+- Scanner: Vorschau nur bei der Frontkamera/Webcam gespiegelt (`facingMode` bzw. Gerätename), Rückkamera normal. `barcode-detector` (Ponyfill auf Basis zxing-wasm); die WASM-Datei wird selbst ausgeliefert (`zxing-wasm/reader/zxing_reader.wasm?url`), damit es offline geht
 - Produktdaten: Open Food Facts API v2, Ergebnis wird in Tabelle `products` gecacht
 - Rezept-Import (ohne KI): Vercel Function `api/import.ts` (Web-Handler `export function GET`), lokal über das Vite-Plugin `apiDev` in `vite.config.ts`. Webseiten: JSON-LD `Recipe` aus dem HTML. TikTok: Beschreibung aus den Seitendaten (`__UNIVERSAL_DATA_FOR_REHYDRATION__` → `webapp.video-detail`), weil oEmbed keine Beschreibung mehr liefert. Schutz: nur http/https, Ports 80/443, keine internen Adressen (auch nach Weiterleitungen), 8 s, 3 MB. `vercel.json` leitet `/api/` nicht auf `index.html` um. Typen für `node:dns/promises` in `types/node-dns.d.ts` (statt @types/node)
 - Hosting: GitHub `Lekkro87/FridgeIQ` + Vercel-Projekt `fridge-iq/fridgeiq`, live unter https://fridgeiq-inky.vercel.app (HTTPS nötig für die Kamera am iPhone). Jeder Push auf `main` veröffentlicht automatisch. `vercel.json` legt Vite-Preset und Ausgabeordner `dist` fest (ohne das sucht Vercel nach `build/` und der Deploy scheitert).
@@ -33,7 +33,7 @@ Zielgruppe: junge Erwachsene, Familien, Studierende/WGs. Personas: Marlene Fink 
 - `src/screens/`: Home, Fridge, Scan, Recipes, RecipeDetail, Shopping, Settings, Login (E-Mail → Code), Onboarding (Startfragen; mit `goalOnly` unter `/ziel` zum Ändern des Ernährungsziels)
 - `src/components/`: ui.tsx (PageHeader, Section, Group, Row, Button, IconButton, Sheet, FoodIcon, ExpiryPill, Chip, Segmented, SearchField, Stepper, CheckCircle, Toast …), BottomNav, Scanner, AddItemSheet, ItemRow, ItemDetailSheet, InstallHint
 - `src/db/`: db.ts (Dexie-Schema), backup.ts (JSON Export/Import)
-- `src/data/`: recipes.json (45 Rezepte), freshFoods.ts (Schnellauswahl mit Haltbarkeit), categories.ts (Kategorien, Standard-Haltbarkeit, Schätzpreis, OFF-Mapping)
+- `src/data/`: recipes.json (75 Rezepte), freshFoods.ts (Schnellauswahl mit Haltbarkeit), categories.ts (Kategorien, Standard-Haltbarkeit, Schätzpreis, OFF-Mapping)
 - `src/lib/`: date.ts, expiry.ts (Ampel), items.ts (Aktionen + Statistik), recipeMatch.ts (Rezept-Abgleich), openFoodFacts.ts, demo.ts, hooks.ts, portions.ts, id.ts (UUID), store.ts (alle Schreibzugriffe auf Vorrat, Liste und eigene Rezepte), sync.ts (WG-Abgleich), supabase.ts, recipeImport.ts (Text/JSON-LD → Rezept-Entwurf), account.ts (Anmeldung, Profil laden/speichern), nutritionGoal.ts (BMI, Kalorienziel)
 - Rezept-Import-Fenster: `components/RecipeImportSheet.tsx` (Link oder Text → bearbeitbare Vorschau → speichern; auch zum Bearbeiten)
 - WG-Oberfläche: `components/WgSection.tsx` (Einstellungen, Gründen/Beitreten-Sheet), `screens/Invite.tsx` (`/einladung/:code`)
@@ -63,6 +63,10 @@ Zielgruppe: junge Erwachsene, Familien, Studierende/WGs. Personas: Marlene Fink 
 - iPhone: Safari und die installierte App speichern getrennt, deshalb Code auch zum Eintippen (Einstellungen → „Einladungscode eingeben“).
 
 ## Rezepte
+Optional `imageUrl` (Unsplash-Adresse, wird per `sizedImage` passend verkleinert und offline zwischengespeichert) und `imageCredit` (Fotograf + Profil-Link, Pflicht bei Unsplash, Anzeige „Foto: … auf Unsplash“ im Rezept).
+
+Passend zum Ziel (`fitsGoal` in nutritionGoal.ts, Mahlzeit = Tagesziel / 3, Eiweißanteil = 4 × Eiweiß / kcal): abnehmen 35–105 % einer Mahlzeit und ≥ 20 % Eiweiß; zunehmen ≥ min(80 % einer Mahlzeit, 600 kcal) und ≥ 18 % Eiweiß; halten 60–130 % einer Mahlzeit und ≥ 12 % Eiweiß. Anzeige: Filter „Mein Ziel“ (`/rezepte?filter=ziel`), Abschnitt auf der Startseite, im Rezept „x % deines Tagesziels“.
+
 Zutaten haben `match` (Suchwörter, mit `|` getrennt, Umlaute werden normalisiert: ä→ae …) und optional `basic: true` (Salz, Öl …, zählt nicht bei „X von Y“). Sortierung: Rezepte mit Zutaten, die in ≤ 3 Tagen ablaufen, zuerst.
 
 Importierte Rezepte: `parseIngredient` trennt Menge/Einheit vom Namen und leitet `match` aus den Suchwörtern der eingebauten Rezepte ab (Wortende zählt: „Kirschtomaten“ → `tomate`), sonst aus dem Hauptwort. Grundzutaten (Salz, Öl, Gewürze …) werden `basic`. `parseRecipeText` erkennt Überschriften („Zutaten:“, „So geht's:“ …), trennt Zutaten an Mengenangaben und Kommas und schneidet Hashtags, Emojis und Floskeln weg. Zeit/kcal = 0 heißt unbekannt und wird nicht angezeigt. Testfälle: echte TikTok-Beschreibungen und lecker.de-Seiten.

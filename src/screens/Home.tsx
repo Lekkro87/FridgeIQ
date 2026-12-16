@@ -7,7 +7,7 @@ import { Badge, ExpiryPill, FoodIcon, Group, Row, Section } from '../components/
 import { formatEuro, plural } from '../lib/date'
 import { ownerName, useActiveItems, useAllItems, useMembers, useOwnRecipes, useSettings, useThemeColor } from '../lib/hooks'
 import { isOverdueOrToday, urgentItems, weekStats } from '../lib/items'
-import { formatNumber, WEIGHT_GOALS } from '../lib/nutritionGoal'
+import { fitsGoal, formatNumber, hasKcalGoal, WEIGHT_GOALS } from '../lib/nutritionGoal'
 import { suggestRecipes } from '../lib/recipeMatch'
 import { RecipeCard } from './Recipes'
 
@@ -38,9 +38,12 @@ export default function Home() {
   const closed = stats.rescuedCount + stats.wastedCount
   const quote = closed ? `${Math.round((stats.rescuedCount / closed) * 100)} %` : '–'
   const ownRecipes = useOwnRecipes()
-  const recipes = suggestRecipes(items, ownRecipes).filter((m) => m.have > 0).slice(0, 6)
+  const suggestions = suggestRecipes(items, ownRecipes)
+  const recipes = suggestions.filter((m) => m.have > 0).slice(0, 6)
   const selected = items.find((i) => i.id === selectedId) ?? null
   const profile = settings?.profile
+  // Rezeptideen fürs Ernährungsziel (am besten mit dem, was schon da ist)
+  const goalRecipes = hasKcalGoal(profile) ? suggestions.filter((m) => fitsGoal(m.recipe, profile)).slice(0, 6) : []
 
   return (
     <div>
@@ -137,6 +140,14 @@ export default function Home() {
           <Section title="Heute kochen" action="Mehr" onAction={() => navigate('/rezepte')}>
             <div className="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1">
               {recipes.map((m) => <RecipeCard key={m.recipe.id} match={m} />)}
+            </div>
+          </Section>
+        )}
+
+        {goalRecipes.length > 0 && (
+          <Section title="Passend zu deinem Ziel" action="Mehr" onAction={() => navigate('/rezepte?filter=ziel')}>
+            <div className="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1">
+              {goalRecipes.map((m) => <RecipeCard key={m.recipe.id} match={m} />)}
             </div>
           </Section>
         )}

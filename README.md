@@ -13,12 +13,12 @@ FridgeIQ ist eine Handy-App (Progressive Web App) für alle, die nichts mehr weg
 - **Frische Lebensmittel** ohne Barcode (Tomaten, Salat, Fleisch vom Markt …) mit einem Tipp hinzufügen, inklusive typischer Haltbarkeit.
 - **Mein Vorrat**: alle Produkte nach Ablaufdatum sortiert, mit Ampel (🟢 lange haltbar, 🟡 1–3 Tage, 🔴 heute fällig). Filter nach Kühlschrank / Gefrierschrank / Vorratsschrank. „Verbraucht ✅“ oder „Weggeworfen 🗑️“.
 - **Rette es!**: zu jedem bald ablaufenden Produkt passende Rezepte.
-- **45 Rezepte** (österreichische Küche, Studentengerichte, Familie, Mealprep, vegetarisch, High-Protein) mit Anzeige „Du hast 5 von 7 Zutaten“, Kochvideo-Suche und „Gekocht!“-Knopf.
+- **75 Rezepte** (österreichische Küche, Studentengerichte, Familie, Mealprep, vegetarisch, High-Protein, leichte und kräftige Gerichte) mit Anzeige „Du hast 5 von 7 Zutaten“, Kochvideo-Suche und „Gekocht!“-Knopf.
 - **Eigene Rezepte importieren**: Link zu einer Rezeptseite (z. B. Chefkoch, lecker.de) oder zu einem TikTok-Video einfügen, oder Rezepttext hineinkopieren. Die App erkennt Zutaten und Schritte (ohne KI), man kann alles vor dem Speichern anpassen. In einer WG sehen alle Mitbewohner die eigenen Rezepte.
 - **Einkaufsliste**: nach Kategorien sortiert, fehlende Rezeptzutaten mit einem Tipp hinzufügen, Gekauftes direkt in den Kühlschrank übernehmen. Hinweis, wenn du etwas noch zu Hause hast.
 - **Statistik**: Produkte im Kühlschrank, diese Woche gerettet, gespartes Geld.
 - **Konto mit E-Mail-Code** (ohne Passwort). Danach ein paar Startfragen: wofür man die App nutzt, ob sie empfohlen wurde und ob man ein Ernährungsziel hat.
-- **Kalorienziel**: Aus Alter, Größe, Gewicht, Geschlecht und Bewegung berechnet die App den Tagesbedarf (Mifflin-St-Jeor) und ein Ziel zum Abnehmen, Halten oder Zunehmen, mit Sicherheitsgrenzen. Der BMI wird nur zur Info angezeigt.
+- **Kalorienziel**: Aus Alter, Größe, Gewicht, Geschlecht und Bewegung berechnet die App den Tagesbedarf (Mifflin-St-Jeor) und ein Ziel zum Abnehmen, Halten oder Zunehmen, mit Sicherheitsgrenzen. Der BMI wird nur zur Info angezeigt. Dazu passende Rezeptideen (Filter „Mein Ziel“).
 - **Offline nutzbar**: Vorrat und Liste liegen auf dem Handy. Backup als Datei in den Einstellungen.
 - **Demo-Modus** in den Einstellungen für Präsentationen.
 
