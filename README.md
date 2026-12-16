@@ -13,7 +13,7 @@ FridgeIQ ist eine Handy-App (Progressive Web App) für alle, die nichts mehr weg
 - **Frische Lebensmittel** ohne Barcode (Tomaten, Salat, Fleisch vom Markt …) mit einem Tipp hinzufügen, inklusive typischer Haltbarkeit und Nährwerten pro 100 g (Quelle: [USDA FoodData Central](https://fdc.nal.usda.gov)).
 - **Mein Vorrat**: alle Produkte nach Ablaufdatum sortiert, mit Ampel (🟢 lange haltbar, 🟡 1–3 Tage, 🔴 heute fällig). Filter nach Kühlschrank / Gefrierschrank / Vorratsschrank. „Verbraucht ✅“ oder „Weggeworfen 🗑️“.
 - **Rette es!**: zu jedem bald ablaufenden Produkt passende Rezepte.
-- **75 Rezepte** (österreichische Küche, Studentengerichte, Familie, Mealprep, vegetarisch, High-Protein, leichte und kräftige Gerichte) mit Anzeige „Du hast 5 von 7 Zutaten“, Kochvideo-Suche und „Gekocht!“-Knopf.
+- **75 Rezepte mit Foto** (österreichische Küche, Studentengerichte, Familie, Mealprep, vegetarisch, High-Protein, leichte und kräftige Gerichte). Fotos von [Unsplash](https://unsplash.com), der Fotograf steht beim Rezept. mit Anzeige „Du hast 5 von 7 Zutaten“, Kochvideo-Suche und „Gekocht!“-Knopf.
 - **Eigene Rezepte importieren**: Link zu einer Rezeptseite (z. B. Chefkoch, lecker.de) oder zu einem TikTok-Video einfügen, oder Rezepttext hineinkopieren. Die App erkennt Zutaten und Schritte (ohne KI), man kann alles vor dem Speichern anpassen. In einer WG sehen alle Mitbewohner die eigenen Rezepte.
 - **Einkaufsliste**: nach Kategorien sortiert, fehlende Rezeptzutaten mit einem Tipp hinzufügen, Gekauftes direkt in den Kühlschrank übernehmen. Hinweis, wenn du etwas noch zu Hause hast.
 - **Statistik**: Produkte im Kühlschrank, diese Woche gerettet, gespartes Geld.

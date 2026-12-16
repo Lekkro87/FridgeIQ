@@ -2,6 +2,8 @@
   {
     "id": "spaghetti-pomodoro", "title": "Spaghetti Pomodoro", "emoji": "🍝", "time": 20, "difficulty": "leicht", "servings": 2,
     "kcal": 540, "protein": 18, "carbs": 92, "fat": 11, "tags": ["vegetarisch", "schnell", "günstig"],
+    "imageUrl": "https://images.unsplash.com/photo-1713561058969-793049b01712?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8M3x8c3BhZ2hldHRpJTIwcG9tb2Rvcm98ZW58MHwwfHx8MTc5NzQxMjcwNXwy&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Mandy Bourke", "url": "https://unsplash.com/@myshegotripped?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Spaghetti", "amount": "200 g", "match": "spaghetti|nudel|pasta|penne|fusilli" },
       { "name": "Tomaten", "amount": "4 Stk", "match": "tomate|passata|passiert" },
@@ -20,6 +22,8 @@
   {
     "id": "spaghetti-bolognese", "title": "Spaghetti Bolognese", "emoji": "🍝", "time": 40, "difficulty": "leicht", "servings": 4,
     "kcal": 650, "protein": 33, "carbs": 80, "fat": 21, "tags": ["Familie", "Mealprep"],
+    "imageUrl": "https://images.unsplash.com/photo-1598866594230-a7c12756260f?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8Mnx8c3BhZ2hldHRpJTIwcG9tb2Rvcm98ZW58MHwwfHx8MTc5NzQxMjcwNXwy&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Danijela Prijovic", "url": "https://unsplash.com/@dacakockica?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Spaghetti", "amount": "400 g", "match": "spaghetti|nudel|pasta|penne" },
       { "name": "Faschiertes", "amount": "400 g", "match": "faschiert|hackfleisch|hack" },
@@ -39,6 +43,8 @@
   {
     "id": "kaiserschmarrn", "title": "Kaiserschmarrn", "emoji": "🥞", "time": 25, "difficulty": "mittel", "servings": 2,
     "kcal": 610, "protein": 20, "carbs": 78, "fat": 24, "tags": ["vegetarisch", "Familie", "günstig"],
+    "imageUrl": "https://images.unsplash.com/photo-1628412277659-b4bb70d40b7c?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8a2Fpc2Vyc2NobWFycm58ZW58MHwwfHx8MTc5NzQxMjc0MXwy&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Babette Landmesser", "url": "https://unsplash.com/@babettelandmesser?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Eier", "amount": "4 Stk", "match": "eier" },
       { "name": "Milch", "amount": "250 ml", "match": "milch" },
@@ -57,6 +63,8 @@
   {
     "id": "eiernockerl", "title": "Eiernockerl mit grünem Salat", "emoji": "🍳", "time": 25, "difficulty": "leicht", "servings": 2,
     "kcal": 560, "protein": 24, "carbs": 60, "fat": 24, "tags": ["vegetarisch", "günstig", "schnell"],
+    "imageUrl": "https://images.unsplash.com/photo-1583552336796-531290f1fe2a?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8Mnx8c2NyYW1ibGVkJTIwZWdncyUyMHdpdGglMjBub29kbGVzfGVufDB8MHx8fDE3OTc0MTMzNDd8Mg&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Alfredo Alvarado", "url": "https://unsplash.com/@elalfred_12?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Nockerl oder Spätzle", "amount": "300 g", "match": "nockerl|spaetzle" },
       { "name": "Eier", "amount": "4 Stk", "match": "eier" },
@@ -74,6 +82,8 @@
   {
     "id": "gemuese-omelett", "title": "Gemüse-Omelett", "emoji": "🍳", "time": 15, "difficulty": "leicht", "servings": 1,
     "kcal": 380, "protein": 26, "carbs": 9, "fat": 27, "tags": ["vegetarisch", "schnell", "High-Protein"],
+    "imageUrl": "https://images.unsplash.com/photo-1646579933415-92109f9805df?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8Mnx8dmVnZXRhYmxlJTIwb21lbGV0dGV8ZW58MHwwfHx8MTc5NzQxMjc0MXwy&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Samuel Agyeman-Duah", "url": "https://unsplash.com/@don_rex?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Eier", "amount": "3 Stk", "match": "eier" },
       { "name": "Paprika", "amount": "1/2 Stk", "match": "paprika" },
@@ -90,6 +100,8 @@
   {
     "id": "shakshuka", "title": "Shakshuka", "emoji": "🍅", "time": 25, "difficulty": "leicht", "servings": 2,
     "kcal": 390, "protein": 20, "carbs": 22, "fat": 24, "tags": ["vegetarisch", "günstig"],
+    "imageUrl": "https://images.unsplash.com/photo-1614570218825-c2a3be79b0fd?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8Mnx8c2hha3NodWthfGVufDB8MHx8fDE3OTc0MTI3NDF8Mg&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "ESS Creative", "url": "https://unsplash.com/@esscreative_?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Eier", "amount": "4 Stk", "match": "eier" },
       { "name": "Tomaten (Dose oder frisch)", "amount": "400 g", "match": "tomate|passata|passiert" },
@@ -109,6 +121,8 @@
   {
     "id": "kaesespaetzle", "title": "Käsespätzle", "emoji": "🧀", "time": 25, "difficulty": "leicht", "servings": 2,
     "kcal": 780, "protein": 32, "carbs": 70, "fat": 40, "tags": ["vegetarisch", "Familie"],
+    "imageUrl": "https://images.unsplash.com/photo-1752095809237-1fe8b70995a2?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8bWFjYXJvbmklMjBhbmQlMjBjaGVlc2V8ZW58MHwwfHx8MTc5NzQxMzI2MXwy&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Giorgio Trovato", "url": "https://unsplash.com/@giorgiotrovato?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Spätzle", "amount": "400 g", "match": "spaetzle|nockerl" },
       { "name": "Bergkäse oder Emmentaler", "amount": "150 g", "match": "kaese|emmentaler|gouda" },
@@ -126,6 +140,8 @@
   {
     "id": "tiroler-groestl", "title": "Tiroler Gröstl", "emoji": "🥔", "time": 35, "difficulty": "leicht", "servings": 2,
     "kcal": 620, "protein": 28, "carbs": 48, "fat": 34, "tags": ["Resteverwertung", "Familie"],
+    "imageUrl": "https://images.unsplash.com/photo-1601579112521-5d6badb0bf3c?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8cG90YXRvJTIwaGFzaCUyMGZyaWVkJTIwZWdnJTIwcGFufGVufDB8MHx8fDE3OTc0MTI3NjB8Mg&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Megan Bucknall", "url": "https://unsplash.com/@meganmarkham?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Kartoffeln (gekocht)", "amount": "500 g", "match": "kartoffel|erdaepfel" },
       { "name": "Speck oder Schinken", "amount": "150 g", "match": "speck|schinken|bacon|wurst" },
@@ -143,6 +159,8 @@
   {
     "id": "gemuesecurry", "title": "Gemüsecurry mit Reis", "emoji": "🍛", "time": 30, "difficulty": "leicht", "servings": 3,
     "kcal": 560, "protein": 12, "carbs": 72, "fat": 24, "tags": ["vegetarisch", "vegan", "Mealprep", "günstig"],
+    "imageUrl": "https://images.unsplash.com/photo-1720949579179-b4d04403f548?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8dmVnZXRhYmxlJTIwY3VycnklMjByaWNlfGVufDB8MHx8fDE3OTc0MTI3NjB8Mg&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Zoshua Colah", "url": "https://unsplash.com/@zoshuacolah?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Reis", "amount": "200 g", "match": "reis|basmati|jasmin" },
       { "name": "Kokosmilch", "amount": "400 ml", "match": "kokos" },
@@ -162,6 +180,8 @@
   {
     "id": "haehnchen-reis-bowl", "title": "Hähnchen-Reis-Bowl", "emoji": "🍗", "time": 30, "difficulty": "leicht", "servings": 2,
     "kcal": 620, "protein": 45, "carbs": 68, "fat": 16, "tags": ["High-Protein", "Mealprep"],
+    "imageUrl": "https://images.unsplash.com/photo-1679279726946-a158b8bcaa23?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8Y2hpY2tlbiUyMHJpY2UlMjBib3dsfGVufDB8MHx8fDE3OTc0MTI3NjB8Mg&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Xavier Chng", "url": "https://unsplash.com/@cohesionsingapore?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Hühnerbrust", "amount": "300 g", "match": "huehn|haehnchen|huhn|chicken|pute" },
       { "name": "Reis", "amount": "150 g", "match": "reis|basmati|jasmin" },
@@ -180,6 +200,8 @@
   {
     "id": "chili-con-carne", "title": "Chili con Carne", "emoji": "🌶️", "time": 45, "difficulty": "leicht", "servings": 4,
     "kcal": 520, "protein": 34, "carbs": 42, "fat": 22, "tags": ["Mealprep", "Familie", "High-Protein"],
+    "imageUrl": "https://images.unsplash.com/photo-1679279726937-122c49626802?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8Y2hpbGklMjBjb24lMjBjYXJuZSUyMHJpY2V8ZW58MHwwfHx8MTc5NzQxMzI2MXwy&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Xavier Chng", "url": "https://unsplash.com/@cohesionsingapore?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Faschiertes", "amount": "500 g", "match": "faschiert|hackfleisch|hack" },
       { "name": "Kidneybohnen", "amount": "1 Dose", "match": "bohnen|kidney" },
@@ -199,6 +221,8 @@
   {
     "id": "chili-sin-carne", "title": "Chili sin Carne", "emoji": "🫘", "time": 35, "difficulty": "leicht", "servings": 4,
     "kcal": 420, "protein": 18, "carbs": 62, "fat": 9, "tags": ["vegetarisch", "vegan", "Mealprep", "günstig"],
+    "imageUrl": "https://images.unsplash.com/photo-1658308766948-01c85ade2737?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8Y2hpbGklMjBjb24lMjBjYXJuZXxlbnwwfDB8fHwxNzk3NDEyNzYwfDI&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Svitlana", "url": "https://unsplash.com/@kekse_und_ich?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Kidneybohnen", "amount": "2 Dosen", "match": "bohnen|kidney" },
       { "name": "Mais", "amount": "1 Dose", "match": "mais" },
@@ -217,6 +241,8 @@
   {
     "id": "gebratener-reis", "title": "Gebratener Reis mit Ei", "emoji": "🍚", "time": 15, "difficulty": "leicht", "servings": 2,
     "kcal": 480, "protein": 16, "carbs": 66, "fat": 16, "tags": ["schnell", "günstig", "Resteverwertung", "vegetarisch"],
+    "imageUrl": "https://images.unsplash.com/photo-1603133872878-684f208fb84b?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8ZWdnJTIwZnJpZWQlMjByaWNlfGVufDB8MHx8fDE3OTc0MTI3ODB8Mg&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Christopher Alvarenga", "url": "https://unsplash.com/@krizphoto?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Gekochter Reis (vom Vortag)", "amount": "400 g", "match": "reis" },
       { "name": "Eier", "amount": "2 Stk", "match": "eier" },
@@ -235,6 +261,8 @@
   {
     "id": "caprese", "title": "Tomate-Mozzarella", "emoji": "🍅", "time": 10, "difficulty": "leicht", "servings": 2,
     "kcal": 340, "protein": 17, "carbs": 7, "fat": 27, "tags": ["vegetarisch", "schnell"],
+    "imageUrl": "https://images.unsplash.com/photo-1595587870672-c79b47875c6a?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8Y2FwcmVzZSUyMHNhbGFkfGVufDB8MHx8fDE3OTc0MTI3ODB8Mg&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Bryony Elena", "url": "https://unsplash.com/@b_elena?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Tomaten", "amount": "4 Stk", "match": "tomate" },
       { "name": "Mozzarella", "amount": "1 Kugel", "match": "mozzarella|burrata" },
@@ -249,6 +277,8 @@
   {
     "id": "griechischer-salat", "title": "Griechischer Salat", "emoji": "🥗", "time": 15, "difficulty": "leicht", "servings": 2,
     "kcal": 360, "protein": 11, "carbs": 12, "fat": 30, "tags": ["vegetarisch", "schnell"],
+    "imageUrl": "https://images.unsplash.com/photo-1606735584785-1848fdcaea57?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8Z3JlZWslMjBzYWxhZCUyMGZldGF8ZW58MHwwfHx8MTc5NzQxMjc4MHwy&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Loes Klinker", "url": "https://unsplash.com/@loeees_?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Gurke", "amount": "1 Stk", "match": "gurke" },
       { "name": "Tomaten", "amount": "3 Stk", "match": "tomate" },
@@ -266,6 +296,8 @@
   {
     "id": "ofengemuese-feta", "title": "Ofengemüse mit Feta", "emoji": "🫑", "time": 40, "difficulty": "leicht", "servings": 2,
     "kcal": 480, "protein": 16, "carbs": 38, "fat": 28, "tags": ["vegetarisch", "Resteverwertung", "Mealprep"],
+    "imageUrl": "https://images.unsplash.com/photo-1583144452076-91e1dbdc3db4?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8cm9hc3RlZCUyMHZlZ2V0YWJsZXMlMjBmZXRhJTIwdHJheXxlbnwwfDB8fHwxNzk3NDEyNzk4fDI&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Alyssa li", "url": "https://unsplash.com/@alyssa1212?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Kartoffeln", "amount": "400 g", "match": "kartoffel|erdaepfel" },
       { "name": "Paprika", "amount": "1 Stk", "match": "paprika" },
@@ -283,6 +315,8 @@
   {
     "id": "kartoffelsuppe", "title": "Kartoffelsuppe", "emoji": "🥣", "time": 35, "difficulty": "leicht", "servings": 4,
     "kcal": 290, "protein": 7, "carbs": 40, "fat": 11, "tags": ["vegetarisch", "günstig", "Mealprep", "Familie"],
+    "imageUrl": "https://images.unsplash.com/photo-1616501268826-ee9731c915d4?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8Y3JlYW15JTIwcG90YXRvJTIwc291cHxlbnwwfDB8fHwxNzk3NDEzMzQ3fDI&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Julia Kicova", "url": "https://unsplash.com/@justjullietta?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Kartoffeln", "amount": "800 g", "match": "kartoffel|erdaepfel" },
       { "name": "Karotten", "amount": "2 Stk", "match": "karotte|moehre" },
@@ -300,6 +334,8 @@
   {
     "id": "tomatensuppe", "title": "Tomatensuppe", "emoji": "🍅", "time": 25, "difficulty": "leicht", "servings": 3,
     "kcal": 220, "protein": 5, "carbs": 22, "fat": 12, "tags": ["vegetarisch", "günstig", "schnell"],
+    "imageUrl": "https://images.unsplash.com/photo-1547592166-23ac45744acd?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8dG9tYXRvJTIwc291cHxlbnwwfDB8fHwxNzk3NDEyNzk4fDI&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Ella Olsson", "url": "https://unsplash.com/@ellaolsson?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Tomaten (frisch oder Dose)", "amount": "800 g", "match": "tomate|passata|passiert" },
       { "name": "Zwiebel", "amount": "1 Stk", "match": "zwiebel" },
@@ -317,6 +353,8 @@
   {
     "id": "linsen-dal", "title": "Linsen-Dal", "emoji": "🍲", "time": 30, "difficulty": "leicht", "servings": 3,
     "kcal": 450, "protein": 20, "carbs": 52, "fat": 16, "tags": ["vegetarisch", "vegan", "günstig", "Mealprep"],
+    "imageUrl": "https://images.unsplash.com/photo-1627366422957-3efa9c6df0fc?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8ZGFsJTIwY3VycnklMjBib3dsfGVufDB8MHx8fDE3OTc0MTI4MTZ8Mg&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Yubraj Timsina", "url": "https://unsplash.com/@yubraj2055?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Rote Linsen", "amount": "200 g", "match": "linsen" },
       { "name": "Kokosmilch", "amount": "200 ml", "match": "kokos" },
@@ -335,6 +373,8 @@
   {
     "id": "overnight-oats", "title": "Overnight Oats", "emoji": "🥣", "time": 5, "difficulty": "leicht", "servings": 1,
     "kcal": 420, "protein": 18, "carbs": 58, "fat": 12, "tags": ["vegetarisch", "schnell", "Mealprep"],
+    "imageUrl": "https://images.unsplash.com/photo-1541809570-cce873416d94?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8b3Zlcm5pZ2h0JTIwb2F0cyUyMGphcnxlbnwwfDB8fHwxNzk3NDEyNzk4fDI&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Ella Olsson", "url": "https://unsplash.com/@ellaolsson?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Haferflocken", "amount": "60 g", "match": "hafer|oats|porridge" },
       { "name": "Milch", "amount": "150 ml", "match": "milch|hafer" },
@@ -351,6 +391,8 @@
   {
     "id": "bananen-pancakes", "title": "Bananen-Pancakes", "emoji": "🥞", "time": 15, "difficulty": "leicht", "servings": 2,
     "kcal": 380, "protein": 14, "carbs": 52, "fat": 13, "tags": ["vegetarisch", "schnell", "Resteverwertung"],
+    "imageUrl": "https://images.unsplash.com/photo-1528207776546-365bb710ee93?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8YmFuYW5hJTIwcGFuY2FrZXN8ZW58MHwwfHx8MTc5NzQxMjgxNnwy&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "nikldn", "url": "https://unsplash.com/@nikldn?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Reife Bananen", "amount": "2 Stk", "match": "banane" },
       { "name": "Eier", "amount": "2 Stk", "match": "eier" },
@@ -367,6 +409,8 @@
   {
     "id": "protein-quark", "title": "Protein-Topfen mit Beeren", "emoji": "🫐", "time": 5, "difficulty": "leicht", "servings": 1,
     "kcal": 310, "protein": 32, "carbs": 30, "fat": 5, "tags": ["High-Protein", "schnell", "vegetarisch"],
+    "imageUrl": "https://images.unsplash.com/photo-1530259152377-3a014e1092e0?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8Z3JlZWslMjB5b2d1cnQlMjBiZXJyaWVzfGVufDB8MHx8fDE3OTc0MTI4MTZ8Mg&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Wesual Click", "url": "https://unsplash.com/@wesual?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Magertopfen / Quark", "amount": "250 g", "match": "topfen|quark|skyr" },
       { "name": "Beeren", "amount": "100 g", "match": "beere|erdbeer|banane" },
@@ -381,6 +425,8 @@
   {
     "id": "joghurt-bowl", "title": "Joghurt-Bowl mit Obst", "emoji": "🍓", "time": 5, "difficulty": "leicht", "servings": 1,
     "kcal": 350, "protein": 14, "carbs": 46, "fat": 12, "tags": ["vegetarisch", "schnell", "Resteverwertung"],
+    "imageUrl": "https://images.unsplash.com/photo-1704735436097-a24b0f2d22cf?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8eW9ndXJ0JTIwYm93bCUyMGdyYW5vbGElMjBmcnVpdHxlbnwwfDB8fHwxNzk3NDEyODE2fDI&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "nilufar nattaq", "url": "https://unsplash.com/@nillufar?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Joghurt", "amount": "200 g", "match": "joghurt|jogurt|skyr" },
       { "name": "Obst (Apfel, Banane, Beeren …)", "amount": "1 Handvoll", "match": "apfel|banane|beere|erdbeer|traube" },
@@ -394,6 +440,8 @@
   {
     "id": "chicken-wrap", "title": "Hähnchen-Wrap", "emoji": "🌯", "time": 20, "difficulty": "leicht", "servings": 2,
     "kcal": 520, "protein": 38, "carbs": 46, "fat": 18, "tags": ["High-Protein", "schnell"],
+    "imageUrl": "https://images.unsplash.com/photo-1529006557810-274b9b2fc783?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8Y2hpY2tlbiUyMHdyYXB8ZW58MHwwfHx8MTc5NzQxMjgxNnwy&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Alexander Mils", "url": "https://unsplash.com/@alexandermils?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Tortilla-Wraps", "amount": "2 Stk", "match": "wrap|tortilla" },
       { "name": "Hühnerbrust", "amount": "250 g", "match": "huehn|haehnchen|huhn|chicken|pute" },
@@ -411,6 +459,8 @@
   {
     "id": "thunfisch-pasta", "title": "Thunfisch-Pasta", "emoji": "🐟", "time": 20, "difficulty": "leicht", "servings": 2,
     "kcal": 590, "protein": 34, "carbs": 80, "fat": 14, "tags": ["schnell", "günstig", "High-Protein"],
+    "imageUrl": "https://images.unsplash.com/photo-1695742434600-e0f59629d2bb?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8dHVuYSUyMHBhc3RhfGVufDB8MHx8fDE3OTc0MTI4Mzd8Mg&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Jas Rolyn", "url": "https://unsplash.com/@jasrolyn?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Nudeln", "amount": "200 g", "match": "nudel|pasta|penne|fusilli|spaghetti" },
       { "name": "Thunfisch (Dose)", "amount": "1 Dose", "match": "thunfisch|tuna" },
@@ -427,6 +477,8 @@
   {
     "id": "lachs-ofenkartoffeln", "title": "Lachs mit Ofenkartoffeln & Brokkoli", "emoji": "🐟", "time": 35, "difficulty": "mittel", "servings": 2,
     "kcal": 610, "protein": 40, "carbs": 44, "fat": 30, "tags": ["High-Protein", "Familie"],
+    "imageUrl": "https://images.unsplash.com/photo-1676300185165-3f543c1fcb72?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8c2FsbW9uJTIwZmlsbGV0JTIwcG90YXRvZXMlMjBicm9jY29saXxlbnwwfDB8fHwxNzk3NDEyODM3fDI&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Orkun Orcan", "url": "https://unsplash.com/@orkunorcan?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Lachsfilet", "amount": "2 Stk", "match": "lachs" },
       { "name": "Kartoffeln", "amount": "500 g", "match": "kartoffel|erdaepfel" },
@@ -443,6 +495,8 @@
   {
     "id": "brokkoli-nudelauflauf", "title": "Brokkoli-Nudelauflauf", "emoji": "🥦", "time": 40, "difficulty": "leicht", "servings": 4,
     "kcal": 590, "protein": 26, "carbs": 62, "fat": 26, "tags": ["vegetarisch", "Familie", "Mealprep"],
+    "imageUrl": "https://images.unsplash.com/photo-1654780105295-9227206f11ec?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8cGFzdGElMjBiYWtlJTIwY2hlZXNlfGVufDB8MHx8fDE3OTc0MTI4Mzd8Mg&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "David Trinks", "url": "https://unsplash.com/@dtrinksrph?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Nudeln", "amount": "350 g", "match": "nudel|pasta|penne|fusilli" },
       { "name": "Brokkoli", "amount": "1 Stk", "match": "brokkoli|broccoli" },
@@ -461,6 +515,8 @@
   {
     "id": "zucchini-puffer", "title": "Zucchini-Puffer", "emoji": "🥒", "time": 25, "difficulty": "leicht", "servings": 2,
     "kcal": 340, "protein": 15, "carbs": 24, "fat": 20, "tags": ["vegetarisch", "günstig", "Resteverwertung"],
+    "imageUrl": "https://images.unsplash.com/photo-1778851712594-01432b1fec38?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8enVjY2hpbmklMjBmcml0dGVyc3xlbnwwfDB8fHwxNzk3NDEyODM3fDI&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Arne Buss", "url": "https://unsplash.com/@arnedaman?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Zucchini", "amount": "2 Stk", "match": "zucchini" },
       { "name": "Eier", "amount": "2 Stk", "match": "eier" },
@@ -478,6 +534,8 @@
   {
     "id": "gefuellte-paprika", "title": "Gefüllte Paprika", "emoji": "🫑", "time": 60, "difficulty": "mittel", "servings": 4,
     "kcal": 480, "protein": 28, "carbs": 34, "fat": 25, "tags": ["Familie", "Mealprep"],
+    "imageUrl": "https://images.unsplash.com/photo-1596464716059-f81da526557b?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8c3R1ZmZlZCUyMGJlbGwlMjBwZXBwZXJzfGVufDB8MHx8fDE3OTc0MTI4Mzd8Mg&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Compagnons", "url": "https://unsplash.com/@sigmund?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Paprika", "amount": "4 Stk", "match": "paprika" },
       { "name": "Faschiertes", "amount": "400 g", "match": "faschiert|hackfleisch|hack" },
@@ -495,6 +553,8 @@
   {
     "id": "fleischlaberl", "title": "Fleischlaberl mit Erdäpfelpüree", "emoji": "🍔", "time": 40, "difficulty": "mittel", "servings": 4,
     "kcal": 640, "protein": 32, "carbs": 46, "fat": 36, "tags": ["Familie"],
+    "imageUrl": "https://images.unsplash.com/photo-1600688685721-852c38f6e8a6?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8bWVhdGJhbGxzJTIwbWFzaGVkJTIwcG90YXRvZXN8ZW58MHwwfHx8MTc5NzQxMjg1N3wy&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Emanuel Ekström", "url": "https://unsplash.com/@emanuelekstrom?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Faschiertes", "amount": "500 g", "match": "faschiert|hackfleisch|hack" },
       { "name": "Semmel (altbacken)", "amount": "1 Stk", "match": "semmel|brot|toast" },
@@ -513,6 +573,8 @@
   {
     "id": "huehnerschnitzel", "title": "Hühnerschnitzel mit Erdäpfelsalat", "emoji": "🍗", "time": 45, "difficulty": "mittel", "servings": 4,
     "kcal": 690, "protein": 42, "carbs": 58, "fat": 30, "tags": ["Familie"],
+    "imageUrl": "https://images.unsplash.com/photo-1599921841143-819065a55cc6?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8c2Nobml0emVsJTIwcG90YXRvJTIwc2FsYWR8ZW58MHwwfHx8MTc5NzQxMjg1N3wy&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Mark König", "url": "https://unsplash.com/@markkoenig?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Hühnerbrust", "amount": "600 g", "match": "huehn|haehnchen|huhn|chicken|pute" },
       { "name": "Eier", "amount": "2 Stk", "match": "eier" },
@@ -531,6 +593,8 @@
   {
     "id": "schinkenfleckerl", "title": "Schinkenfleckerl", "emoji": "🥓", "time": 40, "difficulty": "leicht", "servings": 4,
     "kcal": 620, "protein": 30, "carbs": 60, "fat": 28, "tags": ["Familie", "Resteverwertung"],
+    "imageUrl": "https://images.unsplash.com/photo-1795263094327-baa55b239268?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8cGFzdGElMjB3aXRoJTIwaGFtJTIwYW5kJTIwY2hlZXNlJTIwYmFrZWR8ZW58MHwwfHx8MTc5NzQxMzI5N3wy&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Mohammad Fahim", "url": "https://unsplash.com/@dischef?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Fleckerl (Nudeln)", "amount": "350 g", "match": "fleckerl|nudel|pasta" },
       { "name": "Schinken", "amount": "200 g", "match": "schinken|speck|wurst" },
@@ -548,6 +612,8 @@
   {
     "id": "french-toast", "title": "French Toast (Arme Ritter)", "emoji": "🍞", "time": 15, "difficulty": "leicht", "servings": 2,
     "kcal": 420, "protein": 16, "carbs": 52, "fat": 16, "tags": ["vegetarisch", "schnell", "Resteverwertung", "günstig"],
+    "imageUrl": "https://images.unsplash.com/photo-1595044643502-616eeebbdff3?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8ZnJlbmNoJTIwdG9hc3R8ZW58MHwwfHx8MTc5NzQxMjg1N3wy&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Crystal Jo", "url": "https://unsplash.com/@crystalsjo?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Altes Brot / Toast", "amount": "4 Scheiben", "match": "brot|toast|semmel|baguette|striezel" },
       { "name": "Eier", "amount": "2 Stk", "match": "eier" },
@@ -564,6 +630,8 @@
   {
     "id": "panzanella", "title": "Brotsalat Panzanella", "emoji": "🥗", "time": 15, "difficulty": "leicht", "servings": 2,
     "kcal": 390, "protein": 9, "carbs": 42, "fat": 20, "tags": ["vegetarisch", "Resteverwertung", "schnell"],
+    "imageUrl": "https://images.unsplash.com/photo-1629145400374-e99188d4443b?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8dG9tYXRvJTIwYnJlYWQlMjBzYWxhZHxlbnwwfDB8fHwxNzk3NDEzMjc5fDI&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Molly Keesling", "url": "https://unsplash.com/@mollysuek?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Altes Brot", "amount": "200 g", "match": "brot|baguette|ciabatta|semmel" },
       { "name": "Tomaten", "amount": "4 Stk", "match": "tomate" },
@@ -581,6 +649,8 @@
   {
     "id": "bananenbrot", "title": "Bananenbrot", "emoji": "🍌", "time": 70, "difficulty": "leicht", "servings": 8,
     "kcal": 260, "protein": 5, "carbs": 38, "fat": 10, "tags": ["vegetarisch", "Resteverwertung", "Mealprep"],
+    "imageUrl": "https://images.unsplash.com/photo-1701727080961-00e8c9086e45?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8YmFuYW5hJTIwYnJlYWR8ZW58MHwwfHx8MTc5NzQxMjg1N3wy&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "David Trinks", "url": "https://unsplash.com/@dtrinksrph?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Sehr reife Bananen", "amount": "3 Stk", "match": "banane" },
       { "name": "Eier", "amount": "2 Stk", "match": "eier" },
@@ -597,6 +667,8 @@
   {
     "id": "apfel-porridge", "title": "Apfel-Zimt-Porridge", "emoji": "🍎", "time": 10, "difficulty": "leicht", "servings": 1,
     "kcal": 380, "protein": 12, "carbs": 62, "fat": 9, "tags": ["vegetarisch", "schnell", "günstig"],
+    "imageUrl": "https://images.unsplash.com/photo-1619317179722-0b33e6eefe16?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8cG9ycmlkZ2UlMjBhcHBsZSUyMGNpbm5hbW9ufGVufDB8MHx8fDE3OTc0MTMwOTR8Mg&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Jefferson Santana", "url": "https://unsplash.com/@jeffsantana?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Haferflocken", "amount": "60 g", "match": "hafer|oats|porridge" },
       { "name": "Milch", "amount": "250 ml", "match": "milch" },
@@ -612,6 +684,8 @@
   {
     "id": "pilzrisotto", "title": "Champignon-Risotto", "emoji": "🍄", "time": 35, "difficulty": "mittel", "servings": 3,
     "kcal": 540, "protein": 15, "carbs": 76, "fat": 18, "tags": ["vegetarisch"],
+    "imageUrl": "https://images.unsplash.com/photo-1633964913295-ceb43826e7c9?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8bXVzaHJvb20lMjByaXNvdHRvfGVufDB8MHx8fDE3OTc0MTMxMDZ8Mg&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Rob Wicks", "url": "https://unsplash.com/@robwicks?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Risottoreis", "amount": "250 g", "match": "risotto|arborio|reis" },
       { "name": "Champignons", "amount": "300 g", "match": "champignon|pilz" },
@@ -630,6 +704,8 @@
   {
     "id": "spinat-feta-nudeln", "title": "Spinat-Feta-Nudeln", "emoji": "🌿", "time": 20, "difficulty": "leicht", "servings": 2,
     "kcal": 600, "protein": 24, "carbs": 78, "fat": 21, "tags": ["vegetarisch", "schnell"],
+    "imageUrl": "https://images.unsplash.com/photo-1473093226795-af9932fe5856?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8c3BpbmFjaCUyMHBhc3RhfGVufDB8MHx8fDE3OTc0MTMxMDZ8Mg&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Eaters Collective", "url": "https://unsplash.com/@eaterscollective?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Nudeln", "amount": "200 g", "match": "nudel|pasta|penne|fusilli|spaghetti" },
       { "name": "Spinat", "amount": "200 g", "match": "spinat" },
@@ -647,6 +723,8 @@
   {
     "id": "quesadillas", "title": "Bohnen-Quesadillas", "emoji": "🫓", "time": 20, "difficulty": "leicht", "servings": 2,
     "kcal": 560, "protein": 24, "carbs": 58, "fat": 24, "tags": ["vegetarisch", "schnell", "günstig"],
+    "imageUrl": "https://images.unsplash.com/photo-1618040996337-56904b7850b9?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8cXVlc2FkaWxsYXxlbnwwfDB8fHwxNzk3NDEzMTA2fDI&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Lottie Griffiths", "url": "https://unsplash.com/@lottiegriffiths?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Tortillas", "amount": "4 Stk", "match": "wrap|tortilla" },
       { "name": "Kidneybohnen", "amount": "1 Dose", "match": "bohnen|kidney" },
@@ -664,6 +742,8 @@
   {
     "id": "huhn-gemuese-pfanne", "title": "Hühner-Gemüse-Pfanne", "emoji": "🥘", "time": 25, "difficulty": "leicht", "servings": 2,
     "kcal": 430, "protein": 42, "carbs": 18, "fat": 20, "tags": ["High-Protein", "schnell", "Resteverwertung"],
+    "imageUrl": "https://images.unsplash.com/photo-1781332152753-1199601d73d2?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8Y2hpY2tlbiUyMHZlZ2V0YWJsZSUyMHN0aXIlMjBmcnl8ZW58MHwwfHx8MTc5NzQxMzEwNnwy&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Zayed Ahmed Zadu", "url": "https://unsplash.com/@zayed_ahmed_zadu?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Hühnerbrust", "amount": "300 g", "match": "huehn|haehnchen|huhn|chicken|pute" },
       { "name": "Paprika", "amount": "1 Stk", "match": "paprika" },
@@ -681,6 +761,8 @@
   {
     "id": "smoothie", "title": "Obst-Rettungs-Smoothie", "emoji": "🥤", "time": 5, "difficulty": "leicht", "servings": 2,
     "kcal": 220, "protein": 7, "carbs": 42, "fat": 3, "tags": ["vegetarisch", "schnell", "Resteverwertung"],
+    "imageUrl": "https://images.unsplash.com/photo-1622597467836-f3285f2131b8?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8ZnJ1aXQlMjBzbW9vdGhpZSUyMGdsYXNzfGVufDB8MHx8fDE3OTc0MTMxMDZ8Mg&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Jugoslocos", "url": "https://unsplash.com/@jugoslocos?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Banane", "amount": "1 Stk", "match": "banane" },
       { "name": "Beeren oder Apfel", "amount": "150 g", "match": "beere|erdbeer|apfel|traube" },
@@ -695,6 +777,8 @@
   {
     "id": "gurkensalat", "title": "Gurkensalat mit Rahm", "emoji": "🥒", "time": 10, "difficulty": "leicht", "servings": 2,
     "kcal": 120, "protein": 3, "carbs": 8, "fat": 8, "tags": ["vegetarisch", "schnell", "günstig"],
+    "imageUrl": "https://images.unsplash.com/photo-1599448191905-7bedab8ced59?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8Y3VjdW1iZXIlMjBzYWxhZHxlbnwwfDB8fHwxNzk3NDEzMTI1fDI&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Lucie Rangel", "url": "https://unsplash.com/@lucieduci?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Gurke", "amount": "1 Stk", "match": "gurke" },
       { "name": "Sauerrahm", "amount": "100 g", "match": "rahm|joghurt|creme" },
@@ -710,6 +794,8 @@
   {
     "id": "eiersalat-brot", "title": "Eiersalat-Brot", "emoji": "🥪", "time": 15, "difficulty": "leicht", "servings": 2,
     "kcal": 410, "protein": 20, "carbs": 32, "fat": 22, "tags": ["vegetarisch", "schnell", "günstig"],
+    "imageUrl": "https://images.unsplash.com/photo-1733105658196-44b3c597bb41?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8ZWdnJTIwc2FsYWQlMjBzYW5kd2ljaHxlbnwwfDB8fHwxNzk3NDEzMTI1fDI&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Tadahiro Higuchi", "url": "https://unsplash.com/@tad_higuchi?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Eier", "amount": "4 Stk", "match": "eier" },
       { "name": "Joghurt oder Mayonnaise", "amount": "3 EL", "match": "joghurt|mayo" },
@@ -726,6 +812,8 @@
   {
     "id": "kartoffel-spinat-curry", "title": "Kartoffel-Spinat-Curry", "emoji": "🍛", "time": 30, "difficulty": "leicht", "servings": 3,
     "kcal": 430, "protein": 9, "carbs": 50, "fat": 21, "tags": ["vegetarisch", "vegan", "günstig", "Mealprep"],
+    "imageUrl": "https://images.unsplash.com/photo-1642821372787-a18060c5a982?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8cG90YXRvJTIwc3BpbmFjaCUyMGN1cnJ5fGVufDB8MHx8fDE3OTc0MTMxMjV8Mg&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Anil Sharma", "url": "https://unsplash.com/@anil_sharma_india?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Kartoffeln", "amount": "600 g", "match": "kartoffel|erdaepfel" },
       { "name": "Spinat", "amount": "200 g", "match": "spinat" },
@@ -743,6 +831,8 @@
   {
     "id": "pasta-mit-gemuese", "title": "Resteverwertungs-Gemüsepasta", "emoji": "🍝", "time": 20, "difficulty": "leicht", "servings": 2,
     "kcal": 520, "protein": 17, "carbs": 84, "fat": 13, "tags": ["vegetarisch", "schnell", "Resteverwertung", "günstig"],
+    "imageUrl": "https://images.unsplash.com/photo-1597131628347-c769fc631754?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8cGFzdGElMjB3aXRoJTIwdmVnZXRhYmxlc3xlbnwwfDB8fHwxNzk3NDEzMTI1fDI&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "ABHISHEK HAJARE", "url": "https://unsplash.com/@abhishek_hajare?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Nudeln", "amount": "200 g", "match": "nudel|pasta|penne|fusilli|spaghetti" },
       { "name": "Gemüse, das weg muss", "amount": "300 g", "match": "zucchini|paprika|brokkoli|karotte|champignon|spinat" },
@@ -759,6 +849,8 @@
   {
     "id": "haehnchen-salat", "title": "Hähnchen-Salat mit Joghurt-Dressing", "emoji": "🥗", "time": 20, "difficulty": "leicht", "servings": 2,
     "kcal": 380, "protein": 40, "carbs": 14, "fat": 17, "tags": ["High-Protein", "schnell"],
+    "imageUrl": "https://images.unsplash.com/photo-1599021419847-d8a7a6aba5b4?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8Z3JpbGxlZCUyMGNoaWNrZW4lMjBzYWxhZHxlbnwwfDB8fHwxNzk3NDEzMTI1fDI&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Frames For Your Heart", "url": "https://unsplash.com/@framesforyourheart?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Hühnerbrust", "amount": "300 g", "match": "huehn|haehnchen|huhn|chicken|pute" },
       { "name": "Blattsalat", "amount": "1 Kopf", "match": "salat" },
@@ -778,6 +870,8 @@
   {
     "id": "zoodles-thunfisch", "title": "Zucchininudeln mit Thunfisch-Tomatensauce", "emoji": "🥒", "time": 20, "difficulty": "leicht", "servings": 2,
     "kcal": 330, "protein": 30, "carbs": 16, "fat": 15, "tags": ["High-Protein", "schnell", "günstig"],
+    "imageUrl": "https://images.unsplash.com/photo-1632370360608-6d7f2a012dc7?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8enVjY2hpbmklMjBub29kbGVzfGVufDB8MHx8fDE3OTc0MTMxNDZ8Mg&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Bakd&Raw by Karolin Baitinger", "url": "https://unsplash.com/@bakdandraw?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Zucchini", "amount": "2 Stk", "match": "zucchini" },
       { "name": "Thunfisch (Dose)", "amount": "1 Dose", "match": "thunfisch|tuna" },
@@ -797,6 +891,8 @@
   {
     "id": "linsensalat-feta", "title": "Linsensalat mit Feta", "emoji": "🥗", "time": 25, "difficulty": "leicht", "servings": 2,
     "kcal": 420, "protein": 22, "carbs": 40, "fat": 18, "tags": ["vegetarisch", "Mealprep", "günstig"],
+    "imageUrl": "https://images.unsplash.com/photo-1589041611454-fd81bb39c3ba?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8bGVudGlsJTIwc2FsYWR8ZW58MHwwfHx8MTc5NzQxMzE0NXwy&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Rajesh Kavasseri", "url": "https://unsplash.com/@saveri?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Linsen (braun oder Beluga)", "amount": "150 g", "match": "linsen" },
       { "name": "Paprika", "amount": "1 Stk", "match": "paprika" },
@@ -816,6 +912,8 @@
   {
     "id": "lachs-bowl", "title": "Lachs-Bowl mit Reis, Gurke & Avocado", "emoji": "🍣", "time": 25, "difficulty": "leicht", "servings": 2,
     "kcal": 590, "protein": 35, "carbs": 55, "fat": 24, "tags": ["High-Protein"],
+    "imageUrl": "https://images.unsplash.com/photo-1604259597308-5321e8e4789c?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8c2FsbW9uJTIwcG9rZSUyMGJvd2x8ZW58MHwwfHx8MTc5NzQxMzE0NXwy&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Miu Sua", "url": "https://unsplash.com/@phanhfank?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Lachsfilet", "amount": "250 g", "match": "lachs" },
       { "name": "Reis (Sushi- oder Jasminreis)", "amount": "150 g", "match": "reis|jasmin|basmati" },
@@ -834,6 +932,8 @@
   {
     "id": "putenstreifen-salat", "title": "Putenstreifen auf Blattsalat", "emoji": "🥗", "time": 20, "difficulty": "leicht", "servings": 2,
     "kcal": 360, "protein": 38, "carbs": 10, "fat": 18, "tags": ["High-Protein", "schnell"],
+    "imageUrl": "https://images.unsplash.com/photo-1607532941433-304659e8198a?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8c2FsYWQlMjB3aXRoJTIwbWVhdCUyMHN0cmlwcyUyMG11c2hyb29tc3xlbnwwfDB8fHwxNzk3NDEzMTQ1fDI&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Tania Melnyczuk", "url": "https://unsplash.com/@alphabetania?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Putenbrust", "amount": "300 g", "match": "pute|truthahn|huehn|haehnchen" },
       { "name": "Blattsalat", "amount": "1 Kopf", "match": "salat" },
@@ -852,6 +952,8 @@
   {
     "id": "minestrone", "title": "Minestrone", "emoji": "🍲", "time": 40, "difficulty": "leicht", "servings": 4,
     "kcal": 320, "protein": 13, "carbs": 48, "fat": 8, "tags": ["vegetarisch", "Resteverwertung", "günstig", "Mealprep"],
+    "imageUrl": "https://images.unsplash.com/photo-1643786661490-966f1877effa?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8bWluZXN0cm9uZSUyMHNvdXB8ZW58MHwwfHx8MTc5NzQxMzE0NXwy&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Elena Leya", "url": "https://unsplash.com/@foodistika?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Karotten", "amount": "2 Stk", "match": "karotte|moehre" },
       { "name": "Zucchini", "amount": "1 Stk", "match": "zucchini" },
@@ -874,6 +976,8 @@
   {
     "id": "brokkolicremesuppe", "title": "Brokkolicremesuppe", "emoji": "🥦", "time": 25, "difficulty": "leicht", "servings": 2,
     "kcal": 260, "protein": 10, "carbs": 22, "fat": 14, "tags": ["vegetarisch", "schnell", "Resteverwertung"],
+    "imageUrl": "https://images.unsplash.com/photo-1613478881379-175a54184a27?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8YnJvY2NvbGklMjBjcmVhbSUyMHNvdXB8ZW58MHwwfHx8MTc5NzQxMzE2NXwy&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Aneta Pawlik", "url": "https://unsplash.com/@anetakpawlik?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Brokkoli", "amount": "1 Stk", "match": "brokkoli|broccoli" },
       { "name": "Kartoffel", "amount": "1 Stk", "match": "kartoffel|erdaepfel" },
@@ -892,6 +996,8 @@
   {
     "id": "kichererbsen-salat", "title": "Kichererbsen-Salat", "emoji": "🥙", "time": 15, "difficulty": "leicht", "servings": 2,
     "kcal": 410, "protein": 16, "carbs": 44, "fat": 18, "tags": ["vegan", "vegetarisch", "schnell", "Mealprep", "günstig"],
+    "imageUrl": "https://images.unsplash.com/photo-1688807450144-9d10de5eb913?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8Y2hpY2twZWElMjBzYWxhZHxlbnwwfDB8fHwxNzk3NDEzMTY1fDI&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Bakd&Raw by Karolin Baitinger", "url": "https://unsplash.com/@bakdandraw?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Kichererbsen (Dose)", "amount": "1 Dose", "match": "kichererbse" },
       { "name": "Tomaten", "amount": "2 Stk", "match": "tomate" },
@@ -911,6 +1017,8 @@
   {
     "id": "tofu-gemuese-pfanne", "title": "Tofu-Gemüse-Pfanne", "emoji": "🥡", "time": 25, "difficulty": "leicht", "servings": 2,
     "kcal": 420, "protein": 25, "carbs": 30, "fat": 22, "tags": ["vegan", "vegetarisch", "High-Protein", "schnell"],
+    "imageUrl": "https://images.unsplash.com/photo-1680173073730-852e0ec93bec?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8dG9mdSUyMHN0aXIlMjBmcnl8ZW58MHwwfHx8MTc5NzQxMzE2NXwy&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Aldino Hartan Putra", "url": "https://unsplash.com/@dinoseus?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Tofu natur", "amount": "200 g", "match": "tofu" },
       { "name": "Brokkoli", "amount": "1/2 Stk", "match": "brokkoli|broccoli" },
@@ -930,6 +1038,8 @@
   {
     "id": "erdnuss-bananen-shake", "title": "Erdnuss-Bananen-Shake", "emoji": "🥤", "time": 5, "difficulty": "leicht", "servings": 1,
     "kcal": 650, "protein": 30, "carbs": 72, "fat": 26, "tags": ["vegetarisch", "schnell", "High-Protein"],
+    "imageUrl": "https://images.unsplash.com/photo-1712056407284-c1eda76e7bcd?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8YmFuYW5hJTIwcGVhbnV0JTIwYnV0dGVyJTIwc21vb3RoaWV8ZW58MHwwfHx8MTc5NzQxMzE2NXwy&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Elena Leya", "url": "https://unsplash.com/@foodistika?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Banane", "amount": "1 Stk", "match": "banane" },
       { "name": "Milch", "amount": "300 ml", "match": "milch" },
@@ -945,6 +1055,8 @@
   {
     "id": "pesto-nudeln-huhn", "title": "Pesto-Nudeln mit Hähnchen", "emoji": "🍝", "time": 25, "difficulty": "leicht", "servings": 2,
     "kcal": 780, "protein": 48, "carbs": 80, "fat": 28, "tags": ["High-Protein", "schnell"],
+    "imageUrl": "https://images.unsplash.com/photo-1567608285969-48e4bbe0d399?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8Z3JlZW4lMjBwZXN0byUyMHBhc3RhJTIwY2hpY2tlbnxlbnwwfDB8fHwxNzk3NDEzMTgzfDI&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Victoria Aleksandrova", "url": "https://unsplash.com/@vicaleksa?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Nudeln", "amount": "200 g", "match": "nudel|pasta|penne|fusilli|spaghetti" },
       { "name": "Hühnerbrust", "amount": "250 g", "match": "huehn|haehnchen|huhn|chicken" },
@@ -963,6 +1075,8 @@
   {
     "id": "burrito-bowl", "title": "Burrito-Bowl mit Faschiertem", "emoji": "🌯", "time": 30, "difficulty": "leicht", "servings": 2,
     "kcal": 720, "protein": 42, "carbs": 70, "fat": 28, "tags": ["High-Protein", "Mealprep"],
+    "imageUrl": "https://images.unsplash.com/photo-1533606117812-0783e8e690f1?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8YnVycml0byUyMGJvd2x8ZW58MHwwfHx8MTc5NzQxMzE4M3wy&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Rosalind Chang", "url": "https://unsplash.com/@rosalindjchang?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Faschiertes (Rind)", "amount": "250 g", "match": "faschiert|hack|rind" },
       { "name": "Reis", "amount": "150 g", "match": "reis|basmati|jasmin" },
@@ -982,6 +1096,8 @@
   {
     "id": "rindsgulasch", "title": "Rindsgulasch mit Semmel", "emoji": "🍖", "time": 150, "difficulty": "mittel", "servings": 4,
     "kcal": 650, "protein": 40, "carbs": 38, "fat": 34, "tags": ["Familie", "Mealprep"],
+    "imageUrl": "https://images.unsplash.com/photo-1591386767153-987783380885?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8Z291bGFzaCUyMHN0ZXd8ZW58MHwwfHx8MTc5NzQxMzIwMnwy&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Artur Kornakov", "url": "https://unsplash.com/@arturkornakov?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Rindfleisch (Wadschinken)", "amount": "800 g", "match": "rind|gulasch" },
       { "name": "Zwiebeln", "amount": "800 g", "match": "zwiebel" },
@@ -1000,6 +1116,8 @@
   {
     "id": "lasagne", "title": "Lasagne", "emoji": "🍝", "time": 75, "difficulty": "mittel", "servings": 4,
     "kcal": 720, "protein": 36, "carbs": 60, "fat": 36, "tags": ["Familie", "Mealprep"],
+    "imageUrl": "https://images.unsplash.com/photo-1709429790175-b02bb1b19207?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8bGFzYWduYXxlbnwwfDB8fHwxNzk3NDEzMTgzfDI&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Emanuel Ekström", "url": "https://unsplash.com/@emanuelekstrom?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Lasagneblätter", "amount": "250 g", "match": "lasagne|nudel" },
       { "name": "Faschiertes", "amount": "400 g", "match": "faschiert|hack" },
@@ -1021,6 +1139,8 @@
   {
     "id": "lachs-sahne-nudeln", "title": "Lachs-Sahne-Nudeln", "emoji": "🍝", "time": 20, "difficulty": "leicht", "servings": 2,
     "kcal": 760, "protein": 36, "carbs": 78, "fat": 34, "tags": ["schnell"],
+    "imageUrl": "https://images.unsplash.com/photo-1693820206774-d4a769355142?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8c2FsbW9uJTIwY3JlYW0lMjBwYXN0YXxlbnwwfDB8fHwxNzk3NDEzMTgzfDI&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Imad 786", "url": "https://unsplash.com/@imad8321?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Bandnudeln", "amount": "200 g", "match": "nudel|pasta|tagliatelle" },
       { "name": "Lachsfilet", "amount": "200 g", "match": "lachs" },
@@ -1040,6 +1160,8 @@
   {
     "id": "erdnuss-porridge", "title": "Erdnussbutter-Porridge", "emoji": "🥣", "time": 10, "difficulty": "leicht", "servings": 1,
     "kcal": 560, "protein": 22, "carbs": 62, "fat": 24, "tags": ["vegetarisch", "schnell"],
+    "imageUrl": "https://images.unsplash.com/photo-1598259298632-e785684cfa90?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8b2F0bWVhbCUyMGJhbmFuYSUyMHBlYW51dCUyMGJ1dHRlcnxlbnwwfDB8fHwxNzk3NDEzMjAyfDI&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Yente Van Eynde", "url": "https://unsplash.com/@yente95?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Haferflocken", "amount": "70 g", "match": "hafer|oats|porridge" },
       { "name": "Milch", "amount": "250 ml", "match": "milch" },
@@ -1056,6 +1178,8 @@
   {
     "id": "thai-curry-huhn", "title": "Rotes Thai-Curry mit Hähnchen", "emoji": "🍛", "time": 30, "difficulty": "leicht", "servings": 2,
     "kcal": 640, "protein": 38, "carbs": 58, "fat": 28, "tags": ["High-Protein"],
+    "imageUrl": "https://images.unsplash.com/photo-1455619452474-d2be8b1e70cd?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8dGhhaSUyMHJlZCUyMGN1cnJ5JTIwY2hpY2tlbnxlbnwwfDB8fHwxNzk3NDEzMjAyfDI&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "emy", "url": "https://unsplash.com/@emysong_?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Hühnerbrust", "amount": "300 g", "match": "huehn|haehnchen|huhn|chicken" },
       { "name": "Kokosmilch", "amount": "400 ml", "match": "kokos" },
@@ -1075,6 +1199,8 @@
   {
     "id": "krautfleckerl", "title": "Krautfleckerl", "emoji": "🥬", "time": 40, "difficulty": "leicht", "servings": 4,
     "kcal": 520, "protein": 14, "carbs": 76, "fat": 18, "tags": ["vegetarisch", "günstig", "Familie"],
+    "imageUrl": "https://images.unsplash.com/photo-1634864572865-1cf8ff8bd23d?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8Y2FiYmFnZSUyMG5vb2RsZXN8ZW58MHwwfHx8MTc5NzQxMzIwMnwy&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Focused on You", "url": "https://unsplash.com/@focusedonyou?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Fleckerl", "amount": "400 g", "match": "fleckerl|nudel" },
       { "name": "Weißkraut", "amount": "1/2 Kopf", "match": "kraut|kohl" },
@@ -1091,6 +1217,8 @@
   {
     "id": "erdaepfelgulasch", "title": "Erdäpfelgulasch", "emoji": "🥔", "time": 40, "difficulty": "leicht", "servings": 4,
     "kcal": 480, "protein": 16, "carbs": 52, "fat": 22, "tags": ["günstig", "Familie", "Resteverwertung"],
+    "imageUrl": "https://images.unsplash.com/photo-1528451635828-f28cd48439a7?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8cG90YXRvJTIwc3RldyUyMHBhcHJpa2F8ZW58MHwwfHx8MTc5NzQxMzIwMnwy&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Светлана Хуснутдинова", "url": "https://unsplash.com/@danzadelume?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Erdäpfel (speckig)", "amount": "1 kg", "match": "kartoffel|erdaepfel" },
       { "name": "Zwiebeln", "amount": "2 Stk", "match": "zwiebel" },
@@ -1109,6 +1237,8 @@
   {
     "id": "spinatknoedel", "title": "Spinatknödel mit brauner Butter", "emoji": "🥟", "time": 45, "difficulty": "mittel", "servings": 4,
     "kcal": 560, "protein": 22, "carbs": 54, "fat": 28, "tags": ["vegetarisch", "Resteverwertung"],
+    "imageUrl": "https://images.unsplash.com/photo-1589047133531-570405874c6a?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8c3BpbmFjaCUyMGR1bXBsaW5nc3xlbnwwfDB8fHwxNzk3NDEzMjc5fDI&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Matthieu Joannon", "url": "https://unsplash.com/@matt_j?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Altbackene Semmeln (Knödelbrot)", "amount": "250 g", "match": "semmel|brot|knoedel" },
       { "name": "Spinat", "amount": "250 g", "match": "spinat" },
@@ -1129,6 +1259,8 @@
   {
     "id": "palatschinken", "title": "Palatschinken mit Marmelade", "emoji": "🥞", "time": 25, "difficulty": "leicht", "servings": 2,
     "kcal": 450, "protein": 17, "carbs": 60, "fat": 15, "tags": ["vegetarisch", "günstig", "Familie", "schnell"],
+    "imageUrl": "https://images.unsplash.com/photo-1569172130087-a80ca96131c0?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8Y3JlcGVzJTIwd2l0aCUyMGphbXxlbnwwfDB8fHwxNzk3NDEzMjIyfDI&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Elena Mozhvilo", "url": "https://unsplash.com/@miracleday?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Mehl", "amount": "125 g", "match": "mehl" },
       { "name": "Milch", "amount": "250 ml", "match": "milch" },
@@ -1146,6 +1278,8 @@
   {
     "id": "frittatensuppe", "title": "Frittatensuppe", "emoji": "🍜", "time": 25, "difficulty": "leicht", "servings": 4,
     "kcal": 330, "protein": 14, "carbs": 28, "fat": 18, "tags": ["Resteverwertung", "Familie", "günstig"],
+    "imageUrl": "https://images.unsplash.com/photo-1612108438004-257c47560118?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8Y2xlYXIlMjBicm90aCUyMHNvdXAlMjBjaGl2ZXN8ZW58MHwwfHx8MTc5NzQxMzIyMnwy&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Jametlene Reskp", "url": "https://unsplash.com/@reskp?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Mehl", "amount": "100 g", "match": "mehl" },
       { "name": "Milch", "amount": "200 ml", "match": "milch" },
@@ -1163,6 +1297,8 @@
   {
     "id": "erdaepfelgratin", "title": "Erdäpfelgratin", "emoji": "🥔", "time": 60, "difficulty": "leicht", "servings": 4,
     "kcal": 480, "protein": 14, "carbs": 42, "fat": 28, "tags": ["vegetarisch", "Familie"],
+    "imageUrl": "https://images.unsplash.com/photo-1609183228849-82726e169ca7?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8Z3JhdGluJTIwZGF1cGhpbm9pc3xlbnwwfDB8fHwxNzk3NDEzMjM3fDI&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Tomoyo S", "url": "https://unsplash.com/@lifetofood?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Erdäpfel (festkochend)", "amount": "1 kg", "match": "kartoffel|erdaepfel" },
       { "name": "Schlagobers", "amount": "200 ml", "match": "obers|sahne|rahm" },
@@ -1181,6 +1317,8 @@
   {
     "id": "gemuese-ramen", "title": "Schnelle Gemüse-Ramen mit Ei", "emoji": "🍜", "time": 15, "difficulty": "leicht", "servings": 2,
     "kcal": 520, "protein": 20, "carbs": 70, "fat": 16, "tags": ["vegetarisch", "schnell", "günstig", "Resteverwertung"],
+    "imageUrl": "https://images.unsplash.com/photo-1614563637806-1d0e645e0940?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8cmFtZW4lMjBlZ2d8ZW58MHwwfHx8MTc5NzQxMzIyMnwy&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Susann Schuster", "url": "https://unsplash.com/@susannschuster?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Ramen- oder Mie-Nudeln", "amount": "2 Pkg", "match": "ramen|nudel" },
       { "name": "Eier", "amount": "2 Stk", "match": "eier" },
@@ -1199,6 +1337,8 @@
   {
     "id": "pizza-toast", "title": "Pizza-Toast", "emoji": "🍕", "time": 15, "difficulty": "leicht", "servings": 2,
     "kcal": 450, "protein": 22, "carbs": 40, "fat": 22, "tags": ["schnell", "günstig", "Resteverwertung", "Familie"],
+    "imageUrl": "https://images.unsplash.com/photo-1643473806845-485d1f11688c?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8dG9hc3QlMjB3aXRoJTIwbWVsdGVkJTIwY2hlZXNlfGVufDB8MHx8fDE3OTc0MTMyMzh8Mg&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Masha Rayt", "url": "https://unsplash.com/@natadunai?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Toastbrot", "amount": "4 Scheiben", "match": "toast|brot" },
       { "name": "Passierte Tomaten", "amount": "4 EL", "match": "tomate|passata|passiert" },
@@ -1216,6 +1356,8 @@
   {
     "id": "couscous-salat", "title": "Couscous-Salat", "emoji": "🥗", "time": 15, "difficulty": "leicht", "servings": 2,
     "kcal": 430, "protein": 12, "carbs": 62, "fat": 14, "tags": ["vegan", "vegetarisch", "schnell", "Mealprep", "günstig"],
+    "imageUrl": "https://images.unsplash.com/photo-1673960802455-ec189a6207e5?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8Y291c2NvdXMlMjBzYWxhZHxlbnwwfDB8fHwxNzk3NDEzMjM4fDI&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Sandie Clarke", "url": "https://unsplash.com/@honeypoppet?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Couscous", "amount": "150 g", "match": "couscous|bulgur" },
       { "name": "Tomaten", "amount": "2 Stk", "match": "tomate" },
@@ -1234,6 +1376,8 @@
   {
     "id": "gnocchi-pfanne", "title": "Gnocchi-Pfanne mit Tomaten & Mozzarella", "emoji": "🍅", "time": 15, "difficulty": "leicht", "servings": 2,
     "kcal": 560, "protein": 20, "carbs": 70, "fat": 22, "tags": ["vegetarisch", "schnell"],
+    "imageUrl": "https://images.unsplash.com/photo-1616170687910-2edb17b633d5?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8Z25vY2NoaSUyMHRvbWF0b3xlbnwwfDB8fHwxNzk3NDEzMjM4fDI&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "micheile henderson", "url": "https://unsplash.com/@micheile?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Gnocchi (Kühlregal)", "amount": "500 g", "match": "gnocchi" },
       { "name": "Cherrytomaten", "amount": "250 g", "match": "tomate" },
@@ -1251,6 +1395,8 @@
   {
     "id": "avocado-ei-toast", "title": "Avocado-Toast mit Ei", "emoji": "🥑", "time": 10, "difficulty": "leicht", "servings": 1,
     "kcal": 420, "protein": 18, "carbs": 30, "fat": 26, "tags": ["vegetarisch", "schnell"],
+    "imageUrl": "https://images.unsplash.com/photo-1613769049987-b31b641f25b1?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8YXZvY2FkbyUyMHRvYXN0JTIwZWdnfGVufDB8MHx8fDE3OTc0MTMyNjF8Mg&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "David B Townsend", "url": "https://unsplash.com/@dbtownsend?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Vollkornbrot", "amount": "2 Scheiben", "match": "brot|toast" },
       { "name": "Avocado", "amount": "1/2 Stk", "match": "avocado" },
@@ -1267,6 +1413,8 @@
   {
     "id": "bratkartoffeln-spiegelei", "title": "Bratkartoffeln mit Spiegelei", "emoji": "🍳", "time": 25, "difficulty": "leicht", "servings": 2,
     "kcal": 520, "protein": 20, "carbs": 46, "fat": 28, "tags": ["vegetarisch", "günstig", "Resteverwertung"],
+    "imageUrl": "https://images.unsplash.com/photo-1683990049119-44154297338f?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8ZnJpZWQlMjBwb3RhdG9lcyUyMGZyaWVkJTIwZWdnfGVufDB8MHx8fDE3OTc0MTMyNjF8Mg&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Natalia Gusakova", "url": "https://unsplash.com/@nataliaraylenegusakova?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Gekochte Erdäpfel (vom Vortag)", "amount": "600 g", "match": "kartoffel|erdaepfel" },
       { "name": "Zwiebel", "amount": "1 Stk", "match": "zwiebel" },
@@ -1283,6 +1431,8 @@
   {
     "id": "gefuellte-suesskartoffel", "title": "Gefüllte Süßkartoffel mit Bohnen", "emoji": "🍠", "time": 50, "difficulty": "leicht", "servings": 2,
     "kcal": 480, "protein": 15, "carbs": 80, "fat": 10, "tags": ["vegan", "vegetarisch", "günstig"],
+    "imageUrl": "https://images.unsplash.com/photo-1596097634767-4188de39715f?ixid=M3wxMDE3MjIwfDB8MXxzZWFyY2h8MXx8YmFrZWQlMjBzd2VldCUyMHBvdGF0byUyMGJlYW5zfGVufDB8MHx8fDE3OTc0MTMyNzl8Mg&ixlib=rb-4.1.0",
+    "imageCredit": { "name": "Louis Hansel", "url": "https://unsplash.com/@louishansel?utm_source=fridgeiq&utm_medium=referral" },
     "ingredients": [
       { "name": "Süßkartoffeln", "amount": "2 Stk", "match": "suesskartoffel" },
       { "name": "Schwarze Bohnen oder Kidneybohnen (Dose)", "amount": "1 Dose", "match": "bohnen|kidney" },

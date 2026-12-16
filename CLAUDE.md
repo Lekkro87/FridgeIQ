@@ -65,7 +65,7 @@ Zielgruppe: junge Erwachsene, Familien, Studierende/WGs. Personas: Marlene Fink 
 - iPhone: Safari und die installierte App speichern getrennt, deshalb Code auch zum Eintippen (Einstellungen → „Einladungscode eingeben“).
 
 ## Rezepte
-Optional `imageUrl` (Unsplash-Adresse, wird per `sizedImage` passend verkleinert und offline zwischengespeichert) und `imageCredit` (Fotograf + Profil-Link, Pflicht bei Unsplash, Anzeige „Foto: … auf Unsplash“ im Rezept).
+Alle eingebauten Rezepte haben `imageUrl` (Unsplash-Adresse mit `ixid`, wird per `sizedImage` passend verkleinert und offline zwischengespeichert; neue Fotos über den Unsplash-Connector suchen) und `imageCredit` (Fotograf + Profil-Link, Pflicht bei Unsplash, Anzeige „Foto: … auf Unsplash“ im Rezept).
 
 Passend zum Ziel (`fitsGoal` in nutritionGoal.ts, Mahlzeit = Tagesziel / 3, Eiweißanteil = 4 × Eiweiß / kcal): abnehmen 35–105 % einer Mahlzeit und ≥ 20 % Eiweiß; zunehmen ≥ min(80 % einer Mahlzeit, 600 kcal) und ≥ 18 % Eiweiß; halten 60–130 % einer Mahlzeit und ≥ 12 % Eiweiß. Anzeige: Filter „Mein Ziel“ (`/rezepte?filter=ziel`), Abschnitt auf der Startseite, im Rezept „x % deines Tagesziels“.
 
@@ -87,6 +87,6 @@ Stil wie eine echte iPhone-App (Apple-Listen), bewusst **nicht** verspielt: kein
 
 ## Phasenplan
 - **Phase 1 – MVP ✅**: Onboarding, Dashboard, Scannen (Kamera, manuell, Frisch-Schnellauswahl, Suche), Inventar mit Ampel, Rezepte (Vorschläge, Filter, Detail, Gekocht!, fehlende Zutaten), Einkaufsliste (Gruppen, Übernahme in Kühlschrank, „Du hast noch …“), Einstellungen (Demo-Daten, Backup, Installationshinweis), PWA.
-- **Erweiterungen (Wunsch des Nutzers)**: iOS-Redesign ✅, Portionen +/− im Rezept (`src/lib/portions.ts`) ✅, „Alles eingekauft“ in der Einkaufsliste ✅, gemeinsamer WG-Vorrat (Supabase, Einladungslink/-code, Besitzer pro Produkt, jeder darf alles verbrauchen) ✅. Rezept-Import (Link zu Rezeptseite/TikTok oder Text, ohne KI) ✅. Startseite mit grünem Dashboard-Kopf ✅. Konto mit E-Mail und Passwort, Startfragen (warum, Empfehlung, Ernährungsziel) und Kalorienziel ✅. 75 Rezepte, Rezeptideen passend zum Ziel ✅. Nährwerte für frische Lebensmittel (USDA) ✅. Rezeptfotos von Unsplash: Anzeige fertig, Fotos fehlen noch (Unsplash-Verbindung). Später: Aktionen/Rabatte (z. B. Billa −5 % auf Milch).
+- **Erweiterungen (Wunsch des Nutzers)**: iOS-Redesign ✅, Portionen +/− im Rezept (`src/lib/portions.ts`) ✅, „Alles eingekauft“ in der Einkaufsliste ✅, gemeinsamer WG-Vorrat (Supabase, Einladungslink/-code, Besitzer pro Produkt, jeder darf alles verbrauchen) ✅. Rezept-Import (Link zu Rezeptseite/TikTok oder Text, ohne KI) ✅. Startseite mit grünem Dashboard-Kopf ✅. Konto mit E-Mail und Passwort, Startfragen (warum, Empfehlung, Ernährungsziel) und Kalorienziel ✅. 75 Rezepte, Rezeptideen passend zum Ziel ✅. Nährwerte für frische Lebensmittel (USDA) ✅. Rezeptfotos von Unsplash für alle 75 Rezepte (mit Fotograf) ✅. Später: Aktionen/Rabatte (z. B. Billa −5 % auf Milch).
 - **Phase 2**: Kalorien-Tagebuch, Ernährungsprofil (Mifflin-St-Jeor, Sicherheitsgrenzen 1.500/1.200 kcal, max. 0,5–0,75 kg/Woche, neutrale Sprache), Wochenplan-Generator, Statistik & Rettungs-Punkte.
 - **Phase 3 (nur nach Rückfrage)**: KI-Kühlschrankfoto & KI-Rezepte (Vercel Function + Claude API, Key nur als Env-Variable), Push-Benachrichtigungen, Demo-Screens (Bestellen, Rabatte, FridgeIQ Pro).
