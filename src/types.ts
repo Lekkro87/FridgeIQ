@@ -32,8 +32,9 @@ export interface Item {
   quantity: number
   unit: string
   location: Location
-  expiryDate: string // YYYY-MM-DD
+  expiryDate: string // YYYY-MM-DD (MHD bzw. geschätzt)
   addedAt: string // ISO-Zeitstempel
+  boughtAt?: string // Kaufdatum YYYY-MM-DD (fehlt bei älteren Einträgen: addedAt)
   price: number // geschätzter Preis in €
   nutrition?: Nutrition
   /** woher die Nährwerte stammen, z. B. „Open Food Facts: Eistee Pfirsich (Spar)“ */

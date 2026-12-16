@@ -1,7 +1,10 @@
 import { db } from '../db/db'
 import type { ReceiptRecord, ScannedReceipt } from '../types'
+import { todayISO } from './date'
 import { searchOnline } from './foodSearch'
+import { addToExisting } from './items'
 import { lineToItem, pickProduct, productSource, type ReviewLine } from './receiptParse'
+import { receiptBoughtAt } from './stock'
 import { insertItems } from './store'
 import { supabase } from './supabase'
 
@@ -78,7 +81,14 @@ export function findReceipt(hash: string): Promise<ReceiptRecord | undefined> {
 export async function saveReceipt(receipt: ScannedReceipt, hash: string, lines: ReviewLine[]): Promise<number> {
   const now = new Date().toISOString()
   const chosen = lines.filter((l) => l.include && l.name.trim() && l.quantity > 0)
-  if (chosen.length) await insertItems(chosen.map((l) => lineToItem(l, now)))
+  const bought = receiptBoughtAt(receipt.date, todayISO())
+  // Zum vorhandenen Produkt dazuzählen oder als neue Zeile anlegen
+  const fresh: ReviewLine[] = []
+  for (const l of chosen) {
+    if (l.merge && l.mergeId != null && await addToExisting(l.mergeId, { ...l, boughtAt: bought })) continue
+    fresh.push(l)
+  }
+  if (fresh.length) await insertItems(fresh.map((l) => lineToItem(l, now, bought)))
   await db.receipts.add({
     hash,
     store: receipt.store ?? undefined,

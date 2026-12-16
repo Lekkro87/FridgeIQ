@@ -18,5 +18,5 @@ export function ItemRow({ item, onClick, showLocation = true, owner }: {
 }
 
 export function formatQty(item: Pick<Item, 'quantity' | 'unit'>) {
-  return `${String(item.quantity).replace('.', ',')} ${item.unit}`
+  return `${String(Math.round(item.quantity * 1000) / 1000).replace('.', ',')} ${item.unit}`
 }

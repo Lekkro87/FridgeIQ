@@ -11,12 +11,12 @@ import { addDays, formatDate, formatEuro, todayISO } from '../lib/date'
 import { useActiveItems, useSettings } from '../lib/hooks'
 import { findReceipt, lookupNutrition, saveReceipt, scanReceipt } from '../lib/receipt'
 import { formatQuantity, receiptHash, toReviewLines, type ReviewLine } from '../lib/receiptParse'
+import { receiptBoughtAt, UNITS } from '../lib/stock'
 import type { CategoryKey, Location, ReceiptRecord, ScannedReceipt } from '../types'
 
 // „Rechnung scannen“ (/rechnung): Foto oder PDF → Claude liest die Positionen →
 // Prüfliste zum Ändern und Abwählen → erst nach „In den Vorrat“ wird gespeichert.
 
-const UNITS = ['Stk', 'Pkg', 'g', 'kg', 'ml', 'l']
 const parseNum = (v: string) => parseFloat(v.replace(',', '.'))
 /** Nährwerte gelten pro 100 ml bei Flüssigem, sonst pro 100 g */
 const baseOf = (unit: string) => (unit === 'ml' || unit === 'l' ? 'ml' : 'g')
@@ -52,7 +52,7 @@ export default function Receipt() {
       const h = receiptHash(r)
       const dup = await findReceipt(h)
       // Lebensmittel ohne Nährwerte werden danach online gesucht
-      const review = toReviewLines(r, stock ?? [], todayISO())
+      const review = toReviewLines(r, stock ?? [], receiptBoughtAt(r.date, todayISO()))
         .map((l) => (l.food && !l.nutrition ? { ...l, nutritionStatus: 'suchen' as const } : l))
       // Schon eingelesen: erstmal nichts anhaken, damit nichts doppelt im Vorrat landet
       setLines(dup ? review.map((l) => ({ ...l, include: false })) : review)
@@ -156,7 +156,11 @@ export default function Receipt() {
                             : l.nutritionStatus === 'suchen' ? ' · Nährwerte werden gesucht …' : ''}
                         </span>
                       )}
-                      {l.inStock && <span className="block truncate text-[13px] leading-snug text-amber">Schon im Vorrat: {l.inStock}</span>}
+                      {l.inStock && (
+                        <span className="block truncate text-[13px] leading-snug text-amber">
+                          Schon im Vorrat: {l.inStock}{l.mergeId != null && (l.merge ? ' · wird dazugezählt' : ' · neue Zeile')}
+                        </span>
+                      )}
                     </span>
                   </button>
                 </div>
@@ -274,6 +278,13 @@ function LineSheet({ line, onChange, onClose }: { line: ReviewLine; onChange: (p
         <Field label="In den Vorrat">
           <button type="button" onClick={() => onChange({ include: !line.include })} aria-label="In den Vorrat"><CheckCircle checked={line.include} /></button>
         </Field>
+        {line.mergeId != null && (
+          <Field label="Zur Menge im Vorrat dazu">
+            <button type="button" onClick={() => onChange({ merge: !line.merge })} aria-label="Zur Menge im Vorrat dazuzählen">
+              <CheckCircle checked={!!line.merge} />
+            </button>
+          </Field>
+        )}
         <Field label="Marke">
           <input defaultValue={line.brand ?? ''} placeholder="–" onChange={(e) => onChange({ brand: e.target.value })}
             className="w-40 rounded-[9px] bg-fill px-3 py-1.5 text-right text-[16px] outline-none" />
@@ -296,7 +307,7 @@ function LineSheet({ line, onChange, onClose }: { line: ReviewLine; onChange: (p
             {CATEGORY_KEYS.map((c) => <option key={c} value={c}>{CATEGORIES[c].label}</option>)}
           </select>
         </Field>
-        <Field label="Haltbar bis">
+        <Field label="Haltbar bis (MHD)">
           <label className="relative rounded-[9px] bg-fill px-3 py-1.5 text-[16px] font-medium">
             {formatDate(line.expiryDate)}
             <input type="date" value={line.expiryDate} onChange={(e) => e.target.value && onChange({ expiryDate: e.target.value })}

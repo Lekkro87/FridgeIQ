@@ -6,7 +6,8 @@ import { CATEGORIES, CATEGORY_KEYS, categoryFromTags, LOCATIONS } from '../data/
 import { findFreshFood } from '../data/freshFoods'
 import { addDays, daysUntil, formatShort, plural, todayISO } from '../lib/date'
 import { useActiveItems, useShopping } from '../lib/hooks'
-import { addItem } from '../lib/items'
+import { addItem, addToExisting } from '../lib/items'
+import { findSame, mergeByDefault } from '../lib/stock'
 import { deleteShopping, insertShopping, updateShopping } from '../lib/store'
 import { normalize } from '../lib/recipeMatch'
 import type { Item, ShoppingEntry } from '../types'
@@ -65,15 +66,18 @@ export default function Shopping() {
     setDoneOpen(true)
   }
 
-  // Alle ausgewählten Einträge auf einmal in den Vorrat legen (mit geschätztem Ablaufdatum)
+  // Alle ausgewählten Einträge auf einmal in den Vorrat legen (mit geschätztem Ablaufdatum).
+  // Lange Haltbares, das schon da ist (Nudeln, Konserven …), wird zur vorhandenen Menge dazugezählt.
   const moveToFridge = async () => {
     const chosen = entries.filter((e) => picked.has(e.id!))
     for (const e of chosen) {
       const g = guess(e)
-      await addItem({
+      const item = {
         name: e.name, emoji: g.emoji, category: e.category, quantity: g.quantity, unit: g.unit,
         location: g.location, expiryDate: addDays(todayISO(), g.days), price: g.price,
-      })
+      }
+      const same = mergeByDefault(e.category) ? findSame(items, item) : undefined
+      if (!(same?.id != null && await addToExisting(same.id, item))) await addItem(item)
     }
     await deleteShopping(chosen.map((e) => e.id!))
     setDoneOpen(false)

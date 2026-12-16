@@ -1,12 +1,43 @@
-import { getSettings } from '../db/db'
+import { db, getSettings } from '../db/db'
 import type { Item } from '../types'
 import { daysUntil, startOfWeekISO, todayISO } from './date'
-import { insertItems, updateItem } from './store'
+import { convert, mergeAmount } from './stock'
+import { deleteItems, insertItems, updateItem } from './store'
 
 // Aktionen rund ums Inventar
 
 export async function addItem(item: Omit<Item, 'id' | 'addedAt' | 'status'>) {
-  await insertItems([{ ...item, addedAt: new Date().toISOString(), status: 'aktiv' }])
+  await insertItems([{ boughtAt: todayISO(), ...item, addedAt: new Date().toISOString(), status: 'aktiv' }])
+}
+
+/**
+ * Nachgekaufte Menge zum vorhandenen Produkt dazuzählen (500 g + 1 kg = 1500 g).
+ * Es bleibt das frühere Ablaufdatum. Gibt false zurück, wenn es nicht passt
+ * (Produkt nicht mehr da, anderer Lagerort, Einheit nicht umrechenbar), dann als neue Zeile speichern.
+ */
+export async function addToExisting(id: number, add: Pick<Item, 'quantity' | 'unit' | 'expiryDate' | 'location'> & { boughtAt?: string; price?: number | null }) {
+  const existing = await db.items.get(id)
+  if (!existing || existing.status !== 'aktiv' || existing.location !== add.location) return false
+  if (convert(add.quantity, add.unit, existing.unit) === undefined) return false
+  await updateItem(id, {
+    ...mergeAmount(existing, add),
+    boughtAt: add.boughtAt ?? todayISO(),
+    price: +(existing.price + (add.price ?? 0)).toFixed(2),
+  })
+  return true
+}
+
+/** Falsch eingetragen: ganz löschen (zählt nicht als weggeworfen). Gibt den Eintrag zum Rückgängigmachen zurück. */
+export async function deleteItem(id: number) {
+  const item = await db.items.get(id)
+  await deleteItems([id])
+  return item
+}
+
+/** Gelöschten Eintrag wiederherstellen (gleiche ID, damit es in der WG wieder auftaucht) */
+export async function restoreItem(item: Item) {
+  const { id: _id, ...rest } = item
+  await insertItems([rest])
 }
 
 /** Verbraucht – zählt als „gerettet“, wenn es vor/am Ablaufdatum passiert. In der WG merken wir, wer. */

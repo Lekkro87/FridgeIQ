@@ -40,6 +40,13 @@ export async function updateItem(id: number, patch: Partial<Item>) {
   await queue('items', [(await db.items.get(id))?.uid])
 }
 
+/** Einträge ganz löschen (in der WG als gelöscht markiert) */
+export async function deleteItems(ids: number[]) {
+  const rows = await db.items.bulkGet(ids)
+  await db.items.bulkDelete(ids)
+  await queue('items', rows.map((r) => r?.uid))
+}
+
 // ---------- Einkaufsliste ----------
 
 export async function insertShopping(entries: Omit<ShoppingEntry, 'id'>[]) {

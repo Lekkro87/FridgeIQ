@@ -2,6 +2,7 @@ import { CATEGORIES } from '../data/categories.ts'
 import { FRESH_FOODS, FRESH_NUTRITION, NUTRITION_SOURCE, findFreshFood } from '../data/freshFoods.ts'
 import type { CategoryKey, Food, Item, Location, Nutrition, ScannedReceipt } from '../types'
 import { addDays } from './date.ts'
+import { findSame, mergeByDefault, normName, type StockItem } from './stock.ts'
 
 // Rechenregeln für „Rechnung scannen“: Positionen den Lebensmitteln der App zuordnen,
 // doppelte Zeilen zusammenfassen und erkennen, ob es schon im Vorrat ist.
@@ -28,6 +29,9 @@ export interface ReviewLine {
   food: boolean
   /** gleiches Lebensmittel ist schon im Vorrat, z. B. „1 l“ */
   inStock?: string
+  /** dazu passendes Produkt im Vorrat (gleicher Ort, Einheit umrechenbar) und ob die Menge dazugezählt wird */
+  mergeId?: number
+  merge?: boolean
   /** Nährwerte pro 100 g/ml: frisches Lebensmittel (USDA) oder Vorschlag aus Open Food Facts */
   nutrition?: Nutrition
   nutritionSource?: string
@@ -35,12 +39,7 @@ export interface ReviewLine {
   nutritionStatus?: 'suchen' | 'keine'
 }
 
-/** Vergleichsform eines Namens: klein, ohne Umlaute und Sonderzeichen */
-export function normName(name: string): string {
-  return name.toLowerCase()
-    .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
-    .replace(/[^a-z0-9]/g, '')
-}
+export { normName }
 
 const round = (n: number) => Math.round(n * 1000) / 1000
 
@@ -92,7 +91,8 @@ export function formatQuantity(quantity: number, unit: string): string {
 }
 
 /** Positionen des Belegs → Zeilen der Prüfliste (gleiche Produkte zusammengefasst) */
-export function toReviewLines(receipt: ScannedReceipt, stock: Pick<Item, 'name' | 'quantity' | 'unit'>[], today: string): ReviewLine[] {
+/** `bought` = Kaufdatum, ab dem die Haltbarkeit geschätzt wird */
+export function toReviewLines(receipt: ScannedReceipt, stock: StockItem[], bought: string): ReviewLine[] {
   const lines = new Map<string, ReviewLine>()
   for (const item of receipt.items) {
     // Frisches Lebensmittel der App nur nehmen, wenn auch die Kategorie passt
@@ -130,17 +130,23 @@ export function toReviewLines(receipt: ScannedReceipt, stock: Pick<Item, 'name' 
       quantity: round(quantity),
       unit,
       price: item.price,
-      expiryDate: addDays(today, match?.days ?? cat.days),
+      expiryDate: addDays(bought, match?.days ?? cat.days),
       location: match?.location ?? cat.location,
       food: item.food,
       ...(nutrition ? { nutrition, nutritionSource: NUTRITION_SOURCE } : {}),
     })
   }
 
-  // Schon im Vorrat? (nur Hinweis, gespeichert wird trotzdem als neuer Einkauf)
+  // Schon im Vorrat? Hinweis, und bei passender Einheit am selben Ort: Menge dazuzählen anbieten
+  // (lange Haltbares standardmäßig ja, Frisches als eigene Zeile mit eigenem Ablaufdatum)
   for (const line of lines.values()) {
     const same = stock.filter((s) => normName(s.name) === normName(line.name))
     if (same.length) line.inStock = same.map((s) => formatQuantity(s.quantity, s.unit)).join(' + ')
+    const target = findSame(stock, line)
+    if (target?.id != null) {
+      line.mergeId = target.id
+      line.merge = mergeByDefault(line.category)
+    }
   }
   return [...lines.values()]
 }
@@ -157,7 +163,7 @@ export function receiptHash(receipt: ScannedReceipt): string {
 }
 
 /** Item für den Vorrat aus einer bestätigten Zeile */
-export function lineToItem(line: ReviewLine, now: string): Omit<Item, 'id'> {
+export function lineToItem(line: ReviewLine, now: string, boughtAt?: string): Omit<Item, 'id'> {
   return {
     name: line.name.trim(),
     ...(line.brand?.trim() ? { brand: line.brand.trim() } : {}),
@@ -168,6 +174,7 @@ export function lineToItem(line: ReviewLine, now: string): Omit<Item, 'id'> {
     location: line.location,
     expiryDate: line.expiryDate,
     addedAt: now,
+    boughtAt: boughtAt ?? now.slice(0, 10),
     // echter Preis vom Beleg, sonst Schätzwert der Kategorie
     price: line.price != null && line.price >= 0 ? line.price : CATEGORIES[line.category].price,
     status: 'aktiv',

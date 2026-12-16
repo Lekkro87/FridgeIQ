@@ -3,10 +3,13 @@ import { useEffect, useState } from 'react'
 import { CATEGORIES, CATEGORY_KEYS, LOCATIONS } from '../data/categories'
 import { db, getSettings } from '../db/db'
 import { addDays, addMonths, daysUntil, formatDate, todayISO } from '../lib/date'
-import { addItem } from '../lib/items'
+import { useActiveItems } from '../lib/hooks'
+import { addItem, addToExisting } from '../lib/items'
+import { convert, findSame, mergeByDefault, packageAmount, stepFor, UNITS } from '../lib/stock'
 import { storageTipFor } from '../data/storageTips'
 import type { CategoryKey, Item, Location, Nutrition } from '../types'
-import { Field, OwnerField } from './ItemDetailSheet'
+import { DateField, Field, OwnerField } from './ItemDetailSheet'
+import { formatQty } from './ItemRow'
 import { StorageTips } from './StorageTips'
 import { Button, FoodIcon, Group, NutritionGrid, Segmented, Sheet, Stepper } from './ui'
 
@@ -28,8 +31,6 @@ export interface ItemDraft {
   notFound?: boolean
 }
 
-export const UNITS = ['Stk', 'Pkg', 'g', 'kg', 'ml', 'l', 'Bund', 'Portion']
-
 export function AddItemSheet({ draft, onClose, onSaved }: {
   draft: ItemDraft | null
   onClose: () => void
@@ -44,6 +45,10 @@ export function AddItemSheet({ draft, onClose, onSaved }: {
   const [location, setLocation] = useState<Location>('kuehlschrank')
   const [price, setPrice] = useState('')
   const [owner, setOwner] = useState<string | null>(null)
+  const [bought, setBought] = useState(todayISO())
+  // null = Vorschlag (lange Haltbares zusammenrechnen, Frisches als neue Zeile)
+  const [mergeChoice, setMergeChoice] = useState<boolean | null>(null)
+  const stock = useActiveItems() ?? []
 
   // Beim Öffnen mit den Vorschlägen füllen
   useEffect(() => {
@@ -53,8 +58,12 @@ export function AddItemSheet({ draft, onClose, onSaved }: {
     setCategory(draft.category)
     setExpiry(addDays(todayISO(), draft.days ?? cat.days))
     setDateTouched(false)
-    setQuantity(1)
-    setUnit(draft.unit ?? (draft.barcode ? 'Pkg' : 'Stk'))
+    setBought(todayISO())
+    setMergeChoice(null)
+    // Gescannte Packung: Menge aus der Packungsgröße (500 g), damit man später grammgenau abziehen kann
+    const pack = packageAmount(draft.packageSize)
+    setQuantity(pack?.quantity ?? 1)
+    setUnit(pack?.unit ?? draft.unit ?? (draft.barcode ? 'Pkg' : 'Stk'))
     setLocation(draft.location ?? cat.location)
     setPrice(cat.price.toFixed(2).replace('.', ','))
     // In der WG gehört Neues erstmal dir
@@ -66,7 +75,7 @@ export function AddItemSheet({ draft, onClose, onSaved }: {
   const changeCategory = (c: CategoryKey) => {
     setCategory(c)
     // Datum nur anpassen, wenn der Nutzer es noch nicht selbst gewählt hat
-    if (!dateTouched) setExpiry(addDays(todayISO(), CATEGORIES[c].days))
+    if (!dateTouched) setExpiry(addDays(bought, CATEGORIES[c].days))
     setLocation(CATEGORIES[c].location)
     setPrice(CATEGORIES[c].price.toFixed(2).replace('.', ','))
   }
@@ -77,9 +86,25 @@ export function AddItemSheet({ draft, onClose, onSaved }: {
     if (dateTouched) return
     const months = storageTipFor({ name, category }).freezeMonths
     setExpiry(l === 'gefrierschrank' && months > 0
-      ? addMonths(todayISO(), months)
-      : addDays(todayISO(), draft.days ?? CATEGORIES[category].days))
+      ? addMonths(bought, months)
+      : addDays(bought, draft.days ?? CATEGORIES[category].days))
   }
+  // Kaufdatum: die geschätzte Haltbarkeit zählt ab dem Kauf
+  const changeBought = (iso: string) => {
+    if (iso > todayISO()) return
+    if (!dateTouched) setExpiry(addDays(expiry, daysUntil(iso) - daysUntil(bought)))
+    setBought(iso)
+  }
+  // Einheit wechseln: g ↔ kg und ml ↔ l rechnen um (500 g → 0,5 kg)
+  const changeUnit = (u: string) => {
+    const q = convert(quantity, unit, u)
+    if (q !== undefined) setQuantity(q)
+    setUnit(u)
+  }
+
+  // Schon im Vorrat (gleicher Ort, passende Einheit)? Dann kann man die Menge dazuzählen.
+  const same = findSame(stock, { name, barcode: draft.barcode, unit, location })
+  const merge = !!same && (mergeChoice ?? mergeByDefault(category))
 
   const save = async () => {
     if (!name.trim()) return
@@ -87,10 +112,10 @@ export function AddItemSheet({ draft, onClose, onSaved }: {
     const item = {
       name: name.trim(), emoji, category, quantity, unit, location, expiryDate: expiry,
       barcode: draft.barcode, brand: draft.brand, imageUrl: draft.imageUrl, nutrition: draft.nutrition, nutritionSource: draft.nutritionSource,
-      price: parseFloat(price.replace(',', '.')) || 0,
+      price: parseFloat(price.replace(',', '.')) || 0, boughtAt: bought,
       ...(owner !== null || (await getSettings()).householdId ? { ownerId: owner } : {}),
     }
-    await addItem(item)
+    if (!(merge && same?.id != null && await addToExisting(same.id, item))) await addItem(item)
     // Unbekannten Barcode merken → beim nächsten Scan sofort erkannt
     if (draft.barcode && draft.notFound) {
       await db.products.put({ barcode: draft.barcode, name: item.name, category })
@@ -136,7 +161,7 @@ export function AddItemSheet({ draft, onClose, onSaved }: {
       )}
 
       {/* Haltbarkeit */}
-      <p className="mb-1.5 px-4 text-[13px] text-muted">Haltbar bis</p>
+      <p className="mb-1.5 px-4 text-[13px] text-muted">Haltbar bis (MHD)</p>
       <Group>
         <label className="relative flex items-center justify-between gap-3 px-4 py-3">
           <span>
@@ -172,12 +197,13 @@ export function AddItemSheet({ draft, onClose, onSaved }: {
       {/* Details */}
       <Group className="mt-4">
         <Field label="Menge">
-          <Stepper value={quantity} onChange={setQuantity} />
-          <select value={unit} onChange={(e) => setUnit(e.target.value)}
+          <Stepper value={quantity} onChange={setQuantity} step={stepFor(unit)} />
+          <select value={unit} onChange={(e) => changeUnit(e.target.value)}
             className="h-8 rounded-[9px] bg-fill px-1.5 font-medium outline-none">
-            {UNITS.map((u) => <option key={u}>{u}</option>)}
+            {(UNITS.includes(unit) ? UNITS : [unit, ...UNITS]).map((u) => <option key={u}>{u}</option>)}
           </select>
         </Field>
+        <DateField label="Gekauft am" value={bought} onChange={changeBought} max={todayISO()} />
         <div className="border-b border-line px-4 py-3">
           <Segmented<Location> value={location} onChange={changeLocation}
             options={(Object.keys(LOCATIONS) as Location[]).map((l) => ({ value: l, label: LOCATIONS[l].short }))} />
@@ -196,8 +222,23 @@ export function AddItemSheet({ draft, onClose, onSaved }: {
         </Field>
       </Group>
 
-      <Button className="mt-5 w-full" onClick={save} disabled={!name.trim()}>
-        In den {LOCATIONS[location].label} legen
+      {same && (
+        <div className="mt-4">
+          <p className="mb-1.5 px-4 text-[13px] text-muted">
+            Schon im Vorrat: {formatQty(same)}, haltbar bis {formatDate(same.expiryDate)}
+          </p>
+          <Segmented value={merge ? 'ja' : 'nein'} onChange={(v) => setMergeChoice(v === 'ja')}
+            options={[{ value: 'ja', label: 'Dazuzählen' }, { value: 'nein', label: 'Neue Packung' }]} />
+          <p className="mt-1.5 px-4 text-[13px] text-muted">
+            {merge
+              ? `Danach ${formatQty({ quantity: (convert(quantity, unit, same.unit) ?? 0) + same.quantity, unit: same.unit })}. Es bleibt das frühere Ablaufdatum, damit wir rechtzeitig warnen.`
+              : 'Eigene Zeile mit eigenem Ablaufdatum.'}
+          </p>
+        </div>
+      )}
+
+      <Button className="mt-5 w-full" onClick={save} disabled={!name.trim() || quantity <= 0}>
+        {merge ? 'Zur Menge dazuzählen' : `In den ${LOCATIONS[location].label} legen`}
       </Button>
     </Sheet>
   )

@@ -2,20 +2,24 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { ItemDetailSheet } from '../components/ItemDetailSheet'
 import { ItemRow } from '../components/ItemRow'
-import { ShoppingBasket } from 'lucide-react'
+import { Plus, ShoppingBasket } from 'lucide-react'
 import { Button, EmptyState, Group, IconButton, PageHeader, SearchField, Segmented } from '../components/ui'
 import { LOCATIONS } from '../data/categories'
-import { plural } from '../lib/date'
+import { daysUntil, plural } from '../lib/date'
 import { ampel, type Ampel } from '../lib/expiry'
 import { ownerName, useActiveItems, useMembers, useSettings } from '../lib/hooks'
 import type { Location } from '../types'
 
 // Produkte werden nach Dringlichkeit in Abschnitte gruppiert
-const GROUPS: { key: Ampel; title: string; color: string }[] = [
+type GroupKey = Ampel | 'abgelaufen'
+const GROUPS: { key: GroupKey; title: string; color: string; hint?: string }[] = [
+  { key: 'abgelaufen', title: 'Abgelaufen', color: 'text-red', hint: 'Fleisch und Fisch nicht mehr essen. Anderes erst prüfen (schauen, riechen, kosten): Vieles ist nach dem MHD noch gut.' },
   { key: 'rot', title: 'Heute fällig', color: 'text-red' },
   { key: 'gelb', title: 'Bald verbrauchen', color: 'text-amber' },
   { key: 'gruen', title: 'Noch frisch', color: 'text-ink' },
 ]
+
+const groupOf = (expiryDate: string): GroupKey => (daysUntil(expiryDate) < 0 ? 'abgelaufen' : ampel(expiryDate))
 
 export default function Fridge() {
   const items = useActiveItems()
@@ -39,7 +43,12 @@ export default function Fridge() {
   return (
     <div>
       <PageHeader title="Vorrat" subtitle={plural(items.length, 'Produkt', 'Produkte')}
-        right={<IconButton icon={ShoppingBasket} label="Einkaufsliste" onClick={() => navigate('/einkauf')} />} />
+        right={(
+          <div className="flex gap-2">
+            <IconButton icon={ShoppingBasket} label="Einkaufsliste" onClick={() => navigate('/einkauf')} />
+            <IconButton icon={Plus} label="Von Hand hinzufügen" onClick={() => navigate('/scan?modus=suche')} />
+          </div>
+        )} />
 
       <div className="space-y-3 px-4 pb-5">
         <SearchField value={query} onChange={setQuery} placeholder="Suchen" />
@@ -66,7 +75,7 @@ export default function Fridge() {
       ) : (
         <div className="space-y-6 px-4">
           {GROUPS.map((g) => {
-            const list = visible.filter((i) => ampel(i.expiryDate) === g.key)
+            const list = visible.filter((i) => groupOf(i.expiryDate) === g.key)
             if (!list.length) return null
             return (
               <section key={g.key}>
@@ -74,6 +83,7 @@ export default function Fridge() {
                   {g.title}
                   <span className="text-[15px] font-normal text-muted">{list.length}</span>
                 </h2>
+                {g.hint && <p className="mb-1.5 px-1 text-[13px] text-muted">{g.hint}</p>}
                 <Group>
                   {list.map((i) => (
                     <ItemRow key={i.id} item={i} showLocation={filter === 'alle'} onClick={() => setSelectedId(i.id)}

@@ -8,7 +8,8 @@ import { storageTipFor } from '../data/storageTips'
 import { addMonths, formatDate, formatEuro, todayISO } from '../lib/date'
 import { ampel, AMPEL_STYLES, expiryText } from '../lib/expiry'
 import { useMembers, useSettings } from '../lib/hooks'
-import { markConsumed, markDiscarded, undoClose } from '../lib/items'
+import { deleteItem, markConsumed, markDiscarded, restoreItem, undoClose } from '../lib/items'
+import { convert, stepFor, UNITS } from '../lib/stock'
 import { insertShopping, updateItem } from '../lib/store'
 import type { Item, Location } from '../types'
 import { StorageTips } from './StorageTips'
@@ -48,6 +49,17 @@ export function ItemDetailSheet({ item, onClose }: { item: Item | null; onClose:
     await update({ location: 'gefrierschrank', expiryDate })
     toast(`Eingefroren, haltbar bis ${formatDate(expiryDate)}`, { label: 'Rückgängig', onClick: () => update(before) })
   }
+  // Einheit wechseln: g ↔ kg und ml ↔ l rechnen um
+  const changeUnit = (unit: string) => {
+    const quantity = convert(item.quantity, item.unit, unit)
+    update(quantity !== undefined ? { unit, quantity } : { unit })
+  }
+  // Falsch eingetragen: löschen, ohne dass es als weggeworfen zählt
+  const remove = async () => {
+    const row = await deleteItem(id)
+    onClose()
+    toast(`${item.name} gelöscht`, { label: 'Rückgängig', onClick: () => { if (row) restoreItem(row) } })
+  }
   const discard = async () => {
     await markDiscarded(id)
     onClose()
@@ -68,16 +80,15 @@ export function ItemDetailSheet({ item, onClose }: { item: Item | null; onClose:
 
       <Group>
         <Field label="Menge">
-          <Stepper value={item.quantity} onChange={(v) => update({ quantity: v })} />
-          <span className="w-9 text-[15px] text-muted">{item.unit}</span>
+          <Stepper value={item.quantity} onChange={(v) => update({ quantity: v })} step={stepFor(item.unit)} />
+          <select value={item.unit} onChange={(e) => changeUnit(e.target.value)} aria-label="Einheit"
+            className="h-8 rounded-[9px] bg-fill px-1.5 font-medium outline-none">
+            {(UNITS.includes(item.unit) ? UNITS : [item.unit, ...UNITS]).map((u) => <option key={u}>{u}</option>)}
+          </select>
         </Field>
-        <Field label="Haltbar bis">
-          <label className="relative rounded-[9px] bg-fill px-3 py-1.5 text-[16px] font-medium">
-            {formatDate(item.expiryDate)}
-            <input type="date" value={item.expiryDate} onChange={(e) => e.target.value && update({ expiryDate: e.target.value })}
-              className="absolute inset-0 opacity-0" />
-          </label>
-        </Field>
+        <DateField label="Haltbar bis (MHD)" value={item.expiryDate} onChange={(d) => update({ expiryDate: d })} />
+        <DateField label="Gekauft am" value={item.boughtAt ?? item.addedAt.slice(0, 10)} max={todayISO()}
+          onChange={(d) => update({ boughtAt: d })} />
         <div className="border-b border-line px-4 py-3">
           <Segmented<Location> value={item.location} onChange={(l) => update({ location: l })}
             options={(Object.keys(LOCATIONS) as Location[]).map((l) => ({ value: l, label: LOCATIONS[l].short }))} />
@@ -99,10 +110,16 @@ export function ItemDetailSheet({ item, onClose }: { item: Item | null; onClose:
           Einfrieren · hält ca. {freezeMonths} Monate
         </Button>
       )}
+      {item.quantity <= 0 && (
+        <p className="mt-4 rounded-2xl bg-amber-soft p-3.5 text-[15px] text-ink">Alles aufgebraucht? Dann tippe auf „Verbraucht“.</p>
+      )}
       <div className="mt-2.5 grid grid-cols-2 gap-2.5">
         <Button icon={Check} onClick={consume}>Verbraucht</Button>
         <Button variant="destructive" icon={Trash2} onClick={discard}>Weggeworfen</Button>
       </div>
+      <button type="button" onClick={remove} className="mt-3 w-full py-2 text-[15px] text-red active:opacity-60">
+        Falsch eingetragen? Löschen
+      </button>
 
       <div className="mt-6 space-y-6">
         <StorageTips key={item.id} item={item} location={item.location} />
@@ -123,6 +140,21 @@ export function OwnerField({ value, onChange }: { value: string | null | undefin
         {members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
         <option value="">Gemeinsam</option>
       </select>
+    </Field>
+  )
+}
+
+/** Zeile mit Datum (TT.MM.JJJJ), Tippen öffnet die Datumsauswahl */
+export function DateField({ label, value, onChange, max }: {
+  label: string; value: string; onChange: (iso: string) => void; max?: string
+}) {
+  return (
+    <Field label={label}>
+      <label className="relative rounded-[9px] bg-fill px-3 py-1.5 text-[16px] font-medium">
+        {formatDate(value)}
+        <input type="date" value={value} max={max} onChange={(e) => e.target.value && (!max || e.target.value <= max) && onChange(e.target.value)}
+          className="absolute inset-0 opacity-0" />
+      </label>
     </Field>
   )
 }
