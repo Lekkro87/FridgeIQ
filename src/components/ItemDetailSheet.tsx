@@ -1,14 +1,16 @@
-import { Check, ChefHat, Trash2 } from 'lucide-react'
+import { Check, ChefHat, Snowflake, Trash2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { CATEGORIES, LOCATIONS } from '../data/categories'
 import { FRESH_NUTRITION, NUTRITION_SOURCE } from '../data/freshFoods'
-import { formatDate, formatEuro } from '../lib/date'
+import { storageTipFor } from '../data/storageTips'
+import { addMonths, formatDate, formatEuro, todayISO } from '../lib/date'
 import { ampel, AMPEL_STYLES, expiryText } from '../lib/expiry'
 import { useMembers } from '../lib/hooks'
 import { markConsumed, markDiscarded, undoClose } from '../lib/items'
 import { insertShopping, updateItem } from '../lib/store'
 import type { Item, Location } from '../types'
+import { StorageTips } from './StorageTips'
 import { Button, FoodIcon, Group, NutritionGrid, Segmented, Sheet, Stepper, useToast } from './ui'
 
 /** Detailansicht eines Produkts: Menge ändern, bearbeiten, verbraucht / weggeworfen */
@@ -31,6 +33,15 @@ export function ItemDetailSheet({ item, onClose }: { item: Item | null; onClose:
         insertShopping([{ name: item.name, category: item.category, checked: false, source: 'nachkaufen', createdAt: new Date().toISOString() }])
       },
     })
+  }
+  // Einfrieren statt wegwerfen: in den Gefrierschrank, neues Ablaufdatum nach Gefrier-Haltbarkeit
+  const freezeMonths = storageTipFor(item).freezeMonths
+  const canFreeze = freezeMonths > 0 && item.location !== 'gefrierschrank'
+  const freeze = async () => {
+    const before = { location: item.location, expiryDate: item.expiryDate }
+    const expiryDate = addMonths(todayISO(), freezeMonths)
+    await update({ location: 'gefrierschrank', expiryDate })
+    toast(`Eingefroren, haltbar bis ${formatDate(expiryDate)}`, { label: 'Rückgängig', onClick: () => update(before) })
   }
   const discard = async () => {
     await markDiscarded(id)
@@ -74,18 +85,22 @@ export function ItemDetailSheet({ item, onClose }: { item: Item | null; onClose:
         </Field>
       </Group>
 
-      {nutrition?.kcal != null && (
-        <div className="mt-4">
-          <NutritionGrid n={nutrition} source={item.barcode ? 'Open Food Facts' : NUTRITION_SOURCE} />
-        </div>
-      )}
-
       <Button variant="plain" icon={ChefHat} className="mt-4 w-full" onClick={() => { onClose(); navigate(`/rezepte?zutat=${id}`) }}>
         Rezepte dafür finden
       </Button>
+      {canFreeze && (
+        <Button variant="plain" icon={Snowflake} className="mt-2.5 w-full" onClick={freeze}>
+          Einfrieren · hält ca. {freezeMonths} Monate
+        </Button>
+      )}
       <div className="mt-2.5 grid grid-cols-2 gap-2.5">
         <Button icon={Check} onClick={consume}>Verbraucht</Button>
         <Button variant="destructive" icon={Trash2} onClick={discard}>Weggeworfen</Button>
+      </div>
+
+      <div className="mt-6 space-y-6">
+        <StorageTips key={item.id} item={item} location={item.location} />
+        {nutrition?.kcal != null && <NutritionGrid n={nutrition} source={item.barcode ? 'Open Food Facts' : NUTRITION_SOURCE} />}
       </div>
     </Sheet>
   )

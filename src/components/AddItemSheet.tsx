@@ -4,8 +4,10 @@ import { CATEGORIES, CATEGORY_KEYS, LOCATIONS } from '../data/categories'
 import { db, getSettings } from '../db/db'
 import { addDays, addMonths, daysUntil, formatDate, todayISO } from '../lib/date'
 import { addItem } from '../lib/items'
+import { storageTipFor } from '../data/storageTips'
 import type { CategoryKey, Item, Location, Nutrition } from '../types'
 import { Field, OwnerField } from './ItemDetailSheet'
+import { StorageTips } from './StorageTips'
 import { Button, FoodIcon, Group, NutritionGrid, Segmented, Sheet, Stepper } from './ui'
 
 /** Vorausgefüllte Werte für das Hinzufügen-Formular */
@@ -69,6 +71,15 @@ export function AddItemSheet({ draft, onClose, onSaved }: {
     setPrice(CATEGORIES[c].price.toFixed(2).replace('.', ','))
   }
   const setDate = (iso: string) => { setExpiry(iso); setDateTouched(true) }
+  // Gefrierschrank: Datum nach Gefrier-Haltbarkeit vorschlagen (solange es nicht selbst gewählt wurde)
+  const changeLocation = (l: Location) => {
+    setLocation(l)
+    if (dateTouched) return
+    const months = storageTipFor({ name, category }).freezeMonths
+    setExpiry(l === 'gefrierschrank' && months > 0
+      ? addMonths(todayISO(), months)
+      : addDays(todayISO(), draft.days ?? CATEGORIES[category].days))
+  }
 
   const save = async () => {
     if (!name.trim()) return
@@ -88,6 +99,7 @@ export function AddItemSheet({ draft, onClose, onSaved }: {
   }
 
   const suggestedDays = draft.days ?? CATEGORIES[category].days
+  const freezeMonths = storageTipFor({ name, category }).freezeMonths
   const days = daysUntil(expiry)
   const quick: [string, string][] = [
     ['3 Tage', addDays(todayISO(), 3)],
@@ -131,7 +143,9 @@ export function AddItemSheet({ draft, onClose, onSaved }: {
             <span className="block text-[22px] font-bold tabular-nums tracking-tight">{formatDate(expiry)}</span>
             <span className="text-[14px] text-muted">
               {days <= 0 ? 'Heute fällig' : `in ${days} ${days === 1 ? 'Tag' : 'Tagen'}`}
-              {!dateTouched && ` · typisch ca. ${suggestedDays} Tage`}
+              {!dateTouched && (location === 'gefrierschrank' && freezeMonths > 0
+                ? ` · eingefroren ca. ${freezeMonths} Monate`
+                : ` · typisch ca. ${suggestedDays} Tage`)}
             </span>
           </span>
           <span className="rounded-[9px] bg-fill px-3 py-1.5 text-[15px] font-medium text-brand">Ändern</span>
@@ -150,6 +164,11 @@ export function AddItemSheet({ draft, onClose, onSaved }: {
       </Group>
       {draft.hint && <p className="mt-1.5 px-4 text-[13px] text-muted">Tipp: {draft.hint}</p>}
 
+      {/* Wie lagern, kurz; Rest über „Mehr Tipps“ */}
+      <div className="mt-4">
+        <StorageTips key={`${draft.name}-${category}`} item={{ name: name || draft.name, category }} location={location} compact />
+      </div>
+
       {/* Details */}
       <Group className="mt-4">
         <Field label="Menge">
@@ -160,7 +179,7 @@ export function AddItemSheet({ draft, onClose, onSaved }: {
           </select>
         </Field>
         <div className="border-b border-line px-4 py-3">
-          <Segmented<Location> value={location} onChange={setLocation}
+          <Segmented<Location> value={location} onChange={changeLocation}
             options={(Object.keys(LOCATIONS) as Location[]).map((l) => ({ value: l, label: LOCATIONS[l].short }))} />
         </div>
         <OwnerField value={owner} onChange={setOwner} />
