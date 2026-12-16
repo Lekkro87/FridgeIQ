@@ -16,6 +16,10 @@ Das war's. Jetzt kann sich jede Person mit irgendeiner E-Mail-Adresse und einem 
 
 ## 2. Testen mit mehreren Handys
 
+Link zur App: **https://fridgeiq-inky.vercel.app**. Am schnellsten aufs Handy kommt man mit diesem QR-Code (Handykamera draufhalten):
+
+![QR-Code zu FridgeIQ](fridgeiq-link-qr.png)
+
 1. Handy A: https://fridgeiq-inky.vercel.app öffnen → **Konto erstellen** → E-Mail und Passwort eingeben → Startfragen beantworten.
 2. Einstellungen → **WG gründen** → Einladungslink teilen (z. B. per WhatsApp).
 3. Handy B: Link öffnen → mit einer anderen E-Mail-Adresse ein Konto erstellen → WG beitreten.
