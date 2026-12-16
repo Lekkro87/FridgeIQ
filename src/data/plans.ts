@@ -40,8 +40,8 @@ export const PLANS: Record<Plan, PlanInfo> = {
       'Alle 75 Rezepte',
       'Konservierungstipps für Lebensmittel',
       'Aufbewahrungstipps für Lebensmittel',
+      'Einkaufsrechnung fotografieren: gekaufte Lebensmittel landen nach dem Prüfen im Vorrat',
     ],
-    soon: ['Einkaufsrechnung fotografieren: gekaufte Lebensmittel landen automatisch im Vorrat'],
   },
 }
 

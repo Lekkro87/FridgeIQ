@@ -119,6 +119,41 @@ export interface DiaryEntry {
   createdAt: string
 }
 
+/** Eine Position, wie Claude sie vom Beleg gelesen hat (api/receipt.ts) */
+export interface ScannedLine {
+  name: string
+  raw: string
+  quantity: number
+  amount: number | null
+  unit: 'g' | 'kg' | 'ml' | 'l' | 'Stk' | null
+  price: number | null
+  category: CategoryKey
+  food: boolean
+}
+
+/** Ausgelesener Beleg (noch nicht gespeichert) */
+export interface ScannedReceipt {
+  isReceipt: boolean
+  store: string | null
+  date: string | null
+  total: number | null
+  items: ScannedLine[]
+}
+
+/** Verlauf: eine eingelesene Rechnung (nur auf diesem Gerät) */
+export interface ReceiptRecord {
+  id?: number
+  /** Erkennungszeichen, um doppelte Belege zu bemerken (lib/receiptParse.ts) */
+  hash: string
+  store?: string
+  date?: string
+  total?: number
+  /** Positionen auf dem Beleg / davon in den Vorrat übernommen */
+  itemCount: number
+  savedCount: number
+  createdAt: string
+}
+
 export type Sex = 'm' | 'w' | 'd'
 export type Activity = 'wenig' | 'leicht' | 'mittel' | 'viel'
 export type WeightGoal = 'abnehmen' | 'halten' | 'zunehmen'

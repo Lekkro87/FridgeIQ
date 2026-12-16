@@ -1,21 +1,38 @@
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
-// Beim Entwickeln (npm run dev) die Vercel-Funktion /api/import direkt hier ausführen,
+// Beim Entwickeln (npm run dev) die Vercel-Funktionen unter /api direkt hier ausführen,
 // online übernimmt das Vercel.
 function apiDev(): Plugin {
   return {
     name: 'api-dev',
     configureServer(server) {
-      server.middlewares.use('/api/import', async (req, res) => {
-        const mod = await server.ssrLoadModule('/api/import.ts')
-        const response: Response = await mod.GET(new Request(new URL(req.originalUrl ?? '/', 'http://localhost')))
-        res.statusCode = response.status
-        response.headers.forEach((v, k) => res.setHeader(k, v))
-        res.end(await response.text())
-      })
+      // Variablen aus .env.local auch für die Funktionen (z. B. ANTHROPIC_API_KEY, falls lokal gesetzt)
+      for (const [k, v] of Object.entries(loadEnv(server.config.mode, process.cwd(), ''))) process.env[k] ??= v
+      const route = (path: string, file: string, method: 'GET' | 'POST') =>
+        server.middlewares.use(path, async (incoming, res) => {
+          // Ohne @types/node kennt TypeScript die Felder der Node-Anfrage nicht
+          const req = incoming as unknown as AsyncIterable<Uint8Array> & {
+            method?: string; originalUrl?: string; headers: Record<string, string | string[] | undefined>
+          }
+          if (req.method !== method) { res.statusCode = 405; res.end(); return }
+          const chunks: Uint8Array[] = []
+          for await (const c of req) chunks.push(c)
+          const headers = new Headers()
+          for (const [k, v] of Object.entries(req.headers)) if (typeof v === 'string') headers.set(k, v)
+          const request = new Request(new URL(req.originalUrl ?? '/', 'http://localhost'), {
+            method, headers, body: method === 'POST' ? new Blob(chunks as BlobPart[]) : undefined,
+          })
+          const mod = await server.ssrLoadModule(file)
+          const response: Response = await mod[method](request)
+          res.statusCode = response.status
+          response.headers.forEach((v, k) => res.setHeader(k, v))
+          res.end(await response.text())
+        })
+      route('/api/import', '/api/import.ts', 'GET')
+      route('/api/receipt', '/api/receipt.ts', 'POST')
     },
   }
 }

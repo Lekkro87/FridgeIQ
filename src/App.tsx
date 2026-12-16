@@ -14,6 +14,7 @@ import Login from './screens/Login'
 import Onboarding from './screens/Onboarding'
 import Plans from './screens/Plans'
 import RecipeDetail from './screens/RecipeDetail'
+import Receipt from './screens/Receipt'
 import Recipes from './screens/Recipes'
 import Scan from './screens/Scan'
 import Settings from './screens/Settings'
@@ -59,6 +60,7 @@ export default function App() {
           <Route path="/rezepte/:id" element={<RecipeDetail />} />
           <Route path="/einkauf" element={<Shopping />} />
           <Route path="/tagebuch" element={<Diary />} />
+          <Route path="/rechnung" element={<Receipt />} />
           <Route path="/einstellungen" element={<Settings />} />
           <Route path="/einladung/:code" element={<Invite />} />
           <Route path="/ziel" element={<Onboarding goalOnly />} />
