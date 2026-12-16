@@ -52,10 +52,13 @@ export const PERIODS: { value: PlanPeriod; label: string }[] = [
 
 const euro = (n: number) => `${n.toFixed(2).replace('.', ',')} €`
 const cents = (n: number) => Math.round(n * 100) / 100
+/** Auf ,99 runden (Preis wie im Laden): 80,91 → 80,99 */
+const to99 = (n: number) => Math.floor(cents(n)) + 0.99
 
 /**
  * Preis zum Anzeigen. Jahresabo: 12 Monate, abzüglich Rabatt (Premium 25 %).
- * Beispiel Premium jährlich: 12 × 8,99 € = 107,88 €, minus 25 % = 80,91 € (≈ 6,74 € pro Monat).
+ * Jahrespreise werden auf ,99 gerundet.
+ * Beispiel Premium jährlich: 12 × 8,99 € = 107,88 € → 107,99 €, minus 25 % = 80,91 € → 80,99 € (≈ 6,74 € pro Monat).
  */
 export interface PriceInfo {
   price: string
@@ -68,8 +71,8 @@ export interface PriceInfo {
 export function planPrice(plan: Plan, period: PlanPeriod): PriceInfo {
   const { monthly, yearlyDiscount } = PLANS[plan]
   if (period === 'monat') return { price: euro(monthly), unit: 'pro Monat' }
-  const full = cents(monthly * 12)
-  const total = cents(full * (1 - yearlyDiscount))
+  const full = to99(monthly * 12)
+  const total = to99(full * (1 - yearlyDiscount))
   return {
     price: euro(total),
     unit: 'pro Jahr',
