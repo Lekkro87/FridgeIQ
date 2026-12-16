@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { ItemDetailSheet } from '../components/ItemDetailSheet'
 import { ItemRow } from '../components/ItemRow'
-import { Button, EmptyState, Group, PageHeader, SearchField, Segmented } from '../components/ui'
+import { ShoppingBasket } from 'lucide-react'
+import { Button, EmptyState, Group, IconButton, PageHeader, SearchField, Segmented } from '../components/ui'
 import { LOCATIONS } from '../data/categories'
 import { plural } from '../lib/date'
 import { ampel, type Ampel } from '../lib/expiry'
@@ -37,7 +38,8 @@ export default function Fridge() {
 
   return (
     <div>
-      <PageHeader title="Vorrat" subtitle={plural(items.length, 'Produkt', 'Produkte')} />
+      <PageHeader title="Vorrat" subtitle={plural(items.length, 'Produkt', 'Produkte')}
+        right={<IconButton icon={ShoppingBasket} label="Einkaufsliste" onClick={() => navigate('/einkauf')} />} />
 
       <div className="space-y-3 px-4 pb-5">
         <SearchField value={query} onChange={setQuery} placeholder="Suchen" />

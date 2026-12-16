@@ -1,4 +1,4 @@
-import type { CategoryKey, Location, Nutrition } from '../types'
+import type { Piece, CategoryKey, Location, Nutrition } from '../types'
 
 // Frische Lebensmittel ohne Barcode (Markt, Obst & Gemüse …) mit typischer Haltbarkeit.
 export interface FreshFood {
@@ -87,6 +87,31 @@ export const FRESH_NUTRITION: Record<string, Nutrition & { fdcId: number }> = {
 }
 
 export const NUTRITION_SOURCE = 'USDA FoodData Central'
+
+/**
+ * Übliches Gewicht pro Stück (essbarer Teil, mittlere Größe) fürs Kalorien-Tagebuch.
+ * Richtwerte, in der App als „≈“ angezeigt; man kann jederzeit auf Gramm umstellen.
+ */
+export const FRESH_PIECES: Record<string, Piece> = {
+  Tomaten: { label: 'Stk', grams: 120 },
+  Gurke: { label: 'Stk', grams: 300 },
+  Paprika: { label: 'Stk', grams: 150 },
+  Karotten: { label: 'Stk', grams: 60 },
+  Zucchini: { label: 'Stk', grams: 200 },
+  Zwiebeln: { label: 'Stk', grams: 110 },
+  Kartoffeln: { label: 'Stk', grams: 170 },
+  Avocado: { label: 'Stk', grams: 140 },
+  'Äpfel': { label: 'Stk', grams: 180 },
+  Bananen: { label: 'Stk', grams: 120 },
+  Zitronen: { label: 'Stk', grams: 80 },
+  Joghurt: { label: 'Becher', grams: 180 },
+  Eier: { label: 'Stk', grams: 50 },
+  Brot: { label: 'Scheibe', grams: 45 },
+  Semmeln: { label: 'Stk', grams: 55 },
+}
+
+/** Flüssig (Nährwerte pro 100 ml) */
+export const FRESH_LIQUIDS = new Set(['Milch'])
 
 /** Passendes frisches Lebensmittel zu einem Namen finden (z. B. für Emoji/Haltbarkeit) */
 export function findFreshFood(name: string): FreshFood | undefined {

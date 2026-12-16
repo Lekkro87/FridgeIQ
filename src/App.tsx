@@ -6,6 +6,7 @@ import { ToastProvider } from './components/ui'
 import { useAuthStatus } from './lib/account'
 import { useSettings } from './lib/hooks'
 import { startSync } from './lib/sync'
+import Diary from './screens/Diary'
 import Fridge from './screens/Fridge'
 import Home from './screens/Home'
 import Invite from './screens/Invite'
@@ -57,6 +58,7 @@ export default function App() {
           <Route path="/rezepte" element={<Recipes />} />
           <Route path="/rezepte/:id" element={<RecipeDetail />} />
           <Route path="/einkauf" element={<Shopping />} />
+          <Route path="/tagebuch" element={<Diary />} />
           <Route path="/einstellungen" element={<Settings />} />
           <Route path="/einladung/:code" element={<Invite />} />
           <Route path="/ziel" element={<Onboarding goalOnly />} />

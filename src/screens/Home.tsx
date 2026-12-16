@@ -1,13 +1,17 @@
-import { Carrot, ChefHat, Leaf, ScanBarcode, Settings, ShoppingBasket, Target, TriangleAlert, type LucideIcon } from 'lucide-react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { Carrot, ChefHat, Leaf, NotebookPen, ScanBarcode, Settings, ShoppingBasket, TriangleAlert, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ItemDetailSheet } from '../components/ItemDetailSheet'
 import { formatQty } from '../components/ItemRow'
+import { CalorieRing, MacroBar } from '../components/CalorieSummary'
 import { Badge, ExpiryPill, FoodIcon, Group, Row, Section } from '../components/ui'
-import { formatEuro, plural } from '../lib/date'
+import { db } from '../db/db'
+import { macroGoals, sumEntries } from '../lib/diary'
+import { formatEuro, plural, todayISO } from '../lib/date'
 import { ownerName, useActiveItems, useAllItems, useMembers, useOwnRecipes, useSettings, useThemeColor } from '../lib/hooks'
 import { isOverdueOrToday, urgentItems, weekStats } from '../lib/items'
-import { fitsGoal, formatNumber, hasKcalGoal, WEIGHT_GOALS } from '../lib/nutritionGoal'
+import { fitsGoal, formatNumber, hasKcalGoal } from '../lib/nutritionGoal'
 import { suggestRecipes } from '../lib/recipeMatch'
 import { recipeAllowed } from '../data/plans'
 import { RecipeCard } from './Recipes'
@@ -101,18 +105,8 @@ export default function Home() {
           <QuickTile icon={ChefHat} title="Rezepte" caption="Was kochen?" onClick={() => navigate('/rezepte')} />
         </div>
 
-        {/* Ernährungsziel aus den Startfragen */}
-        {profile?.kcalGoal && profile.weightGoal && (
-          <div className="px-4">
-            <Group>
-              <Row onClick={() => navigate('/einstellungen')}
-                leading={<Badge icon={Target} color="bg-brand" />}
-                title={<span className="font-semibold">Tagesziel {formatNumber(profile.kcalGoal)} kcal</span>}
-                subtitle={`${WEIGHT_GOALS[profile.weightGoal].label} · ${formatNumber(Math.round(profile.kcalGoal / 30) * 10)} kcal pro Mahlzeit`}
-                chevron />
-            </Group>
-          </div>
-        )}
+        {/* Kalorien heute (aus dem Tagebuch) */}
+        <div className="px-4"><TodayCalories /></div>
 
         {/* Läuft bald ab */}
         <Section title="Läuft bald ab" action={items.length ? 'Alle' : undefined} onAction={() => navigate('/kuehlschrank')}>
@@ -159,6 +153,38 @@ export default function Home() {
 
       <ItemDetailSheet item={selected} onClose={() => setSelectedId(undefined)} />
     </div>
+  )
+}
+
+/** Karte „Heute gegessen“: Ring mit übrigen kcal und Nährwerten, führt ins Tagebuch */
+function TodayCalories() {
+  const navigate = useNavigate()
+  const settings = useSettings()
+  const entries = useLiveQuery(() => db.diary.where('date').equals(todayISO()).toArray(), []) ?? []
+  const totals = sumEntries(entries)
+  const profile = settings?.profile
+  if (!hasKcalGoal(profile)) {
+    return (
+      <Group>
+        <Row onClick={() => navigate('/tagebuch')} chevron
+          leading={<Badge icon={NotebookPen} color="bg-brand" />}
+          title={<span className="font-semibold">{entries.length ? `Heute ${formatNumber(totals.kcal)} kcal gegessen` : 'Kalorien-Tagebuch'}</span>}
+          subtitle={entries.length ? 'Zum Tagebuch' : 'Trag ein, was du isst'} />
+      </Group>
+    )
+  }
+  const macros = macroGoals(profile.kcalGoal, profile.body, profile.weightGoal)
+  return (
+    <button type="button" onClick={() => navigate('/tagebuch')}
+      className="flex w-full items-center gap-4 rounded-[20px] bg-card p-4 text-left active:bg-fill/60">
+      <CalorieRing eaten={totals.kcal} goal={profile.kcalGoal} size={96} />
+      <div className="min-w-0 flex-1 space-y-2">
+        <p className="text-[15px]"><span className="font-semibold">Heute</span> <span className="text-muted">{formatNumber(totals.kcal)} von {formatNumber(profile.kcalGoal)} kcal</span></p>
+        <MacroBar label="Eiweiß" value={totals.protein} goal={macros.protein} color="bg-protein" />
+        <MacroBar label="Kohlenh." value={totals.carbs} goal={macros.carbs} color="bg-carbs" />
+        <MacroBar label="Fett" value={totals.fat} goal={macros.fat} color="bg-fat" />
+      </div>
+    </button>
   )
 }
 

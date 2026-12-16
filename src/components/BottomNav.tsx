@@ -1,4 +1,4 @@
-import { Carrot, ChefHat, House, Plus, Refrigerator, ScanBarcode, Search, ShoppingBasket, type LucideIcon } from 'lucide-react'
+import { Carrot, ChefHat, House, NotebookPen, Plus, Refrigerator, ScanBarcode, Search, Utensils, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router'
 import { useActiveItems } from '../lib/hooks'
@@ -12,13 +12,14 @@ const left: Tab[] = [
   { to: '/kuehlschrank', label: 'Vorrat', icon: Refrigerator },
 ]
 const right: Tab[] = [
-  { to: '/einkauf', label: 'Einkauf', icon: ShoppingBasket },
+  { to: '/tagebuch', label: 'Tagebuch', icon: NotebookPen },
   { to: '/rezepte', label: 'Rezepte', icon: ChefHat },
 ]
 type Tab = { to: string; label: string; icon: LucideIcon }
 
 /** Einträge im „+“-Menü */
 const ADD_ACTIONS: { to: string; title: string; subtitle: string; icon: LucideIcon }[] = [
+  { to: '/tagebuch?neu=1', title: 'Essen eintragen', subtitle: 'Ins Kalorien-Tagebuch', icon: Utensils },
   { to: '/scan', title: 'Barcode scannen', subtitle: 'Verpacktes Produkt mit der Kamera', icon: ScanBarcode },
   { to: '/scan?modus=frisch', title: 'Frisches hinzufügen', subtitle: 'Obst, Gemüse, Fleisch und mehr', icon: Carrot },
   { to: '/scan?modus=suche', title: 'Suchen oder von Hand', subtitle: 'Produkt suchen oder eintragen', icon: Search },

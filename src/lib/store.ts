@@ -1,5 +1,5 @@
 import { db, getSettings } from '../db/db'
-import type { Item, Recipe, ShoppingEntry } from '../types'
+import type { DiaryEntry, Item, Recipe, ShoppingEntry } from '../types'
 import { newId } from './id'
 import { recipeUid, requestFlush } from './sync'
 
@@ -72,4 +72,18 @@ export async function saveRecipe(recipe: Recipe) {
 export async function deleteRecipe(id: string) {
   await db.recipes.delete(id)
   await queue('recipes', [recipeUid(id)])
+}
+
+// ---- Kalorien-Tagebuch: nur auf diesem Gerät (persönlich, wird nicht mit der WG geteilt) ----
+
+export async function addDiaryEntry(entry: DiaryEntry) {
+  return db.diary.add(entry)
+}
+
+export async function updateDiaryEntry(entry: DiaryEntry & { id: number }) {
+  await db.diary.put(entry)
+}
+
+export async function deleteDiaryEntry(id: number) {
+  await db.diary.delete(id)
 }

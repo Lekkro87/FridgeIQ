@@ -28,8 +28,8 @@ export const PLANS: Record<Plan, PlanInfo> = {
       'Barcode-Scanner für Lebensmittel',
       'Digitale Lebensmittelliste',
       'Kalorienziel passend zu dir',
+      'Kalorientracker: Tagebuch, was du gegessen hast',
     ],
-    soon: ['Kalorientracker: Tagebuch, was du gegessen hast'],
   },
   premium: {
     name: 'FridgeIQ Premium',

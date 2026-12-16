@@ -64,16 +64,59 @@ export interface CachedProduct {
   nutrition?: Nutrition
 }
 
-/** Kalorien-Tagebuch (wird in Phase 2 benutzt) */
+/** Mahlzeit im Kalorien-Tagebuch */
+export type Meal = 'fruehstueck' | 'mittag' | 'abend' | 'snack'
+
+/** Woher die Nährwerte eines Lebensmittels stammen */
+export type FoodSource = 'frisch' | 'produkt' | 'online' | 'eigen'
+
+/** Portionsgröße, z. B. 1 Stk Apfel ≈ 180 g oder 1 Packung = 150 g */
+export interface Piece {
+  label: string
+  grams: number
+}
+
+/** Ein Lebensmittel zum Eintragen (Suchergebnis, noch nicht gespeichert) */
+export interface Food {
+  key: string
+  name: string
+  emoji: string
+  brand?: string
+  imageUrl?: string
+  /** Nährwerte pro 100 g bzw. 100 ml, kcal ist immer gesetzt */
+  per100: Nutrition & { kcal: number }
+  /** Grundeinheit: fest (g) oder flüssig (ml) */
+  base: 'g' | 'ml'
+  piece?: Piece
+  source: FoodSource
+  barcode?: string
+}
+
+/** Ein Eintrag im Kalorien-Tagebuch (wurde wirklich gegessen und vom Nutzer gespeichert) */
 export interface DiaryEntry {
   id?: number
-  date: string
-  meal: 'fruehstueck' | 'mittag' | 'abend' | 'snack'
+  date: string // YYYY-MM-DD
+  meal: Meal
   name: string
+  emoji: string
+  brand?: string
+  /** eingegebene Menge, in `unit` */
+  amount: number
+  /** g/ml oder Portion (dann zählt `piece.grams`) */
+  unit: 'g' | 'ml' | 'portion'
+  /** Menge in g bzw. ml, Grundlage der Berechnung */
+  grams: number
+  per100: Nutrition & { kcal: number }
+  base: 'g' | 'ml'
+  piece?: Piece
+  source: FoodSource
+  barcode?: string
+  /** berechnet für diese Menge */
   kcal: number
-  protein?: number
-  carbs?: number
-  fat?: number
+  protein: number
+  carbs: number
+  fat: number
+  createdAt: string
 }
 
 export type Sex = 'm' | 'w' | 'd'
