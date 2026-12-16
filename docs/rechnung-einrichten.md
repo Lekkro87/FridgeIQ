@@ -28,9 +28,9 @@ Fehlt dieser Schritt, liest die Funktion **gar nichts** aus (Meldung „noch nic
 
 ## Kosten
 
-Modell: Claude Opus 5.5 (`claude-opus-5-5`, 4 $ pro Million Eingabe-Tokens, 20 $ pro Million Ausgabe-Tokens).
-Ein Kassenbon-Foto kostet grob **3 bis 8 Cent**, ein mehrseitiges PDF etwas mehr. Ein günstigeres Modell
-(z. B. Claude Haiku 5.5) lässt sich in `api/receipt.ts` bei `MODEL` eintragen, liest aber vermutlich ungenauer.
+Modell: Claude Haiku 5.5 (`claude-haiku-5-5`, 0,10 $ pro Million Eingabe-Tokens, 0,50 $ pro Million Ausgabe-Tokens).
+Ein Kassenbon-Foto kostet grob **0,1 bis 0,2 Cent**, ein mehrseitiges PDF etwas mehr (300 Bons ≈ 0,30–0,60 $).
+Liest es zu ungenau, in `api/receipt.ts` bei `MODEL` auf `claude-sonnet-5-5` wechseln (ca. 1,5–4 Cent pro Bon).
 
 ## Testen
 

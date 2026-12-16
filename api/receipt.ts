@@ -9,7 +9,9 @@
 // - Nur JPEG/PNG/WebP/PDF bis ca. 3 MB, die Dateiart wird an den ersten Bytes geprüft.
 import Anthropic from '@anthropic-ai/sdk'
 
-const MODEL = 'claude-opus-5-5'
+// Haiku: günstig (ca. 0,1–0,2 ct pro Bon) und für Kassenbons genau genug, die App zeigt ohnehin eine Prüfliste.
+// Liest es zu schlecht, auf 'claude-sonnet-5-5' wechseln. Haiku hat keinen Server-Fallback bei Ablehnung.
+const MODEL = 'claude-haiku-5-5'
 const MAX_BASE64 = 4_000_000 // ≈ 3 MB Datei, Vercel nimmt höchstens 4,5 MB an
 const MEDIA_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'] as const
 type MediaType = (typeof MEDIA_TYPES)[number]
@@ -157,12 +159,9 @@ async function readReceipt(mediaType: MediaType, data: string) {
     ? { type: 'document' as const, source: { type: 'base64' as const, media_type: mediaType, data } }
     : { type: 'image' as const, source: { type: 'base64' as const, media_type: mediaType, data } }
 
-  const response = await client.beta.messages.create({
+  const response = await client.messages.create({
     model: MODEL,
     max_tokens: 16000,
-    // Lehnt das Modell aus Sicherheitsgründen ab, übernimmt automatisch ein anderes (Anthropic-Standard)
-    betas: ['server-side-fallback-2026-07-01'],
-    fallbacks: 'default',
     output_config: { effort: 'medium', format: { type: 'json_schema', schema: SCHEMA } },
     system: SYSTEM,
     messages: [{ role: 'user', content: [file, { type: 'text', text: 'Lies diesen Beleg aus.' }] }],
