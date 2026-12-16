@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ArrowRight, Barcode, Carrot, CircleCheck, PencilLine, Search } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { AddItemSheet, type ItemDraft } from '../components/AddItemSheet'
 import { Scanner } from '../components/Scanner'
@@ -34,7 +34,12 @@ function draftFromFresh(f: FreshFood): ItemDraft {
 export default function Scan() {
   const toast = useToast()
   const [params] = useSearchParams()
-  const [mode, setMode] = useState<Mode>(params.get('modus') === 'frisch' ? 'frisch' : 'barcode')
+  // Start-Modus aus dem Link (z. B. /scan?modus=frisch aus dem „+“-Menü)
+  const startMode = params.get('modus')
+  const linkMode: Mode = startMode === 'frisch' || startMode === 'suche' ? startMode : 'barcode'
+  const [mode, setMode] = useState<Mode>(linkMode)
+  // Neuer Link, während der Scanner schon offen ist („+“-Menü): Modus wechseln
+  useEffect(() => setMode(linkMode), [linkMode])
   const [draft, setDraft] = useState<ItemDraft | null>(null)
   const [loading, setLoading] = useState(false)
   const [manualCode, setManualCode] = useState('')

@@ -1,51 +1,79 @@
-import { ChefHat, House, Refrigerator, ScanLine, ShoppingBasket, type LucideIcon } from 'lucide-react'
-import { NavLink, useLocation } from 'react-router'
+import { Carrot, ChefHat, House, Plus, Refrigerator, ScanBarcode, Search, ShoppingBasket, type LucideIcon } from 'lucide-react'
+import { useState } from 'react'
+import { NavLink, useLocation, useNavigate } from 'react-router'
 import { useActiveItems } from '../lib/hooks'
 import { isOverdueOrToday } from '../lib/items'
+import { Group, Row, Sheet } from './ui'
 
-// Tableiste unten wie bei iPhone-Apps. Scannen ist als grünes Feld hervorgehoben.
-const tabs: { to: string; label: string; icon: LucideIcon }[] = [
-  { to: '/', label: 'Start', icon: House },
+// Tableiste unten wie bei iPhone-Apps: zwei Tabs links, „+“ in der Mitte, zwei Tabs rechts.
+// „+“ öffnet eine Auswahl, was man hinzufügen möchte.
+const left: Tab[] = [
+  { to: '/', label: 'Heute', icon: House },
   { to: '/kuehlschrank', label: 'Vorrat', icon: Refrigerator },
-  { to: '/scan', label: 'Scannen', icon: ScanLine },
-  { to: '/rezepte', label: 'Rezepte', icon: ChefHat },
+]
+const right: Tab[] = [
   { to: '/einkauf', label: 'Einkauf', icon: ShoppingBasket },
+  { to: '/rezepte', label: 'Rezepte', icon: ChefHat },
+]
+type Tab = { to: string; label: string; icon: LucideIcon }
+
+/** Einträge im „+“-Menü */
+const ADD_ACTIONS: { to: string; title: string; subtitle: string; icon: LucideIcon }[] = [
+  { to: '/scan', title: 'Barcode scannen', subtitle: 'Verpacktes Produkt mit der Kamera', icon: ScanBarcode },
+  { to: '/scan?modus=frisch', title: 'Frisches hinzufügen', subtitle: 'Obst, Gemüse, Fleisch und mehr', icon: Carrot },
+  { to: '/scan?modus=suche', title: 'Suchen oder von Hand', subtitle: 'Produkt suchen oder eintragen', icon: Search },
 ]
 
 export function BottomNav() {
   const active = useActiveItems() ?? []
   const urgent = active.filter(isOverdueOrToday).length
+  const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const [addOpen, setAddOpen] = useState(false)
   // Beim Ändern des Ernährungsziels (eigener Ablauf mit Knöpfen unten) ausblenden
-  if (useLocation().pathname === '/ziel') return null
+  if (pathname === '/ziel') return null
+
+  const tab = ({ to, label, icon: Icon }: Tab) => (
+    <NavLink key={to} to={to} end={to === '/'} className="relative flex flex-1 flex-col items-center gap-[3px] pb-1">
+      {({ isActive }) => (
+        <>
+          <Icon size={25} strokeWidth={isActive ? 2.3 : 1.8} className={`h-[30px] ${isActive ? 'text-brand' : 'text-muted'}`} />
+          <span className={`text-[10.5px] font-medium ${isActive ? 'text-brand' : 'text-muted'}`}>{label}</span>
+          {to === '/kuehlschrank' && urgent > 0 && (
+            <span className="absolute left-1/2 top-0 ml-2 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-red px-1 text-[11px] font-semibold text-white">
+              {urgent}
+            </span>
+          )}
+        </>
+      )}
+    </NavLink>
+  )
 
   return (
-    <nav className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-bg/85 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-lg items-stretch justify-around px-1 pt-1.5">
-        {tabs.map(({ to, label, icon: Icon }) => (
-          <NavLink key={to} to={to} end={to === '/'} className="relative flex flex-1 flex-col items-center gap-[3px] pb-1">
-            {({ isActive }) =>
-              to === '/scan' ? (
-                <>
-                  <span className={`grid h-[30px] w-[42px] place-items-center rounded-[10px] text-white ${isActive ? 'bg-brand-dark' : 'bg-brand'}`}>
-                    <Icon size={20} strokeWidth={2.4} />
-                  </span>
-                  <span className={`text-[10.5px] font-medium ${isActive ? 'text-brand' : 'text-muted'}`}>{label}</span>
-                </>
-              ) : (
-                <>
-                  <Icon size={25} strokeWidth={isActive ? 2.3 : 1.8} className={`h-[30px] ${isActive ? 'text-brand' : 'text-muted'}`} />
-                  <span className={`text-[10.5px] font-medium ${isActive ? 'text-brand' : 'text-muted'}`}>{label}</span>
-                  {to === '/kuehlschrank' && urgent > 0 && (
-                    <span className="absolute left-1/2 top-0 ml-2 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-red px-1 text-[11px] font-semibold text-white">
-                      {urgent}
-                    </span>
-                  )}
-                </>
-              )
-            }
-          </NavLink>
-        ))}
-      </div>
-    </nav>
+    <>
+      <nav className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-bg/90 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-lg items-stretch justify-around px-1 pt-1.5">
+          {left.map(tab)}
+          <div className="flex flex-1 justify-center">
+            <button type="button" onClick={() => setAddOpen(true)} aria-label="Hinzufügen"
+              className={`-mt-4 grid h-[52px] w-[52px] place-items-center rounded-[17px] text-white shadow-float transition-transform active:scale-95
+                ${pathname === '/scan' ? 'bg-brand-dark' : 'bg-brand'}`}>
+              <Plus size={28} strokeWidth={2.6} />
+            </button>
+          </div>
+          {right.map(tab)}
+        </div>
+      </nav>
+
+      <Sheet open={addOpen} onClose={() => setAddOpen(false)} title="Hinzufügen">
+        <Group>
+          {ADD_ACTIONS.map(({ to, title, subtitle, icon: Icon }) => (
+            <Row key={to} onClick={() => { setAddOpen(false); navigate(to) }}
+              leading={<span className="grid h-10 w-10 place-items-center rounded-[12px] bg-brand-soft text-brand"><Icon size={22} strokeWidth={2.2} /></span>}
+              title={<span className="font-semibold">{title}</span>} subtitle={subtitle} chevron />
+          ))}
+        </Group>
+      </Sheet>
+    </>
   )
 }

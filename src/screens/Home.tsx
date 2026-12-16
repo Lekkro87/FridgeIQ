@@ -1,4 +1,4 @@
-import { Carrot, ChefHat, Leaf, ScanLine, Settings, Target, TriangleAlert, type LucideIcon } from 'lucide-react'
+import { Carrot, ChefHat, Leaf, ScanBarcode, Settings, ShoppingBasket, Target, TriangleAlert, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ItemDetailSheet } from '../components/ItemDetailSheet'
@@ -12,8 +12,8 @@ import { suggestRecipes } from '../lib/recipeMatch'
 import { recipeAllowed } from '../data/plans'
 import { RecipeCard } from './Recipes'
 
-// Farbe des grünen Kopfbereichs (= brand-dark), auch für die Statusleiste am iPhone
-const HEADER_GREEN = '#166437'
+// Farbe des grünen Kopfbereichs (= brand, Waldgrün), auch für die Statusleiste am iPhone
+const HEADER_GREEN = '#0F5C3A'
 
 function greeting(name?: string) {
   const h = new Date().getHours()
@@ -49,20 +49,21 @@ export default function Home() {
   return (
     <div>
       {/* Grüner Kopfbereich: Begrüßung und Wochenbilanz */}
-      <header className="pt-safe bg-brand-dark px-5 pb-14 text-white">
-        <div className="flex items-start justify-between gap-3 pt-3">
-          <div className="min-w-0">
-            <p className="text-[15px] text-white/70">{today()}</p>
-            <h1 className="text-[30px] font-bold leading-tight tracking-tight [overflow-wrap:anywhere]">{greeting(settings?.name)}</h1>
+      <header className="pt-safe bg-brand px-5 pb-14 text-white">
+        <div className="flex items-center justify-between gap-3 pt-2">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <img src="/favicon.svg" alt="" className="h-8 w-8 shrink-0 rounded-[9px] ring-1 ring-white/20" />
+            <p className="truncate text-[15px] text-white/75">{today()}</p>
           </div>
           <Link to="/einstellungen" aria-label="Einstellungen"
-            className="mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/15 active:bg-white/25">
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/15 active:bg-white/25">
             <Settings size={19} strokeWidth={2.2} />
           </Link>
         </div>
+        <h1 className="mt-3 text-[30px] font-bold leading-tight tracking-tight [overflow-wrap:anywhere]">{greeting(settings?.name)}</h1>
 
-        <p className="mt-7 flex items-center gap-1.5 text-[15px] font-medium text-white/75">
-          <Leaf size={16} strokeWidth={2.4} /> Diese Woche gerettet
+        <p className="mt-6 flex items-center gap-1.5 text-[15px] font-medium text-white/75">
+          <Leaf size={16} strokeWidth={2.4} className="text-lime" /> Diese Woche gerettet
         </p>
         <p className="mt-1 flex items-baseline gap-2">
           <span className="text-[54px] font-bold leading-none tracking-tight tabular-nums">{stats.rescuedCount}</span>
@@ -93,9 +94,11 @@ export default function Home() {
         )}
 
         {/* Schnellaktionen */}
-        <div className="grid grid-cols-2 gap-3 px-4">
-          <ActionTile icon={ScanLine} title="Einkauf scannen" caption="Barcode und Ablaufdatum" onClick={() => navigate('/scan')} primary />
-          <ActionTile icon={Carrot} title="Frisches" caption="Obst, Gemüse, Fleisch" onClick={() => navigate('/scan?modus=frisch')} />
+        <div className="grid grid-cols-2 gap-2.5 px-4">
+          <QuickTile icon={ScanBarcode} title="Barcode" caption="Scannen" onClick={() => navigate('/scan')} />
+          <QuickTile icon={Carrot} title="Frisches" caption="Obst, Gemüse" onClick={() => navigate('/scan?modus=frisch')} />
+          <QuickTile icon={ShoppingBasket} title="Einkauf" caption="Deine Liste" onClick={() => navigate('/einkauf')} />
+          <QuickTile icon={ChefHat} title="Rezepte" caption="Was kochen?" onClick={() => navigate('/rezepte')} />
         </div>
 
         {/* Ernährungsziel aus den Startfragen */}
@@ -168,18 +171,20 @@ function HeaderStat({ value, label }: { value: string; label: string }) {
   )
 }
 
-/** Große Schaltfläche mit Icon-Quadrat, Titel und kurzer Erklärung */
-function ActionTile({ icon: Icon, title, caption, onClick, primary }: {
-  icon: LucideIcon; title: string; caption: string; onClick: () => void; primary?: boolean
+/** Schnellaktion: Icon-Quadrat links, Titel und kurze Erklärung rechts */
+function QuickTile({ icon: Icon, title, caption, onClick }: {
+  icon: LucideIcon; title: string; caption: string; onClick: () => void
 }) {
   return (
-    <button onClick={onClick}
-      className={`flex flex-col items-start rounded-[22px] p-4 text-left transition-transform active:scale-[0.98] ${primary ? 'bg-brand text-white' : 'bg-card'}`}>
-      <span className={`grid h-10 w-10 place-items-center rounded-[12px] ${primary ? 'bg-white/20' : 'bg-brand text-white'}`}>
-        <Icon size={22} strokeWidth={2.2} />
+    <button type="button" onClick={onClick}
+      className="flex min-w-0 items-center gap-3 rounded-[18px] bg-card p-3 text-left transition-transform active:scale-[0.98]">
+      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[12px] bg-brand-soft text-brand">
+        <Icon size={21} strokeWidth={2.2} />
       </span>
-      <span className="mt-4 text-[17px] font-semibold leading-tight">{title}</span>
-      <span className={`mt-0.5 text-[13px] ${primary ? 'text-white/80' : 'text-muted'}`}>{caption}</span>
+      <span className="min-w-0">
+        <span className="block truncate text-[16px] font-semibold leading-tight">{title}</span>
+        <span className="block truncate text-[13px] text-muted">{caption}</span>
+      </span>
     </button>
   )
 }

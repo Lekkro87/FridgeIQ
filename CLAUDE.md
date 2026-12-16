@@ -27,7 +27,7 @@ Zielgruppe: junge Erwachsene, Familien, Studierende/WGs. Personas: Marlene Fink 
 ## Befehle
 - `npm run dev`: Entwicklungsserver (mit `--host`, damit das Handy im WLAN zugreifen kann; Kamera braucht aber https)
 - `npm run build`: Typprüfung + Produktions-Build nach `dist/`
-- `npm run icons`: App-Icons aus `scripts/make-icons.mjs` neu erzeugen
+- `npm run icons`: Logo (`public/favicon.svg`) und App-Icons aus `scripts/make-icons.mjs` neu erzeugen
 
 ## Struktur
 - `src/screens/`: Home, Fridge, Scan, Recipes, RecipeDetail, Shopping, Settings, Login (Konto erstellen / Anmelden mit E-Mail + Passwort), Onboarding (Startfragen; mit `goalOnly` unter `/ziel` zum Ändern des Ernährungsziels)
@@ -75,14 +75,15 @@ Importierte Rezepte: `parseIngredient` trennt Menge/Einheit vom Namen und leitet
 
 ## Designregeln
 Stil wie eine echte iPhone-App (Apple-Listen), bewusst **nicht** verspielt: keine Zierschrift, keine Großbuchstaben-Überzeilen, keine Deko-Kreise, keine Pastell-Kacheln.
-- Farben (in `src/index.css`): Hintergrund `bg #F2F1EE`, Listen/Karten `card #FFFFFF`, Text `ink #1C1B19`, Nebentext `muted #78736A`, `faint #ADA89F`, Linien `line #E4E1DB`, graue Flächen `fill #E8E6E1`. Hauptfarbe `brand #1E7F45` (`brand-dark`, `brand-soft`). Ampel: `red #D93B30`, `amber #C97A00` (je mit `-soft`).
+- Logo: Scan-Rahmen (weiß) um eine Tomate mit lindgrünem Kelch auf Waldgrün, erzeugt von `scripts/make-icons.mjs`. In der App als `<img src="/favicon.svg">` (Startseite) bzw. `icon-512.png` (Anmeldung).
+- Farben (in `src/index.css`): Hintergrund `bg #F6F5F1`, Listen/Karten `card #FFFFFF`, Text `ink #17211B`, Nebentext `muted #66716A`, `faint #A9AFA9`, Linien `line #E7E4DE`, graue Flächen `fill #ECEAE5`. Hauptfarbe Waldgrün `brand #0F5C3A` (`brand-dark`, `brand-soft`). Akzent Lindgrün `lime #B7E36B` (`lime-soft`, `lime-ink` für Text darauf), nur sparsam. Nährwerte immer `protein` (blau), `carbs` (gelb), `fat` (rosa). Ampel: `red #D93B30`, `amber #C97A00` (je mit `-soft`).
 - Große Titel 34 px fett (`PageHeader`), Abschnittstitel 17–20 px fett, Text 17 px, Nebentext 13–15 px `text-muted`.
-- Startseite: grüner Kopf (`brand-dark`, Statusleiste per `useThemeColor`) mit Wochenbilanz, darunter helle Fläche mit runden Ecken; Rezeptideen als waagrechte Karten mit Bild (`RecipeCard`).
+- Startseite „Heute“: grüner Kopf (`brand`, Statusleiste per `useThemeColor`) mit Logo, Datum, Begrüßung und Wochenbilanz, darunter helle Fläche mit runden Ecken; vier Schnellaktionen (`QuickTile`); Rezeptideen als waagrechte Karten mit Bild (`RecipeCard`).
 - Inhalte in weißen `Group`-Flächen (`rounded-[20px]`, ohne Schatten) mit `Row`-Zeilen und feinen Trennlinien. Lebensmittel als Emoji ohne Kachel bzw. Produktfoto (`FoodIcon`).
 - UI-Icons nur aus lucide-react (keine Emojis für Bedienelemente). Einstellungen: farbige Quadrate mit weißem Icon (`Badge`).
 - Neue Bausteine immer zuerst in `src/components/ui.tsx` suchen, nicht neu bauen.
 - Ampel: grün > 3 Tage, gelb 1–3 Tage, rot heute fällig / abgelaufen. Anzeige rechts in der Zeile als `ExpiryPill` („Heute“, „Morgen“, „2 Tage“).
-- Mobile-first: Tableiste unten über die ganze Breite, Scannen als grünes Feld in der Mitte, Touch-Flächen min. 44 px, Eingabefelder mind. 16 px (sonst zoomt iOS; Regel steht in `@layer base`), Safe Areas über `.pt-safe` / `.pb-safe`.
+- Mobile-first: Tableiste unten über die ganze Breite: Heute · Vorrat · „+“ · Einkauf · Rezepte (Einkauf wird mit dem Kalorien-Tagebuch durch „Tagebuch“ ersetzt und dann über „Heute“ und den Vorrat erreichbar). „+“ öffnet ein Menü (Barcode, Frisches, Suchen/von Hand; `/scan?modus=…`), Touch-Flächen min. 44 px, Eingabefelder mind. 16 px (sonst zoomt iOS; Regel steht in `@layer base`), Safe Areas über `.pt-safe` / `.pb-safe`.
 - Komplett Deutsch, Datum TT.MM.JJJJ, Euro.
 
 ## Phasenplan

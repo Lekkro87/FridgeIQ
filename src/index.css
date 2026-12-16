@@ -1,19 +1,26 @@
 @import "tailwindcss";
 
-/* FridgeIQ-Farben: kräftiges Grün als Hauptfarbe, warme helle Grautöne,
-   Rot und Orange nur für die Ampel. Aufbau angelehnt an iOS-Apps. */
+/* FridgeIQ-Farben: Waldgrün als Hauptfarbe, Lindgrün als sparsamer Akzent,
+   warme helle Grautöne, Rot und Orange nur für die Ampel. Aufbau angelehnt an iOS-Apps. */
 @theme {
-  --color-bg: #F2F1EE;       /* Seitenhintergrund (warmes Hellgrau) */
+  --color-bg: #F6F5F1;       /* Seitenhintergrund (warmes Hellgrau) */
   --color-card: #FFFFFF;     /* Listen und Karten */
-  --color-ink: #1C1B19;      /* Haupttext */
-  --color-muted: #78736A;    /* Nebentext */
-  --color-faint: #ADA89F;    /* Platzhalter, inaktive Icons */
-  --color-line: #E4E1DB;     /* Trennlinien */
-  --color-fill: #E8E6E1;     /* Suchfeld, Schalter, graue Knöpfe */
+  --color-ink: #17211B;      /* Haupttext */
+  --color-muted: #66716A;    /* Nebentext */
+  --color-faint: #A9AFA9;    /* Platzhalter, inaktive Icons */
+  --color-line: #E7E4DE;     /* Trennlinien */
+  --color-fill: #ECEAE5;     /* Suchfeld, Schalter, graue Knöpfe */
 
-  --color-brand: #1E7F45;    /* Grün */
-  --color-brand-dark: #166437;
-  --color-brand-soft: #E2F1E7;
+  --color-brand: #0F5C3A;    /* Waldgrün */
+  --color-brand-dark: #0A4329;
+  --color-brand-soft: #E3EFE7;
+  --color-lime: #B7E36B;     /* Lindgrün: Akzent (Logo, Kalorienring, „aus Vorrat“) */
+  --color-lime-soft: #EDF7DC;
+  --color-lime-ink: #2F5A0C; /* Text auf Lindgrün-Flächen */
+  /* Nährwerte: überall dieselben Farben */
+  --color-protein: #3B6FD8;
+  --color-carbs: #E0A100;
+  --color-fat: #C8507A;
   --color-red: #D93B30;
   --color-red-soft: #FBE5E2;
   --color-amber: #C97A00;
