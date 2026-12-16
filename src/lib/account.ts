@@ -5,21 +5,15 @@ import type { Profile, Settings } from '../types'
 import { startSync, stopSync } from './sync'
 import { supabase } from './supabase'
 
-// Konto mit E-Mail-Anmeldung, ohne Passwort.
-// Supabase schickt eine E-Mail mit Link und (wenn die E-Mail-Vorlage {{ .Token }} enthält)
-// einem Code. Code eingeben oder Link antippen: beides meldet an.
-// Wer noch als Gast angemeldet ist (anonym, aus der WG-Version), bekommt die E-Mail an das
-// bestehende Konto gehängt. So bleibt die WG-Mitgliedschaft erhalten.
+// Konto mit E-Mail und Passwort (Supabase Auth). Es werden keine Mails verschickt, wenn in
+// Supabase „Confirm email“ ausgeschaltet ist (siehe docs/anmeldung-einrichten.md).
+// Wer noch als Gast angemeldet ist (anonym, aus der WG-Version), bekommt E-Mail und Passwort
+// an das bestehende Konto gehängt. So bleibt die WG-Mitgliedschaft erhalten.
 // Ohne Supabase (keine Umgebungsvariablen) gibt es keine Anmeldung und die App läuft lokal.
 
 export type AuthStatus = 'loading' | 'signedOut' | 'signedIn'
-/** 'email' = normale Anmeldung, 'email_change' = Gast-Konto bekommt eine E-Mail */
-export type CodeType = 'email' | 'email_change'
 
 export const accountsEnabled = !!supabase
-
-/** Hier merkt sich der Anmeldebildschirm die gerade verschickte E-Mail */
-export const PENDING_LOGIN_KEY = 'fridgeiq-login'
 
 let sequence = 0
 
@@ -43,7 +37,6 @@ export function useAuthStatus(): AuthStatus {
 async function handleSession(session: Session | null): Promise<AuthStatus> {
   const user = session?.user
   if (!user || user.is_anonymous || !user.email) return 'signedOut'
-  localStorage.removeItem(PENDING_LOGIN_KEY) // z. B. per Link statt Code angemeldet
   const s = await getSettings()
   if (s.accountUserId !== user.id) await loadProfile(user.id, user.email, s)
   else {
@@ -92,28 +85,41 @@ async function uploadProfile() {
 
 export const isValidEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)
 
-/** E-Mail mit Code und Link schicken */
-export async function sendCode(email: string): Promise<CodeType> {
+/** Mindestlänge für Passwörter (Supabase selbst verlangt mindestens 6) */
+export const MIN_PASSWORD = 8
+
+function requireSupabase() {
   if (!supabase) throw new Error('Die Anmeldung ist nicht eingerichtet.')
   if (!navigator.onLine) throw new Error('Keine Verbindung. Bist du online?')
-  // Der Link in der E-Mail führt zurück auf diese Seite (z. B. auch auf eine Einladung)
-  const emailRedirectTo = location.origin + location.pathname
-  const { data: { session } } = await supabase.auth.getSession()
-  if (session?.user.is_anonymous) {
-    const { error } = await supabase.auth.updateUser({ email }, { emailRedirectTo })
-    if (!error) return 'email_change'
-    // Gibt es schon ein Konto mit dieser Adresse, normal anmelden (die WG muss man dann neu beitreten)
-    if (isRateLimit(error)) throw new Error(friendly(error))
-  }
-  const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo } })
-  if (error) throw new Error(friendly(error))
-  return 'email'
+  return supabase
 }
 
-/** Code aus der E-Mail prüfen. Klappt es, meldet useAuthStatus „signedIn“. */
-export async function verifyCode(email: string, code: string, type: CodeType) {
-  if (!supabase) return
-  const { error } = await supabase.auth.verifyOtp({ email, token: code, type })
+/**
+ * Neues Konto mit E-Mail und Passwort. Gast-Konten (alte WG-Version) bekommen E-Mail und
+ * Passwort dazu, damit die WG-Mitgliedschaft bleibt.
+ * 'confirm' heißt: Supabase verlangt noch eine Bestätigung per E-Mail („Confirm email“ ist an).
+ */
+export async function signUp(email: string, password: string): Promise<'signedIn' | 'confirm'> {
+  const sb = requireSupabase()
+  const { data: { session } } = await sb.auth.getSession()
+  if (session?.user.is_anonymous) {
+    const linked = await sb.auth.updateUser({ email })
+    if (linked.error) throw new Error(friendly(linked.error))
+    if (linked.data.user?.email !== email) return 'confirm'
+    const { error } = await sb.auth.updateUser({ password })
+    if (error) throw new Error(friendly(error))
+    await sb.auth.refreshSession() // damit das Konto nicht mehr als Gast gilt
+    return 'signedIn'
+  }
+  const { data, error } = await sb.auth.signUp({ email, password })
+  if (error) throw new Error(friendly(error))
+  return data.session ? 'signedIn' : 'confirm'
+}
+
+/** Mit bestehendem Konto anmelden. Klappt es, meldet useAuthStatus „signedIn“. */
+export async function signIn(email: string, password: string) {
+  const sb = requireSupabase()
+  const { error } = await sb.auth.signInWithPassword({ email, password })
   if (error) throw new Error(friendly(error))
 }
 
@@ -126,11 +132,16 @@ const isRateLimit = (e: AuthError) => e.status === 429 || /rate_limit/.test(e.co
 
 function friendly(e: AuthError): string {
   const code = e.code ?? ''
-  if (code === 'over_email_send_rate_limit') return 'Gerade wurden zu viele E-Mails verschickt. Bitte versuch es später nochmal.'
-  if (isRateLimit(e)) return 'Bitte warte kurz und versuch es dann nochmal.'
-  if (code === 'email_address_not_authorized') return 'An diese Adresse können wir im Moment noch keine E-Mails schicken.'
+  if (code === 'invalid_credentials') return 'E-Mail oder Passwort stimmt nicht.'
+  if (code === 'user_already_exists' || code === 'email_exists') return 'Für diese E-Mail gibt es schon ein Konto. Melde dich an.'
+  if (code === 'weak_password') return `Das Passwort ist zu schwach. Nimm mindestens ${MIN_PASSWORD} Zeichen.`
+  if (code === 'email_not_confirmed') return 'Bestätige zuerst deine E-Mail-Adresse über den Link in der Mail.'
+  if (code === 'signup_disabled') return 'Neue Konten sind gerade nicht möglich.'
+  if (code === 'email_address_not_authorized' || code === 'over_email_send_rate_limit') {
+    return 'Das Konto konnte nicht angelegt werden, weil die Bestätigungs-Mail nicht verschickt werden kann.'
+  }
+  if (isRateLimit(e)) return 'Zu viele Versuche. Bitte warte kurz und versuch es dann nochmal.'
   if (code === 'email_address_invalid' || code === 'validation_failed') return 'Diese E-Mail-Adresse ist ungültig.'
-  if (code === 'otp_expired' || code === 'otp_disabled') return 'Der Code ist falsch oder abgelaufen.'
   if (!e.status) return 'Keine Verbindung. Bist du online?'
   return 'Das hat nicht geklappt. Bitte später nochmal versuchen.'
 }

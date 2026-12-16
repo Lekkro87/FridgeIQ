@@ -28,7 +28,7 @@ export function Section({ title, titleClass = '', action, onAction, children, cl
       {title && (
         <div className="mb-2 flex items-baseline justify-between px-1">
           <h2 className={`text-[20px] font-bold tracking-tight ${titleClass}`}>{title}</h2>
-          {action && <button onClick={onAction} className="text-[16px] text-brand active:opacity-60">{action}</button>}
+          {action && <button type="button" onClick={onAction} className="text-[16px] text-brand active:opacity-60">{action}</button>}
         </div>
       )}
       {children}
@@ -146,7 +146,7 @@ export function IconButton({ icon: Icon, onClick, label, className = '' }: {
   icon: LucideIcon; onClick?: () => void; label: string; className?: string
 }) {
   return (
-    <button onClick={onClick} aria-label={label}
+    <button type="button" onClick={onClick} aria-label={label}
       className={`grid h-9 w-9 shrink-0 place-items-center rounded-full bg-fill text-ink active:bg-line ${className}`}>
       <Icon size={19} strokeWidth={2.2} />
     </button>
@@ -173,7 +173,7 @@ export function Sheet({ open, onClose, title, children }: {
         <div className="mx-auto h-[5px] w-9 rounded-full bg-faint/60" />
         <div className="relative flex min-h-12 items-center justify-center py-2">
           {title && <h2 className="max-w-[75%] truncate text-[17px] font-semibold">{title}</h2>}
-          <button onClick={onClose} aria-label="Schließen"
+          <button type="button" onClick={onClose} aria-label="Schließen"
             className="absolute right-0 grid h-[30px] w-[30px] place-items-center rounded-full bg-fill text-muted">
             <X size={16} strokeWidth={2.8} />
           </button>
@@ -215,7 +215,7 @@ export function ExpiryPill({ expiryDate }: { expiryDate: string }) {
 /** Filter-Pille */
 export function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
   return (
-    <button
+    <button type="button"
       onClick={onClick}
       className={`shrink-0 rounded-full px-3.5 py-[7px] text-[15px] font-medium transition-colors ${active ? 'bg-ink text-white' : 'bg-card text-ink active:bg-fill'}`}
     >
@@ -231,7 +231,7 @@ export function Segmented<T extends string>({ value, onChange, options }: {
   return (
     <div className="flex rounded-[10px] bg-fill p-[2px]">
       {options.map((o) => (
-        <button key={o.value} onClick={() => onChange(o.value)}
+        <button key={o.value} type="button" onClick={() => onChange(o.value)}
           className={`flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[8px] px-1 py-[7px] text-[14px] font-medium transition
             ${value === o.value ? 'bg-white font-semibold text-ink shadow-[0_1px_3px_rgb(0_0_0/0.12)]' : 'text-ink/70'}`}>
           {o.icon && <o.icon size={15} strokeWidth={2.2} className="shrink-0" />}
@@ -280,7 +280,7 @@ export function Stepper({ value, onChange, min = 0, max, step: fixedStep, format
   const btn = 'grid h-8 w-11 place-items-center text-ink active:bg-line disabled:opacity-30'
   return (
     <div className="flex items-center overflow-hidden rounded-[9px] bg-fill">
-      <button className={btn} disabled={value <= min} onClick={() => onChange(Math.max(min, +(value - step).toFixed(2)))} aria-label="weniger">
+      <button type="button" className={btn} disabled={value <= min} onClick={() => onChange(Math.max(min, +(value - step).toFixed(2)))} aria-label="weniger">
         <Minus size={17} strokeWidth={2.4} />
       </button>
       {format ? (
@@ -296,7 +296,7 @@ export function Stepper({ value, onChange, min = 0, max, step: fixedStep, format
           }}
         />
       )}
-      <button className={btn} disabled={max != null && value >= max} onClick={() => onChange(max != null ? Math.min(max, +(value + step).toFixed(2)) : +(value + step).toFixed(2))} aria-label="mehr">
+      <button type="button" className={btn} disabled={max != null && value >= max} onClick={() => onChange(max != null ? Math.min(max, +(value + step).toFixed(2)) : +(value + step).toFixed(2))} aria-label="mehr">
         <Plus size={17} strokeWidth={2.4} />
       </button>
     </div>
@@ -333,7 +333,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div key={toast.id} className="animate-rise pointer-events-auto flex max-w-md items-center gap-3 rounded-full bg-ink/95 py-2 pl-5 pr-2 text-white shadow-float">
             <span className="py-1 text-[15px]">{toast.text}</span>
             {toast.action ? (
-              <button className="shrink-0 rounded-full bg-white/15 px-3.5 py-1.5 text-[15px] font-semibold"
+              <button type="button" className="shrink-0 rounded-full bg-white/15 px-3.5 py-1.5 text-[15px] font-semibold"
                 onClick={() => { toast.action!.onClick(); setToast(null) }}>
                 {toast.action.label}
               </button>

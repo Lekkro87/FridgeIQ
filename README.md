@@ -17,7 +17,7 @@ FridgeIQ ist eine Handy-App (Progressive Web App) für alle, die nichts mehr weg
 - **Eigene Rezepte importieren**: Link zu einer Rezeptseite (z. B. Chefkoch, lecker.de) oder zu einem TikTok-Video einfügen, oder Rezepttext hineinkopieren. Die App erkennt Zutaten und Schritte (ohne KI), man kann alles vor dem Speichern anpassen. In einer WG sehen alle Mitbewohner die eigenen Rezepte.
 - **Einkaufsliste**: nach Kategorien sortiert, fehlende Rezeptzutaten mit einem Tipp hinzufügen, Gekauftes direkt in den Kühlschrank übernehmen. Hinweis, wenn du etwas noch zu Hause hast.
 - **Statistik**: Produkte im Kühlschrank, diese Woche gerettet, gespartes Geld.
-- **Konto mit E-Mail-Code** (ohne Passwort). Danach ein paar Startfragen: wofür man die App nutzt, ob sie empfohlen wurde und ob man ein Ernährungsziel hat.
+- **Konto mit E-Mail und Passwort**. Danach ein paar Startfragen: wofür man die App nutzt, ob sie empfohlen wurde und ob man ein Ernährungsziel hat.
 - **Kalorienziel**: Aus Alter, Größe, Gewicht, Geschlecht und Bewegung berechnet die App den Tagesbedarf (Mifflin-St-Jeor) und ein Ziel zum Abnehmen, Halten oder Zunehmen, mit Sicherheitsgrenzen. Der BMI wird nur zur Info angezeigt. Dazu passende Rezeptideen (Filter „Mein Ziel“).
 - **Offline nutzbar**: Vorrat und Liste liegen auf dem Handy. Backup als Datei in den Einstellungen.
 - **Demo-Modus** in den Einstellungen für Präsentationen.
@@ -55,7 +55,7 @@ Jeder `git push` auf GitHub veröffentlicht automatisch eine neue Version.
 
 ## Mit mehreren Handys und Konten testen
 
-Anmelden geht per E-Mail-Code (Supabase). Damit beliebige E-Mail-Adressen einen Code bekommen, braucht Supabase einen Mail-Absender. Kostenlos geht das über ein eigenes Gmail-Konto für FridgeIQ: Schritt-für-Schritt-Anleitung und fertige deutsche E-Mail-Vorlagen stehen in [docs/anmeldung-einrichten.md](docs/anmeldung-einrichten.md).
+Anmelden geht mit E-Mail und Passwort (Supabase). Damit keine Mails nötig sind, wird in Supabase die E-Mail-Bestätigung ausgeschaltet. Anleitung und Testablauf mit zwei Handys: [docs/anmeldung-einrichten.md](docs/anmeldung-einrichten.md).
 
 ## Technik
 
