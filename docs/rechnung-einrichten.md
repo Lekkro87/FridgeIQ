@@ -35,7 +35,8 @@ Liest es zu ungenau, in `api/receipt.ts` bei `MODEL` auf `claude-sonnet-5-5` wec
 ## Testen
 
 Am Handy: **＋ → Rechnung scannen → Foto machen** (oder **Bild oder PDF wählen**). Nach 10 bis 40 Sekunden kommt
-die Prüfliste. Zeilen antippen zum Ändern, Haken für „in den Vorrat“, dann **In den Vorrat**.
+die Prüfliste. Marke steht klein unter dem Namen. Nährwerte werden danach kurz online gesucht (Open Food Facts) und sind ein Vorschlag:
+Zeile antippen zeigt Produkt und Quelle, „Nährwerte nicht übernehmen“ nimmt sie raus. Zeilen antippen zum Ändern, Haken für „in den Vorrat“, dann **In den Vorrat**.
 Im Abo Basis ist die Funktion gesperrt (nur Premium oder ohne gewähltes Abo).
 
 Meldungen und was sie bedeuten:

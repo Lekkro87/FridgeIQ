@@ -109,7 +109,8 @@ async function claimScan(url: string, key: string, token: string) {
 
 const SYSTEM = `Du liest Kassenbons und Online-Rechnungen von Supermärkten (meist Österreich oder Deutschland) für eine App, die den Lebensmittelvorrat verwaltet.
 Gib jede gekaufte Position genau einmal zurück, in der Reihenfolge auf dem Beleg.
-- name: verständlicher deutscher Produktname ohne Kürzel und Marke, z. B. „HÄHNCH.BRUSTFIL.“ → „Hähnchenbrustfilet“, „BIO VOLLM.3,5%“ → „Vollmilch“.
+- name: verständlicher deutscher Produktname ohne Kürzel und ohne Marke, z. B. „HÄHNCH.BRUSTFIL.“ → „Hähnchenbrustfilet“, „BIO VOLLM.3,5%“ → „Vollmilch“, „SPAR EISTEE PFIRS.“ → „Eistee Pfirsich“.
+- brand: Marke oder Eigenmarke, wenn sie auf dem Beleg steht, in normaler Schreibweise, z. B. „SPAR“ → „Spar“, „CLEVER“ → „Clever“, „JA!NAT.“ → „Ja! Natürlich“. Sonst null.
 - raw: der Text genau so, wie er auf dem Beleg steht.
 - quantity: Anzahl gekaufter Packungen oder Stück (z. B. „2 x 1,29“ → 2). Bei gewogener Ware 1.
 - amount und unit: Inhalt einer Packung, wenn er auf dem Beleg steht oder eindeutig ist (z. B. 500 und „g“, 1 und „l“). Gewogene Ware: Gewicht in kg. Sonst null.
@@ -136,9 +137,10 @@ const SCHEMA = {
       items: {
         type: 'object',
         additionalProperties: false,
-        required: ['name', 'raw', 'quantity', 'amount', 'unit', 'price', 'category', 'food'],
+        required: ['name', 'brand', 'raw', 'quantity', 'amount', 'unit', 'price', 'category', 'food'],
         properties: {
           name: { type: 'string' },
+          brand: nullable('string'),
           raw: { type: 'string' },
           quantity: { type: 'number' },
           amount: nullable('number'),
@@ -193,6 +195,7 @@ function clean(raw: Record<string, unknown>) {
       if (!name) return []
       return [{
         name,
+        brand: str(i.brand, 40) || null,
         raw: str(i.raw, 120),
         quantity: num(i.quantity, 0.001, 1000) ?? 1,
         amount: num(i.amount, 0.001, 100_000),

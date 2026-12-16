@@ -36,6 +36,8 @@ export interface Item {
   addedAt: string // ISO-Zeitstempel
   price: number // geschätzter Preis in €
   nutrition?: Nutrition
+  /** woher die Nährwerte stammen, z. B. „Open Food Facts: Eistee Pfirsich (Spar)“ */
+  nutritionSource?: string
   status: ItemStatus
   closedAt?: string // wann verbraucht / weggeworfen
   ownerId?: string | null // WG: wem es gehört (Mitglieds-ID), null = gemeinsam
@@ -122,6 +124,8 @@ export interface DiaryEntry {
 /** Eine Position, wie Claude sie vom Beleg gelesen hat (api/receipt.ts) */
 export interface ScannedLine {
   name: string
+  /** Marke bzw. Eigenmarke vom Beleg, z. B. „Spar“ */
+  brand: string | null
   raw: string
   quantity: number
   amount: number | null

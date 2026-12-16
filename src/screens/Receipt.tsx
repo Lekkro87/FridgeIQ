@@ -1,15 +1,15 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { AlertTriangle, Camera, ChevronLeft, FileUp, Info, Loader2, Lock } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Field } from '../components/ItemDetailSheet'
-import { Button, CheckCircle, FoodIcon, Group, Row, Section, Segmented, Sheet, useToast } from '../components/ui'
+import { Button, CheckCircle, FoodIcon, Group, NutritionGrid, Row, Section, Segmented, Sheet, useToast } from '../components/ui'
 import { CATEGORIES, CATEGORY_KEYS, LOCATIONS } from '../data/categories'
 import { db } from '../db/db'
 import { accountsEnabled } from '../lib/account'
 import { addDays, formatDate, formatEuro, todayISO } from '../lib/date'
 import { useActiveItems, useSettings } from '../lib/hooks'
-import { findReceipt, saveReceipt, scanReceipt } from '../lib/receipt'
+import { findReceipt, lookupNutrition, saveReceipt, scanReceipt } from '../lib/receipt'
 import { formatQuantity, receiptHash, toReviewLines, type ReviewLine } from '../lib/receiptParse'
 import type { CategoryKey, Location, ReceiptRecord, ScannedReceipt } from '../types'
 
@@ -18,6 +18,8 @@ import type { CategoryKey, Location, ReceiptRecord, ScannedReceipt } from '../ty
 
 const UNITS = ['Stk', 'Pkg', 'g', 'kg', 'ml', 'l']
 const parseNum = (v: string) => parseFloat(v.replace(',', '.'))
+/** Nährwerte gelten pro 100 ml bei Flüssigem, sonst pro 100 g */
+const baseOf = (unit: string) => (unit === 'ml' || unit === 'l' ? 'ml' : 'g')
 
 export default function Receipt() {
   const settings = useSettings()
@@ -36,6 +38,8 @@ export default function Receipt() {
   const [duplicate, setDuplicate] = useState<ReceiptRecord>()
   const [editKey, setEditKey] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const lookup = useRef<AbortController | null>(null)
+  useEffect(() => () => lookup.current?.abort(), [])
 
   const locked = settings?.plan === 'basis'
 
@@ -47,13 +51,20 @@ export default function Receipt() {
       const r = await scanReceipt(file)
       const h = receiptHash(r)
       const dup = await findReceipt(h)
+      // Lebensmittel ohne Nährwerte werden danach online gesucht
       const review = toReviewLines(r, stock ?? [], todayISO())
+        .map((l) => (l.food && !l.nutrition ? { ...l, nutritionStatus: 'suchen' as const } : l))
       // Schon eingelesen: erstmal nichts anhaken, damit nichts doppelt im Vorrat landet
       setLines(dup ? review.map((l) => ({ ...l, include: false })) : review)
       setReceipt(r)
       setHash(h)
       setDuplicate(dup)
       setPhase('pruefen')
+      lookup.current?.abort()
+      lookup.current = new AbortController()
+      // Ergebnis nur übernehmen, solange die Zeile noch sucht (nicht, wenn der Nutzer sie inzwischen geändert hat)
+      lookupNutrition(review, (key, patch) => setLines((ls) => ls.map((l) =>
+        l.key === key && l.nutritionStatus === 'suchen' ? { ...l, ...patch } : l)), lookup.current.signal)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Das hat nicht geklappt.')
       setPhase('start')
@@ -63,7 +74,7 @@ export default function Receipt() {
   const update = (key: string, patch: Partial<ReviewLine>) =>
     setLines((ls) => ls.map((l) => (l.key === key ? { ...l, ...patch } : l)))
 
-  const reset = () => { setPhase('start'); setReceipt(null); setLines([]); setDuplicate(undefined) }
+  const reset = () => { lookup.current?.abort(); setPhase('start'); setReceipt(null); setLines([]); setDuplicate(undefined) }
 
   const save = async () => {
     if (!receipt) return
@@ -116,7 +127,7 @@ export default function Receipt() {
           {!empty && (
             <p className="flex gap-2 px-1 text-[13px] text-muted">
               <Info size={16} className="mt-px shrink-0" />
-              Haltbarkeit ist ein Vorschlag nach typischer Haltbarkeit. Tippe auf eine Zeile, um etwas zu ändern. Pfand, Tüten und Drogerie sind abgewählt.
+              Haltbarkeit und Nährwerte sind Vorschläge (Nährwerte aus Open Food Facts bzw. USDA). Tippe auf eine Zeile, um etwas zu prüfen oder zu ändern. Pfand, Tüten und Drogerie sind abgewählt.
             </p>
           )}
         </div>
@@ -136,9 +147,15 @@ export default function Receipt() {
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[17px] leading-snug">{l.name}</span>
                       <span className="block truncate text-[14px] leading-snug text-muted">
-                        {formatQuantity(l.quantity, l.unit)}{l.price != null && ` · ${formatEuro(l.price)}`}
-                        {l.food && ` · bis ${formatDate(l.expiryDate)} (Vorschlag)`}
+                        {[l.brand, formatQuantity(l.quantity, l.unit), l.price != null && formatEuro(l.price)].filter(Boolean).join(' · ')}
                       </span>
+                      {l.food && (
+                        <span className="block truncate text-[13px] leading-snug text-muted">
+                          bis {formatDate(l.expiryDate)} (Vorschlag)
+                          {l.nutrition?.kcal != null ? ` · ${Math.round(l.nutrition.kcal)} kcal/100 ${baseOf(l.unit)}`
+                            : l.nutritionStatus === 'suchen' ? ' · Nährwerte werden gesucht …' : ''}
+                        </span>
+                      )}
                       {l.inStock && <span className="block truncate text-[13px] leading-snug text-amber">Schon im Vorrat: {l.inStock}</span>}
                     </span>
                   </button>
@@ -257,6 +274,10 @@ function LineSheet({ line, onChange, onClose }: { line: ReviewLine; onChange: (p
         <Field label="In den Vorrat">
           <button type="button" onClick={() => onChange({ include: !line.include })} aria-label="In den Vorrat"><CheckCircle checked={line.include} /></button>
         </Field>
+        <Field label="Marke">
+          <input defaultValue={line.brand ?? ''} placeholder="–" onChange={(e) => onChange({ brand: e.target.value })}
+            className="w-40 rounded-[9px] bg-fill px-3 py-1.5 text-right text-[16px] outline-none" />
+        </Field>
         <Field label="Menge">
           <input inputMode="decimal" defaultValue={String(line.quantity).replace('.', ',')} className={input}
             onChange={(e) => { const v = parseNum(e.target.value); if (v > 0 && v <= 100_000) onChange({ quantity: v }) }} />
@@ -288,6 +309,26 @@ function LineSheet({ line, onChange, onClose }: { line: ReviewLine; onChange: (p
         </div>
       </Group>
       <p className="mt-1.5 px-4 text-[13px] text-muted">Das Datum ist ein Vorschlag. Steht ein MHD auf der Packung, nimm das.</p>
+
+      {line.food && (
+        <div className="mt-5">
+          <p className="mb-1.5 px-1 text-[15px] font-semibold">Nährwerte</p>
+          {line.nutrition ? (
+            <>
+              <NutritionGrid n={line.nutrition} source={line.nutritionSource} base={baseOf(line.unit)} />
+              <p className="mt-1 px-4 text-[13px] text-muted">Vorschlag. Passt das Produkt nicht, nimm die Werte raus.</p>
+              <Button variant="plain" className="mt-2 w-full"
+                onClick={() => onChange({ nutrition: undefined, nutritionSource: undefined, nutritionStatus: 'keine' })}>
+                Nährwerte nicht übernehmen
+              </Button>
+            </>
+          ) : (
+            <p className="px-1 text-[15px] text-muted">
+              {line.nutritionStatus === 'suchen' ? 'Werden gerade gesucht …' : 'Keine Nährwerte (nichts Passendes gefunden oder herausgenommen). Es wird ohne Nährwerte gespeichert.'}
+            </p>
+          )}
+        </div>
+      )}
       <Button className="mt-4 w-full" onClick={onClose}>Fertig</Button>
     </Sheet>
   )

@@ -1,6 +1,6 @@
 import { CATEGORIES } from '../data/categories.ts'
-import { findFreshFood } from '../data/freshFoods.ts'
-import type { CategoryKey, Item, Location, ScannedReceipt } from '../types'
+import { FRESH_FOODS, FRESH_NUTRITION, NUTRITION_SOURCE, findFreshFood } from '../data/freshFoods.ts'
+import type { CategoryKey, Food, Item, Location, Nutrition, ScannedReceipt } from '../types'
 import { addDays } from './date.ts'
 
 // Rechenregeln für „Rechnung scannen“: Positionen den Lebensmitteln der App zuordnen,
@@ -13,6 +13,7 @@ export interface ReviewLine {
   /** soll in den Vorrat (Pfand, Tüten usw. sind anfangs abgewählt) */
   include: boolean
   name: string
+  brand?: string
   /** Text genau wie auf dem Beleg */
   raw: string
   emoji: string
@@ -27,6 +28,11 @@ export interface ReviewLine {
   food: boolean
   /** gleiches Lebensmittel ist schon im Vorrat, z. B. „1 l“ */
   inStock?: string
+  /** Nährwerte pro 100 g/ml: frisches Lebensmittel (USDA) oder Vorschlag aus Open Food Facts */
+  nutrition?: Nutrition
+  nutritionSource?: string
+  /** Nährwerte werden gerade online gesucht / es wurde nichts Passendes gefunden */
+  nutritionStatus?: 'suchen' | 'keine'
 }
 
 /** Vergleichsform eines Namens: klein, ohne Umlaute und Sonderzeichen */
@@ -37,6 +43,48 @@ export function normName(name: string): string {
 }
 
 const round = (n: number) => Math.round(n * 1000) / 1000
+
+/** Name ohne Plural-Endung, z. B. „Tomaten“ → „tomat“ */
+const stem = (name: string) => normName(name).replace(/(n|en|e)$/, '')
+
+/** Nährwerte eines frischen Lebensmittels, nur bei gleichem Namen („Vollmilch“ ist nicht „Milch“) */
+export function freshNutrition(name: string): Nutrition | undefined {
+  const fresh = FRESH_FOODS.find((f) => stem(f.name) === stem(name))
+  const n = fresh && FRESH_NUTRITION[fresh.name]
+  if (n?.kcal == null) return undefined
+  const { fdcId: _, ...values } = n
+  return values
+}
+
+/** Wörter eines Namens in Vergleichsform: „Hähnchen-Brust, frisch“ → ['haehnchen', 'brust', 'frisch'] */
+const words = (name: string) => name.split(/[^\p{L}\p{N}]+/u).map(normName).filter((w) => w.length >= 2)
+
+/** Varianten mit ganz anderen Nährwerten nur nehmen, wenn sie auch auf dem Beleg stehen */
+const DIET = ['zero', 'light', 'leicht', 'zuckerfrei', 'diet']
+
+/**
+ * Bester Treffer der Online-Suche für eine Position. Alle Wörter vom Beleg müssen im Produktnamen vorkommen
+ * („Eistee Pfirsich“ passt zu „Pfirsich Eistee“), höchstens 2 Wörter mehr („Makrelen-Filets in Tomatensauce“
+ * ist keine Tomatensauce), keine Zero-/Light-Variante. Gleiche Marke zuerst, dann der kürzeste Name.
+ * Passt nichts: kein Treffer (lieber keine Nährwerte als falsche).
+ */
+export function pickProduct(line: { name: string; brand?: string }, foods: Food[]): Food | undefined {
+  const want = words(line.name)
+  if (normName(line.name).length < 3 || !want.length) return undefined
+  const brand = normName(line.brand ?? '')
+  const scored = foods.flatMap((f, index) => {
+    const have = words(f.name)
+    if (!want.every((w) => have.some((h) => h.includes(w)))) return []
+    const extra = have.filter((h) => !want.some((w) => h.includes(w)))
+    if (extra.length > 2 || extra.some((h) => DIET.includes(h))) return []
+    const sameBrand = !!brand && normName(f.brand ?? '').includes(brand)
+    return [{ f, rank: (sameBrand ? 0 : 100) + extra.length * 10 + index / 1000 }]
+  })
+  return scored.sort((a, b) => a.rank - b.rank)[0]?.f
+}
+
+/** Quellenangabe für einen Online-Treffer, z. B. „Open Food Facts: Eistee Pfirsich (Spar)“ */
+export const productSource = (f: Food) => `Open Food Facts: ${f.name}${f.brand ? ` (${f.brand})` : ''}`
 
 /** 1.5, 'kg' → „1,5 kg“ */
 export function formatQuantity(quantity: number, unit: string): string {
@@ -52,6 +100,7 @@ export function toReviewLines(receipt: ScannedReceipt, stock: Pick<Item, 'name' 
     const fresh = findFreshFood(item.name)
     const match = fresh && fresh.category === item.category ? fresh : undefined
     const cat = CATEGORIES[item.category]
+    const nutrition = match && freshNutrition(item.name)
 
     // Menge: mit Packungsgröße in g/kg/ml/l (2 × 500 g = 1000 g), sonst Stück
     let quantity = item.quantity
@@ -61,7 +110,8 @@ export function toReviewLines(receipt: ScannedReceipt, stock: Pick<Item, 'name' 
       unit = item.unit
     }
 
-    const key = `${normName(item.name)}|${unit}|${item.category}`
+    const brand = item.brand?.trim() || undefined
+    const key = `${normName(item.name)}|${normName(brand ?? '')}|${unit}|${item.category}`
     const existing = lines.get(key)
     if (existing) {
       existing.quantity = round(existing.quantity + quantity)
@@ -73,6 +123,7 @@ export function toReviewLines(receipt: ScannedReceipt, stock: Pick<Item, 'name' 
       key,
       include: item.food,
       name: item.name,
+      brand,
       raw: item.raw,
       emoji: match?.emoji ?? cat.emoji,
       category: item.category,
@@ -82,6 +133,7 @@ export function toReviewLines(receipt: ScannedReceipt, stock: Pick<Item, 'name' 
       expiryDate: addDays(today, match?.days ?? cat.days),
       location: match?.location ?? cat.location,
       food: item.food,
+      ...(nutrition ? { nutrition, nutritionSource: NUTRITION_SOURCE } : {}),
     })
   }
 
@@ -108,6 +160,7 @@ export function receiptHash(receipt: ScannedReceipt): string {
 export function lineToItem(line: ReviewLine, now: string): Omit<Item, 'id'> {
   return {
     name: line.name.trim(),
+    ...(line.brand?.trim() ? { brand: line.brand.trim() } : {}),
     emoji: line.emoji,
     category: line.category,
     quantity: line.quantity,
@@ -118,5 +171,6 @@ export function lineToItem(line: ReviewLine, now: string): Omit<Item, 'id'> {
     // echter Preis vom Beleg, sonst Schätzwert der Kategorie
     price: line.price != null && line.price >= 0 ? line.price : CATEGORIES[line.category].price,
     status: 'aktiv',
+    ...(line.nutrition ? { nutrition: line.nutrition, nutritionSource: line.nutritionSource } : {}),
   }
 }

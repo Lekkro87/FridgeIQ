@@ -25,6 +25,8 @@ export function ItemDetailSheet({ item, onClose }: { item: Item | null; onClose:
   // Nährwerte: vom gescannten Produkt, sonst vom frischen Lebensmittel mit genau diesem Namen
   // (z. B. „Tomaten“, aber nicht „Passierte Tomaten“)
   const nutrition = item.nutrition ?? (item.barcode ? undefined : FRESH_NUTRITION[item.name])
+  const nutritionSource = item.nutritionSource ?? (item.barcode ? 'Open Food Facts' : NUTRITION_SOURCE)
+  const base = item.unit === 'ml' || item.unit === 'l' ? 'ml' : 'g'
 
   const consume = async () => {
     await markConsumed(id)
@@ -59,6 +61,7 @@ export function ItemDetailSheet({ item, onClose }: { item: Item | null; onClose:
         <div className="min-w-0 flex-1">
           <input defaultValue={item.name} onBlur={(e) => e.target.value.trim() && update({ name: e.target.value.trim() })}
             className="w-full rounded-lg bg-transparent text-[24px] font-bold leading-tight tracking-tight outline-none focus:bg-card" />
+          {item.brand && <p className="text-[15px] text-muted">{item.brand}</p>}
           <p className={`text-[15px] font-semibold ${AMPEL_STYLES[ampel(item.expiryDate)].text}`}>{expiryText(item.expiryDate)}</p>
         </div>
       </div>
@@ -83,7 +86,7 @@ export function ItemDetailSheet({ item, onClose }: { item: Item | null; onClose:
         <Field label="Kategorie"><span className="text-[16px] text-muted">{CATEGORIES[item.category].label}</span></Field>
         <Field label="Wert" last>
           <span className="text-[16px] text-muted">
-            ca. {formatEuro(item.price)}{item.nutrition?.kcal != null && ` · ${Math.round(item.nutrition.kcal)} kcal/100 g`}
+            ca. {formatEuro(item.price)}{item.nutrition?.kcal != null && ` · ${Math.round(item.nutrition.kcal)} kcal/100 ${base}`}
           </span>
         </Field>
       </Group>
@@ -103,7 +106,7 @@ export function ItemDetailSheet({ item, onClose }: { item: Item | null; onClose:
 
       <div className="mt-6 space-y-6">
         <StorageTips key={item.id} item={item} location={item.location} />
-        {nutrition?.kcal != null && <NutritionGrid n={nutrition} source={item.barcode ? 'Open Food Facts' : NUTRITION_SOURCE} />}
+        {nutrition?.kcal != null && <NutritionGrid n={nutrition} source={nutritionSource} base={base} />}
       </div>
     </Sheet>
   )

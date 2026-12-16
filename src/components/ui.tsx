@@ -37,7 +37,7 @@ export function Section({ title, titleClass = '', action, onAction, children, cl
 }
 
 /** Nährwerte pro 100 g: kcal, Eiweiß, Kohlenhydrate, Fett, darunter Zucker/Ballaststoffe und Quelle */
-export function NutritionGrid({ n, source }: { n: Nutrition; source?: string }) {
+export function NutritionGrid({ n, source, base = 'g' }: { n: Nutrition; source?: string; base?: 'g' | 'ml' }) {
   const num = (v: number) => v.toLocaleString('de-AT', { maximumFractionDigits: 1 })
   const g = (v?: number) => (v == null ? '–' : `${num(v)} g`)
   const extra = [n.sugar != null && `davon Zucker ${num(n.sugar)} g`, n.fiber != null && `Ballaststoffe ${num(n.fiber)} g`].filter(Boolean)
@@ -52,7 +52,7 @@ export function NutritionGrid({ n, source }: { n: Nutrition; source?: string }) 
         ))}
       </Group>
       <p className="mt-1.5 px-4 text-[13px] text-muted">
-        Pro 100 g{extra.length > 0 && `, ${extra.join(', ')}`}{source && `. Quelle: ${source}`}
+        Pro 100 {base}{extra.length > 0 && `, ${extra.join(', ')}`}{source && `. Quelle: ${source}`}
       </p>
     </div>
   )

@@ -1,6 +1,7 @@
 import { db } from '../db/db'
 import type { ReceiptRecord, ScannedReceipt } from '../types'
-import { lineToItem, type ReviewLine } from './receiptParse'
+import { searchOnline } from './foodSearch'
+import { lineToItem, pickProduct, productSource, type ReviewLine } from './receiptParse'
 import { insertItems } from './store'
 import { supabase } from './supabase'
 
@@ -88,4 +89,36 @@ export async function saveReceipt(receipt: ScannedReceipt, hash: string, lines: 
     createdAt: now,
   })
   return chosen.length
+}
+
+/**
+ * Nährwerte für Positionen ohne Werte in Open Food Facts suchen (wie beim Barcode, aber über den Namen).
+ * Erst mit Marke, dann ohne. Ergebnis ist ein Vorschlag, den die Prüfliste mit Quelle zeigt.
+ * Höchstens 3 Anfragen gleichzeitig, damit Open Food Facts nicht überlastet wird.
+ */
+export async function lookupNutrition(
+  lines: ReviewLine[], onResult: (key: string, patch: Partial<ReviewLine>) => void, signal: AbortSignal,
+) {
+  const todo = lines.filter((l) => l.nutritionStatus === 'suchen')
+  let next = 0
+  const worker = async () => {
+    while (next < todo.length && !signal.aborted) {
+      const line = todo[next++]
+      const queries = line.brand ? [`${line.brand} ${line.name}`, line.name] : [line.name]
+      let found = false
+      for (const q of queries) {
+        const result = await searchOnline(q, signal).catch(() => null)
+        if (signal.aborted) return
+        if (result?.status !== 'ok') break // offline oder Fehler: nicht weiter versuchen
+        const hit = pickProduct(line, result.foods)
+        if (hit) {
+          onResult(line.key, { nutrition: hit.per100, nutritionSource: productSource(hit), nutritionStatus: undefined })
+          found = true
+          break
+        }
+      }
+      if (!found) onResult(line.key, { nutritionStatus: 'keine' })
+    }
+  }
+  await Promise.all([worker(), worker(), worker()])
 }

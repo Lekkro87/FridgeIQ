@@ -86,7 +86,7 @@ export function AddItemSheet({ draft, onClose, onSaved }: {
     const emoji = draft.category === category ? draft.emoji : CATEGORIES[category].emoji
     const item = {
       name: name.trim(), emoji, category, quantity, unit, location, expiryDate: expiry,
-      barcode: draft.barcode, brand: draft.brand, imageUrl: draft.imageUrl, nutrition: draft.nutrition,
+      barcode: draft.barcode, brand: draft.brand, imageUrl: draft.imageUrl, nutrition: draft.nutrition, nutritionSource: draft.nutritionSource,
       price: parseFloat(price.replace(',', '.')) || 0,
       ...(owner !== null || (await getSettings()).householdId ? { ownerId: owner } : {}),
     }
