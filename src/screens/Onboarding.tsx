@@ -9,10 +9,13 @@ import {
   ACTIVITY, bmi, bmiText, bodyError, canLose, formatNumber, kcalGoal, MIN_KCAL, parseNumber, SEX_LABEL, tdee,
   weeklyChangeKg, WEIGHT_GOALS,
 } from '../lib/nutritionGoal'
-import type { Activity, Body, Household, Profile, Settings, Sex, WeightGoal } from '../types'
+import { PLANS } from '../data/plans'
+import { PlanFeatures } from './Plans'
+import type { Activity, Body, Household, Plan, Profile, Settings, Sex, WeightGoal } from '../types'
 
 // Startfragen nach der Anmeldung: Name, wofür man die App nutzt, ob sie empfohlen wurde,
 // Ernährungsziel. Mit Ziel: Körperdaten, Bewegung, abnehmen/halten/zunehmen → Tagesziel.
+// Zum Schluss die Wahl zwischen Basis und Premium (Demo, ohne Zahlung).
 // Mit goalOnly (Einstellungen → „Ziel ändern“) nur der Teil zum Ernährungsziel.
 
 const HOUSEHOLDS: { key: Household; label: string; emoji: string }[] = [
@@ -31,7 +34,7 @@ const TARGET_HINT: Record<WeightGoal, string> = {
   zunehmen: 'langsam, etwa 0,3 kg pro Woche',
 }
 
-type Step = 'name' | 'reasons' | 'referral' | 'goal' | 'body' | 'activity' | 'target' | 'result'
+type Step = 'name' | 'reasons' | 'referral' | 'goal' | 'body' | 'activity' | 'target' | 'result' | 'plan'
 
 export default function Onboarding({ goalOnly = false }: { goalOnly?: boolean }) {
   const settings = useSettings()
@@ -55,6 +58,7 @@ function Questions({ settings, goalOnly }: { settings: Settings; goalOnly: boole
   const [weight, setWeight] = useState(toInput(p?.body?.weightKg))
   const [activity, setActivity] = useState<Activity | undefined>(p?.body?.activity)
   const [target, setTarget] = useState<WeightGoal | undefined>(p?.weightGoal)
+  const [plan, setPlan] = useState<Plan | undefined>(settings.plan)
   const [index, setIndex] = useState(0)
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
@@ -63,6 +67,7 @@ function Questions({ settings, goalOnly }: { settings: Settings; goalOnly: boole
     ...(goalOnly ? [] : (['name', 'reasons', 'referral'] as const)),
     'goal',
     ...(hasGoal ? (['body', 'activity', 'target', 'result'] as const) : []),
+    ...(goalOnly ? [] : (['plan'] as const)),
   ]
   const step = steps[index]
   const last = index === steps.length - 1
@@ -82,6 +87,7 @@ function Questions({ settings, goalOnly }: { settings: Settings; goalOnly: boole
     activity: !!activity,
     target: !!goal,
     result: true,
+    plan: !!plan,
   }[step]
 
   const next = () => {
@@ -102,7 +108,7 @@ function Questions({ settings, goalOnly }: { settings: Settings; goalOnly: boole
       ...(hasGoal && body && goal ? { body, weightGoal: goal, kcalGoal: kcalGoal(body, goal) } : {}),
     }
     await saveProfile({
-      ...(goalOnly ? {} : { name: name.trim(), household }),
+      ...(goalOnly ? {} : { name: name.trim(), household, plan }),
       profile, profileDone: true, onboardingDone: true,
     })
     if (demo) await loadDemoData()
@@ -236,6 +242,29 @@ function Questions({ settings, goalOnly }: { settings: Settings; goalOnly: boole
         )}
 
         {step === 'result' && body && goal && <Result body={body} goal={goal} />}
+
+        {step === 'plan' && (
+          <>
+            <Title>Wähle dein Abo</Title>
+            <Hint>Demo zur Vorschau: Es wird nichts bezahlt. Ändern kannst du es später in den Einstellungen.</Hint>
+            <div className="mt-5 space-y-3">
+              {(Object.keys(PLANS) as Plan[]).map((key) => (
+                <button key={key} type="button" onClick={() => setPlan(key)}
+                  className={`w-full rounded-[20px] bg-card p-4 text-left active:opacity-80 ${plan === key ? 'ring-2 ring-brand' : ''}`}>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-[19px] font-bold tracking-tight">{PLANS[key].name}</span>
+                    <CheckCircle checked={plan === key} />
+                  </div>
+                  <p className="mb-3 flex items-baseline gap-1">
+                    <span className="text-[26px] font-bold tracking-tight tabular-nums">{PLANS[key].price}</span>
+                    <span className="text-[15px] text-muted">pro Monat</span>
+                  </p>
+                  <PlanFeatures plan={key} small />
+                </button>
+              ))}
+            </div>
+          </>
+        )}
       </div>
 
       <div className="space-y-2.5 pb-3">

@@ -7,6 +7,28 @@ import { useSettings } from '../lib/hooks'
 import type { Plan } from '../types'
 
 // Abo-Auswahl (Demo): zwei Modelle nebeneinander, Auswahl wird nur lokal gespeichert, keine Zahlung.
+/** Liste der Funktionen eines Abos (Haken = enthalten, Uhr = in der Demo noch nicht gebaut) */
+export function PlanFeatures({ plan, small, className = '' }: { plan: Plan; small?: boolean; className?: string }) {
+  const info = PLANS[plan]
+  const text = small ? 'text-[15px]' : 'text-[16px]'
+  const size = small ? 18 : 20
+  return (
+    <ul className={`${small ? 'space-y-1.5' : 'space-y-2.5'} ${className}`}>
+      {info.features.map((f) => (
+        <li key={f} className={`flex gap-2.5 leading-snug ${text}`}>
+          <Check size={size} strokeWidth={2.6} className="shrink-0 text-brand" /> {f}
+        </li>
+      ))}
+      {info.soon?.map((f) => (
+        <li key={f} className={`flex gap-2.5 leading-snug ${text}`}>
+          <Clock size={size} strokeWidth={2.2} className="shrink-0 text-muted" />
+          <span>{f} <span className="text-[13px] text-muted">(in der Demo noch nicht verfügbar)</span></span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 export default function Plans() {
   const settings = useSettings()
   const navigate = useNavigate()
@@ -48,19 +70,7 @@ export default function Plans() {
                 <span className="text-[34px] font-bold tracking-tight tabular-nums">{plan.price}</span>
                 <span className="text-[15px] text-muted">pro Monat</span>
               </p>
-              <ul className="mt-4 space-y-2.5">
-                {plan.features.map((f) => (
-                  <li key={f} className="flex gap-2.5 text-[16px] leading-snug">
-                    <Check size={20} strokeWidth={2.6} className="shrink-0 text-brand" /> {f}
-                  </li>
-                ))}
-                {plan.soon?.map((f) => (
-                  <li key={f} className="flex gap-2.5 text-[16px] leading-snug">
-                    <Clock size={20} strokeWidth={2.2} className="shrink-0 text-muted" />
-                    <span>{f} <span className="text-[13px] text-muted">(in der Demo noch nicht verfügbar)</span></span>
-                  </li>
-                ))}
-              </ul>
+              <PlanFeatures plan={key} className="mt-4" />
               <Button className="mt-5 w-full" variant={active ? 'secondary' : 'primary'} disabled={active} onClick={() => choose(key)}>
                 {active ? 'Gewählt' : `${key === 'basis' ? 'Basis' : 'Premium'} wählen`}
               </Button>
