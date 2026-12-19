@@ -76,6 +76,17 @@ export function PlanCard({ plan, period, small, selected, active, onClick, child
         dark ? 'bg-gradient-to-br from-brand to-brand-dark text-white' : 'bg-card'
       } ${selected ? (dark ? 'ring-[3px] ring-lime' : 'ring-[3px] ring-brand') : ''}`}>
       {dark && <span className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-lime/15 blur-2xl" />}
+      {(active || info.badge) && (
+        <div className="relative mb-3">
+        {active ? (
+            <span className={`inline-flex shrink-0 rounded-full px-2.5 py-1 text-[13px] font-semibold ${dark ? 'bg-lime text-brand-dark' : 'bg-brand text-white'}`}>{active}</span>
+          ) : info.badge ? (
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-lime px-2.5 py-1 text-[13px] font-semibold text-brand-dark">
+              <Sparkles size={13} /> {info.badge}
+            </span>
+          ) : null}
+        </div>
+      )}
       <div className="relative flex items-start gap-3">
         <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${dark ? 'bg-lime text-brand-dark' : 'bg-brand-soft text-brand'}`}>
           <Icon size={22} strokeWidth={2.2} />
@@ -84,13 +95,6 @@ export function PlanCard({ plan, period, small, selected, active, onClick, child
           <h2 className={`${small ? 'text-[19px]' : 'text-[22px]'} font-bold leading-tight tracking-tight`}>{info.name}</h2>
           <p className={`text-[14px] ${dark ? 'text-white/70' : 'text-muted'}`}>{info.tagline}</p>
         </div>
-        {active ? (
-          <span className={`shrink-0 rounded-full px-2.5 py-1 text-[13px] font-semibold ${dark ? 'bg-lime text-brand-dark' : 'bg-brand text-white'}`}>{active}</span>
-        ) : info.badge ? (
-          <span className="flex shrink-0 items-center gap-1 rounded-full bg-lime px-2.5 py-1 text-[13px] font-semibold text-brand-dark">
-            <Sparkles size={13} /> {info.badge}
-          </span>
-        ) : null}
         {onClick && (
           <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 ${
             selected ? (dark ? 'border-lime bg-lime text-brand-dark' : 'border-brand bg-brand text-white') : dark ? 'border-white/40' : 'border-faint'}`}>
