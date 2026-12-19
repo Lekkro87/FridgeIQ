@@ -202,6 +202,7 @@ const ING_HEADERS = [
   /zutaten\s*\(?\s*für\s*\d+(?:\s*[-–]\s*\d+)?\s*(?:personen|portionen|pers\.?)\s*\)?/i,
   /hier (?:ist )?das rezept/i,
   /(?:^|\n)\s*zutaten\b/i,
+  /\bzutaten\b/i, // Beschreibung in einer Zeile: „… Zutaten Teig * 500 g Quark …“
 ]
 const STEP_HEADER = /(?:zubereitung|anleitung|so (?:einfach )?geht'?s|so wird'?s gemacht|und so geht'?s|vorgehensweise|schritte)\s*:?/i
 // Kochverben (nicht nach „zum“: „Öl zum Anbraten“ ist eine Zutat)
@@ -211,6 +212,9 @@ const TIME_OR_HEAT = /\d+\s*(?:min|minuten)\b|°|\bgrad\b/i
 const STEP_OPENER = /(?:^|\s)(?=(?:Für|Bei|Im|Zuerst|Zunächst|Erst|Als erstes|Nun|Jetzt|Dann|Danach|Anschließend|Währenddessen|Inzwischen|Nebenbei|Zum Schluss|Schließlich|Den|Die|Das|Alles|Ofen|Backofen)\s|[A-ZÄÖÜ][a-zäöüß]+t\s+(?:eure?[nrms]?|euch|sie|es|ihn|alles|nun|jetzt)\b|(?:Pasta|Nudeln|Spaghetti|Kartoffeln|Reis|Wasser|Gemüse)\s+(?:in|im|mit|nach|kochen|waschen|schneiden|aufsetzen|garen|für)\b)/g
 // Floskeln am Ende von Beschreibungen
 const FLUFF = /^(?:lasst es euch|lass es dir|guten appetit|bon app[eé]tit|buon appetito|enjoy|wie findet ihr|folg|link in|speicher|teilt|kommentier|schreibt|hatten auf jeden fall)|viel spa(?:ß|ss)/i
+// Zwischenüberschriften in Zutatenlisten
+const SECTION_TITLE = /^(?:für\s+)?(?:den\s+|die\s+|das\s+)?(?:teig|füllung|gewürze|gewürzmischung|soße|sosse|sauce|dip|topping|belag|marinade|beilage|dressing|deko|garnitur|zum servieren|zum garnieren|boden|creme|glasur|streusel)\s*:?$/i
+const SECTION_END = new RegExp(`\\s+(?:${SECTION_TITLE.source.slice(1, -1).replace(/\\s\*:\?$/, '')})\\s*:?$`, 'i')
 const ABBREV = /\b(ca|z\.\s?B|bzw|bspw|evtl|ggf|inkl|min|max|std|Pkg|Pck|Msp|Stk|EL|TL|gr|Nr|etc|usw|vgl|d\.h)\./gi
 const NUMBER_WORDS: Record<string, number> = { fünf: 5, zehn: 10, fünfzehn: 15, zwanzig: 20, dreißig: 30, vierzig: 40, sechzig: 60 }
 
@@ -225,6 +229,8 @@ function cleanText(text: string): string {
   t = t.replace(/#[\p{L}\p{N}_]+/gu, ' ').replace(/@[\w.]+/g, ' ')
   t = t.replace(/\(([^()]*)\)/g, (m) => m.replace(EMOJI, '').replace(/\s+\)/, ')'))
   t = t.replace(EMOJI, '\n')
+  // Aufzählungspunkte („Zutaten * 500 g Quark * 1 TL Salz“) sind Zeilenumbrüche
+  t = t.replace(/(?:^|\s)[*•·]\s+/g, '\n• ')
   // Doppelte Leerzeichen stehen oft dort, wo im Original ein Zeilenumbruch war
   return t.split('\n').flatMap((l) => l.split(/[ \t]{2,}/)).map((l) => l.trim()).filter(Boolean).join('\n')
 }
@@ -324,6 +330,12 @@ export function parseRecipeText(raw: string): RecipeDraft {
   const ingredients: string[] = []
   const chunks = ingText.split('\n')
   for (let i = 0; i < chunks.length; i++) {
+    // Mit Aufzählungspunkt („* 500 g Quark“) ist die Zeile genau eine Zutat. Am Ende kann die nächste
+    // Zwischenüberschrift hängen („1 TL Salz Füllung“).
+    if (chunks[i].startsWith('• ') && !/[.!]\s+[A-ZÄÖÜ]/.test(chunks[i])) {
+      ingredients.push(chunks[i].slice(2).replace(SECTION_END, '').trim())
+      continue
+    }
     if (looksLikeStep(chunks[i])) {
       const at = stepStart(chunks[i])
       ingredients.push(...splitIngredients(chunks[i].slice(0, at)))
@@ -332,6 +344,9 @@ export function parseRecipeText(raw: string): RecipeDraft {
     }
     ingredients.push(...splitIngredients(chunks[i]))
   }
+  const sections = ingredients.filter((x) => !SECTION_TITLE.test(x))
+  ingredients.length = 0
+  ingredients.push(...sections)
 
   return {
     title: pickTitle(intro),
@@ -345,7 +360,7 @@ export function parseRecipeText(raw: string): RecipeDraft {
 function pickTitle(intro: string): string {
   const line = intro.split('\n').map((l) => l.replace(/[:\s]+$/, '').trim())
     .find((l) => l.length >= 3 && !/^(?:(?:zum|das|hier|mein|unser)\s+)?rezept\b|inspired by|anzeige|werbung|speicher/i.test(l)) ?? ''
-  const sentence = line.split(/(?<=[.!?])\s/)[0].replace(/[.!]+$/, '')
+  const sentence = line.split(/(?<=[.!?])\s/)[0].replace(/\s+(?:Nährwerte|Kalorien|Makros)\b.*$/i, '').replace(/[.!]+$/, '')
   if (sentence.length <= 50) return sentence
   return sentence.slice(0, 50).replace(/\s+\S*$/, '') + '…'
 }
