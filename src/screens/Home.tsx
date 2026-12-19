@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Carrot, ChefHat, Leaf, NotebookPen, ScanBarcode, Settings, ShoppingBasket, TriangleAlert, type LucideIcon } from 'lucide-react'
+import { Carrot, ChefHat, ChevronRight, Leaf, NotebookPen, ScanBarcode, Settings, ShoppingBasket, TriangleAlert, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ItemDetailSheet } from '../components/ItemDetailSheet'
@@ -66,9 +66,9 @@ export default function Home() {
         </div>
         <h1 className="mt-3 text-[30px] font-bold leading-tight tracking-tight [overflow-wrap:anywhere]">{greeting(settings?.name)}</h1>
 
-        <p className="mt-6 flex items-center gap-1.5 text-[15px] font-medium text-white/75">
-          <Leaf size={16} strokeWidth={2.4} className="text-lime" /> Diese Woche gerettet
-        </p>
+        <Link to="/statistik" className="mt-6 flex items-center gap-1.5 text-[15px] font-medium text-white/75 active:opacity-60">
+          <Leaf size={16} strokeWidth={2.4} className="text-lime" /> Diese Woche gerettet · Statistik <ChevronRight size={16} />
+        </Link>
         <p className="mt-1 flex items-baseline gap-2">
           <span className="text-[54px] font-bold leading-none tracking-tight tabular-nums">{stats.rescuedCount}</span>
           <span className="text-[19px] font-semibold text-white/80">Lebensmittel</span>

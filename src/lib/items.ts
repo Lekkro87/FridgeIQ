@@ -2,6 +2,7 @@ import { db, getSettings } from '../db/db'
 import type { DiaryEntry, Item, StockLink } from '../types'
 import { daysUntil, startOfWeekISO, todayISO } from './date'
 import { planStock, stockAmountFor } from './pantryDiary'
+import { isRescued } from './savings'
 import { convert, mergeAmount } from './stock'
 import { deleteItems, insertItems, updateItem } from './store'
 
@@ -95,10 +96,7 @@ export async function syncDiaryStock(
   return { link, item: { ...item, quantity: plan.quantity }, closedNow: plan.close, missing: false }
 }
 
-export function isRescued(item: Item): boolean {
-  if (item.status !== 'verbraucht' || !item.closedAt) return false
-  return item.closedAt.slice(0, 10) <= item.expiryDate
-}
+export { isRescued } // Regel liegt in savings.ts (dort getestet)
 
 /** Aktive Produkte, sortiert nach Ablaufdatum */
 export function sortByExpiry(items: Item[]): Item[] {

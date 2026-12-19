@@ -19,6 +19,7 @@ import Recipes from './screens/Recipes'
 import Scan from './screens/Scan'
 import Settings from './screens/Settings'
 import Shopping from './screens/Shopping'
+import Stats from './screens/Stats'
 
 /** Bei jedem Seitenwechsel nach oben scrollen */
 function ScrollToTop() {
@@ -65,6 +66,7 @@ export default function App() {
           <Route path="/einladung/:code" element={<Invite />} />
           <Route path="/ziel" element={<Onboarding goalOnly />} />
           <Route path="/abo" element={<Plans />} />
+          <Route path="/statistik" element={<Stats />} />
           <Route path="*" element={<Home />} />
         </Routes>
       </main>
