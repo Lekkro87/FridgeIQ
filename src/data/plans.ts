@@ -37,7 +37,7 @@ export const PLANS: Record<Plan, PlanInfo> = {
     yearlyDiscount: 0.25,
     features: [
       'Alle Funktionen von Basis',
-      'Alle 75 Rezepte',
+      'Alle 100 Rezepte',
       'Konservierungstipps für Lebensmittel',
       'Aufbewahrungstipps für Lebensmittel',
       'Einkaufsrechnung fotografieren: gekaufte Lebensmittel landen nach dem Prüfen im Vorrat',
