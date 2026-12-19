@@ -68,11 +68,11 @@ export default function Home() {
         <h1 className="mt-3 text-[30px] font-bold leading-tight tracking-tight [overflow-wrap:anywhere]">{greeting(settings?.name)}</h1>
 
         <Link to="/statistik" className="mt-6 flex items-center gap-1.5 text-[15px] font-medium text-white/75 active:opacity-60">
-          <Leaf size={16} strokeWidth={2.4} className="text-lime" /> Diese Woche gerettet · Statistik <ChevronRight size={16} />
+          <Leaf size={16} strokeWidth={2.4} className="text-lime" /> Diese Woche · Statistik <ChevronRight size={16} />
         </Link>
-        <p className="mt-1 flex items-baseline gap-2">
-          <span className="text-[54px] font-bold leading-none tracking-tight tabular-nums">{stats.rescuedCount}</span>
-          <span className="text-[19px] font-semibold text-white/80">Lebensmittel</span>
+        <p className="mt-2 flex items-baseline gap-2.5">
+          <span className="text-[84px] font-bold leading-[0.9] tracking-tighter tabular-nums">{stats.rescuedCount}</span>
+          <span className="text-[22px] font-semibold text-white/80">gerettet</span>
         </p>
         <div className="mt-5 grid grid-cols-3 gap-2">
           <HeaderStat value={formatEuro(stats.rescuedValue)} label="gespart" />
@@ -82,7 +82,7 @@ export default function Home() {
       </header>
 
       {/* Inhalt auf heller Fläche, die über den grünen Bereich ragt */}
-      <div className="relative -mt-8 space-y-8 rounded-t-[30px] bg-bg pb-4 pt-6">
+      <div className="relative -mt-8 space-y-9 rounded-t-[32px] bg-bg pb-4 pt-6">
         {/* 1. Was muss ich jetzt tun? Bald ablaufende (und abgelaufene) Produkte */}
         <Section title="Jetzt dran" action={items.length ? 'Alle' : undefined} onAction={() => navigate('/kuehlschrank')}>
           {urgent.length === 0 ? (
@@ -99,6 +99,12 @@ export default function Home() {
             </Group>
           ) : (
             <Group>
+              {urgent.some((i) => i.expiryDate <= todayISO()) && (
+                <div className="flex items-center gap-3 bg-red px-4 py-3.5 text-white">
+                  <span className="text-[40px] font-bold leading-none tabular-nums">{urgent.filter((i) => i.expiryDate <= todayISO()).length}</span>
+                  <span className="text-[16px] font-semibold leading-tight">heute fällig oder<br />schon abgelaufen</span>
+                </div>
+              )}
               {urgent.map((i) => (
                 <Row key={i.id} onClick={() => setSelectedId(i.id)}
                   leading={<FoodIcon emoji={i.emoji} imageUrl={i.imageUrl} size={36} />}
@@ -178,7 +184,7 @@ function TodayCalories() {
   return (
     <LinkCard icon={NotebookPen} title="Heute gegessen" onClick={() => navigate('/tagebuch')}>
       <div className="flex items-center gap-4">
-        <CalorieRing eaten={totals.kcal} goal={profile.kcalGoal} size={96} />
+        <CalorieRing eaten={totals.kcal} goal={profile.kcalGoal} size={116} />
         <div className="min-w-0 flex-1 space-y-2">
           <p className="text-[15px] text-muted">{formatNumber(totals.kcal)} von {formatNumber(profile.kcalGoal)} kcal</p>
           <MacroBar label="Eiweiß" value={totals.protein} goal={macros.protein} color="bg-protein" />
@@ -199,8 +205,8 @@ function StatsCard({ all }: { all: Item[] }) {
     <LinkCard icon={Leaf} title="Deine Statistik" onClick={() => navigate('/statistik')}>
       <div className="flex items-end gap-4">
         <div className="min-w-0 flex-1">
-          <p className="text-[15px]"><span className="font-semibold">{s.level}</span> <span className="text-muted">· {s.points} Punkte</span></p>
-          <div className="mt-2 h-2 overflow-hidden rounded-full bg-fill">
+          <p className="flex items-baseline gap-2"><span className="text-[40px] font-bold leading-none tabular-nums">{s.points}</span><span className="text-[15px] text-muted">Punkte · <span className="font-semibold text-ink">{s.level}</span></span></p>
+          <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-fill">
             <div className="h-full rounded-full bg-brand" style={{ width: `${Math.round(s.progress * 100)}%` }} />
           </div>
           <p className="mt-1.5 text-[13px] text-muted">
@@ -209,7 +215,7 @@ function StatsCard({ all }: { all: Item[] }) {
           </p>
         </div>
         {/* Gerettete Produkte pro Woche */}
-        <div className="flex h-12 items-end gap-1" aria-hidden>
+        <div className="flex h-14 items-end gap-1" aria-hidden>
           {s.weeks.map((w) => (
             <span key={w.start} className="w-2 rounded-sm bg-lime"
               style={{ height: `${Math.max(8, (w.rescued / max) * 100)}%`, opacity: w.rescued ? 1 : 0.4 }} />

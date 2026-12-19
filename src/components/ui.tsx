@@ -27,7 +27,7 @@ export function Section({ title, titleClass = '', action, onAction, children, cl
     <section className={`px-4 ${className}`}>
       {title && (
         <div className="mb-2 flex items-baseline justify-between px-1">
-          <h2 className={`text-[20px] font-bold tracking-tight ${titleClass}`}>{title}</h2>
+          <h2 className={`text-[22px] font-bold tracking-tight ${titleClass}`}>{title}</h2>
           {action && <button type="button" onClick={onAction} className="text-[16px] text-brand active:opacity-60">{action}</button>}
         </div>
       )}
@@ -89,8 +89,8 @@ export function QuickRow({ actions }: { actions: { icon: LucideIcon; label: stri
     <Group className="grid grid-cols-4">
       {actions.map(({ icon: Icon, label, onClick }) => (
         <button key={label} type="button" onClick={onClick}
-          className="flex min-h-[64px] flex-col items-center justify-center gap-1 px-1 py-2 text-[13px] font-medium active:bg-fill/60">
-          <Icon size={22} strokeWidth={2.1} className="text-brand" />
+          className="flex min-h-[84px] flex-col items-center justify-center gap-1.5 px-1 py-3 text-[13px] font-semibold active:bg-fill/60">
+          <span className="grid h-11 w-11 place-items-center rounded-[14px] bg-brand text-white"><Icon size={22} strokeWidth={2.2} /></span>
           <span className="max-w-full truncate">{label}</span>
         </button>
       ))}
