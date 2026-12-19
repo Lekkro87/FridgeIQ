@@ -1,16 +1,16 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { CalendarDays, Carrot, ChefHat, ChevronRight, Leaf, NotebookPen, ScanBarcode, Settings, ShoppingBasket, TriangleAlert, type LucideIcon } from 'lucide-react'
+import { CalendarDays, Carrot, ChefHat, ChevronRight, Leaf, NotebookPen, ScanBarcode, Settings, ShoppingBasket } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ItemDetailSheet } from '../components/ItemDetailSheet'
 import { formatQty } from '../components/ItemRow'
 import { CalorieRing, MacroBar } from '../components/CalorieSummary'
-import { Badge, ExpiryPill, FoodIcon, Group, Row, Section } from '../components/ui'
+import { ExpiryPill, FoodIcon, Group, LinkCard, QuickRow, Row, Section } from '../components/ui'
 import { db } from '../db/db'
 import { macroGoals, sumEntries } from '../lib/diary'
-import { formatEuro, plural, todayISO } from '../lib/date'
+import { formatEuro, todayISO } from '../lib/date'
 import { ownerName, useActiveItems, useAllItems, useMembers, useOwnRecipes, useSettings, useThemeColor } from '../lib/hooks'
-import { isOverdueOrToday, urgentItems, weekStats } from '../lib/items'
+import { urgentItems, weekStats } from '../lib/items'
 import { impact } from '../lib/savings'
 import type { Item } from '../types'
 import { fitsGoal, formatNumber, hasKcalGoal } from '../lib/nutritionGoal'
@@ -38,7 +38,6 @@ export default function Home() {
   const [selectedId, setSelectedId] = useState<number>()
   useThemeColor(HEADER_GREEN)
 
-  const overdue = items.filter(isOverdueOrToday)
   const urgent = urgentItems(items).slice(0, 5)
   const stats = weekStats(all)
   // Rettungsquote: Anteil der verbrauchten an allen erledigten Produkten dieser Woche
@@ -83,50 +82,20 @@ export default function Home() {
       </header>
 
       {/* Inhalt auf heller Fläche, die über den grünen Bereich ragt */}
-      <div className="relative -mt-8 space-y-7 rounded-t-[30px] bg-bg pt-5">
-        {/* Warnung bei heute fälligen / abgelaufenen Produkten */}
-        {overdue.length > 0 && (
-          <div className="px-4">
-            <Group>
-              <Row
-                onClick={() => navigate('/kuehlschrank')}
-                leading={<span className="grid h-8 w-8 place-items-center rounded-full bg-red text-white"><TriangleAlert size={17} strokeWidth={2.4} /></span>}
-                title={<span className="font-semibold">{plural(overdue.length, 'Produkt', 'Produkte')} heute fällig</span>}
-                subtitle={overdue.map((i) => i.name).join(', ')}
-                chevron
-              />
-            </Group>
-          </div>
-        )}
-
-        {/* Schnellaktionen */}
-        <div className="grid grid-cols-2 gap-2.5 px-4">
-          <QuickTile icon={ScanBarcode} title="Barcode" caption="Scannen" onClick={() => navigate('/scan')} />
-          <QuickTile icon={Carrot} title="Frisches" caption="Obst, Gemüse" onClick={() => navigate('/scan?modus=frisch')} />
-          <QuickTile icon={ShoppingBasket} title="Einkauf" caption="Deine Liste" onClick={() => navigate('/einkauf')} />
-          <QuickTile icon={ChefHat} title="Rezepte" caption="Was kochen?" onClick={() => navigate('/rezepte')} />
-        </div>
-
-        {/* Wochenplan */}
-        <div className="px-4">
-          <Group>
-            <Row onClick={() => navigate('/wochenplan')}
-              leading={<span className="grid w-9 place-items-center text-brand"><CalendarDays size={22} /></span>}
-              title="Wochenplan" subtitle="Frühstück, Mittag und Abend für die Woche" chevron />
-          </Group>
-        </div>
-
-        {/* Kalorien heute (aus dem Tagebuch) */}
-        <div className="space-y-2.5 px-4">
-          <TodayCalories />
-          <StatsCard all={all} />
-        </div>
-
-        {/* Läuft bald ab */}
-        <Section title="Läuft bald ab" action={items.length ? 'Alle' : undefined} onAction={() => navigate('/kuehlschrank')}>
+      <div className="relative -mt-8 space-y-8 rounded-t-[30px] bg-bg pb-4 pt-6">
+        {/* 1. Was muss ich jetzt tun? Bald ablaufende (und abgelaufene) Produkte */}
+        <Section title="Jetzt dran" action={items.length ? 'Alle' : undefined} onAction={() => navigate('/kuehlschrank')}>
           {urgent.length === 0 ? (
-            <Group className="px-4 py-4 text-[15px] text-muted">
-              {items.length ? 'In den nächsten 3 Tagen läuft nichts ab. 🌱' : 'Noch nichts im Vorrat. Scanne deinen ersten Einkauf.'}
+            <Group className="px-4 py-5 text-center">
+              <p className="text-[15px] text-muted">
+                {items.length ? 'In den nächsten 3 Tagen läuft nichts ab. 🌱' : 'Noch nichts im Vorrat.'}
+              </p>
+              {!items.length && (
+                <button type="button" onClick={() => navigate('/scan')}
+                  className="mt-3 inline-flex h-11 items-center gap-2 rounded-[12px] bg-brand px-5 text-[16px] font-semibold text-white active:bg-brand-dark">
+                  <ScanBarcode size={19} strokeWidth={2.2} /> Ersten Einkauf scannen
+                </button>
+              )}
             </Group>
           ) : (
             <Group>
@@ -146,6 +115,25 @@ export default function Home() {
             </Group>
           )}
         </Section>
+
+        {/* 2. Schnellaktionen als schmale Zeile */}
+        <div className="px-4">
+          <QuickRow actions={[
+            { icon: ScanBarcode, label: 'Barcode', onClick: () => navigate('/scan') },
+            { icon: Carrot, label: 'Frisches', onClick: () => navigate('/scan?modus=frisch') },
+            { icon: ShoppingBasket, label: 'Einkauf', onClick: () => navigate('/einkauf') },
+            { icon: ChefHat, label: 'Rezepte', onClick: () => navigate('/rezepte') },
+          ]} />
+        </div>
+
+        {/* 3. Drei Karten in gleicher Form: Kalorien, Statistik, Wochenplan */}
+        <div className="space-y-3 px-4">
+          <TodayCalories />
+          <StatsCard all={all} />
+          <LinkCard icon={CalendarDays} title="Wochenplan" onClick={() => navigate('/wochenplan')}>
+            <p className="text-[15px] text-muted">Frühstück, Mittag und Abend für die ganze Woche</p>
+          </LinkCard>
+        </div>
 
         {/* Rezeptideen als Karten mit Foto */}
         {recipes.length > 0 && (
@@ -179,26 +167,26 @@ function TodayCalories() {
   const profile = settings?.profile
   if (!hasKcalGoal(profile)) {
     return (
-      <Group>
-        <Row onClick={() => navigate('/tagebuch')} chevron
-          leading={<Badge icon={NotebookPen} color="bg-brand" />}
-          title={<span className="font-semibold">{entries.length ? `Heute ${formatNumber(totals.kcal)} kcal gegessen` : 'Kalorien-Tagebuch'}</span>}
-          subtitle={entries.length ? 'Zum Tagebuch' : 'Trag ein, was du isst'} />
-      </Group>
+      <LinkCard icon={NotebookPen} title="Kalorien-Tagebuch" onClick={() => navigate('/tagebuch')}>
+        <p className="text-[15px] text-muted">
+          {entries.length ? `Heute ${formatNumber(totals.kcal)} kcal gegessen` : 'Trag ein, was du isst'}
+        </p>
+      </LinkCard>
     )
   }
   const macros = macroGoals(profile.kcalGoal, profile.body, profile.weightGoal)
   return (
-    <button type="button" onClick={() => navigate('/tagebuch')}
-      className="flex w-full items-center gap-4 rounded-[20px] bg-card p-4 text-left active:bg-fill/60">
-      <CalorieRing eaten={totals.kcal} goal={profile.kcalGoal} size={96} />
-      <div className="min-w-0 flex-1 space-y-2">
-        <p className="text-[15px]"><span className="font-semibold">Heute</span> <span className="text-muted">{formatNumber(totals.kcal)} von {formatNumber(profile.kcalGoal)} kcal</span></p>
-        <MacroBar label="Eiweiß" value={totals.protein} goal={macros.protein} color="bg-protein" />
-        <MacroBar label="Kohlenh." value={totals.carbs} goal={macros.carbs} color="bg-carbs" />
-        <MacroBar label="Fett" value={totals.fat} goal={macros.fat} color="bg-fat" />
+    <LinkCard icon={NotebookPen} title="Heute gegessen" onClick={() => navigate('/tagebuch')}>
+      <div className="flex items-center gap-4">
+        <CalorieRing eaten={totals.kcal} goal={profile.kcalGoal} size={96} />
+        <div className="min-w-0 flex-1 space-y-2">
+          <p className="text-[15px] text-muted">{formatNumber(totals.kcal)} von {formatNumber(profile.kcalGoal)} kcal</p>
+          <MacroBar label="Eiweiß" value={totals.protein} goal={macros.protein} color="bg-protein" />
+          <MacroBar label="Kohlenh." value={totals.carbs} goal={macros.carbs} color="bg-carbs" />
+          <MacroBar label="Fett" value={totals.fat} goal={macros.fat} color="bg-fat" />
+        </div>
       </div>
-    </button>
+    </LinkCard>
   )
 }
 
@@ -208,14 +196,8 @@ function StatsCard({ all }: { all: Item[] }) {
   const s = impact(all, todayISO())
   const max = Math.max(1, ...s.weeks.map((w) => w.rescued))
   return (
-    <button type="button" onClick={() => navigate('/statistik')}
-      className="block w-full rounded-[20px] bg-card p-4 text-left active:bg-fill/60">
-      <div className="flex items-center gap-2">
-        <Leaf size={18} strokeWidth={2.4} className="text-brand" />
-        <p className="flex-1 text-[17px] font-semibold">Deine Statistik</p>
-        <ChevronRight size={18} className="text-faint" />
-      </div>
-      <div className="mt-3 flex items-end gap-4">
+    <LinkCard icon={Leaf} title="Deine Statistik" onClick={() => navigate('/statistik')}>
+      <div className="flex items-end gap-4">
         <div className="min-w-0 flex-1">
           <p className="text-[15px]"><span className="font-semibold">{s.level}</span> <span className="text-muted">· {s.points} Punkte</span></p>
           <div className="mt-2 h-2 overflow-hidden rounded-full bg-fill">
@@ -234,7 +216,7 @@ function StatsCard({ all }: { all: Item[] }) {
           ))}
         </div>
       </div>
-    </button>
+    </LinkCard>
   )
 }
 
@@ -244,23 +226,5 @@ function HeaderStat({ value, label }: { value: string; label: string }) {
       <p className="truncate text-[18px] font-bold leading-tight tabular-nums">{value}</p>
       <p className="truncate text-[12px] font-medium text-white/70">{label}</p>
     </div>
-  )
-}
-
-/** Schnellaktion: Icon-Quadrat links, Titel und kurze Erklärung rechts */
-function QuickTile({ icon: Icon, title, caption, onClick }: {
-  icon: LucideIcon; title: string; caption: string; onClick: () => void
-}) {
-  return (
-    <button type="button" onClick={onClick}
-      className="flex min-w-0 items-center gap-3 rounded-[18px] bg-card p-3 text-left transition-transform active:scale-[0.98]">
-      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[12px] bg-brand-soft text-brand">
-        <Icon size={21} strokeWidth={2.2} />
-      </span>
-      <span className="min-w-0">
-        <span className="block truncate text-[16px] font-semibold leading-tight">{title}</span>
-        <span className="block truncate text-[13px] text-muted">{caption}</span>
-      </span>
-    </button>
   )
 }

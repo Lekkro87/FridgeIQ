@@ -64,6 +64,41 @@ export function Group({ children, className = '' }: { children: ReactNode; class
 }
 
 /**
+ * Einheitliche Karte, die man antippt und die eine andere Seite öffnet
+ * (Kalorien, Statistik, Wochenplan auf „Heute“): Titel mit Icon, Pfeil, darunter der Inhalt.
+ */
+export function LinkCard({ icon: Icon, title, onClick, children }: {
+  icon?: LucideIcon; title: string; onClick: () => void; children?: ReactNode
+}) {
+  return (
+    <button type="button" onClick={onClick}
+      className="block w-full rounded-[20px] bg-card p-4 text-left active:bg-fill/60">
+      <div className="flex min-h-[28px] items-center gap-2">
+        {Icon && <Icon size={19} strokeWidth={2.2} className="shrink-0 text-brand" />}
+        <p className="flex-1 truncate text-[17px] font-semibold">{title}</p>
+        <ChevronRight size={18} className="shrink-0 text-faint" />
+      </div>
+      {children && <div className="mt-3">{children}</div>}
+    </button>
+  )
+}
+
+/** Schmale Zeile mit gleich breiten Schnellaktionen (Icon über Beschriftung) in einer weißen Fläche */
+export function QuickRow({ actions }: { actions: { icon: LucideIcon; label: string; onClick: () => void }[] }) {
+  return (
+    <Group className="grid grid-cols-4">
+      {actions.map(({ icon: Icon, label, onClick }) => (
+        <button key={label} type="button" onClick={onClick}
+          className="flex min-h-[64px] flex-col items-center justify-center gap-1 px-1 py-2 text-[13px] font-medium active:bg-fill/60">
+          <Icon size={22} strokeWidth={2.1} className="text-brand" />
+          <span className="max-w-full truncate">{label}</span>
+        </button>
+      ))}
+    </Group>
+  )
+}
+
+/**
  * Eine Listenzeile. Die Trennlinie beginnt erst nach dem Icon (wie bei iOS)
  * und fehlt bei der letzten Zeile einer Gruppe.
  */
