@@ -111,6 +111,8 @@ function Questions({ settings, goalOnly }: { settings: Settings; goalOnly: boole
     await saveProfile({
       ...(goalOnly ? {} : { name: name.trim(), household, plan, planPeriod: period }),
       profile, profileDone: true, onboardingDone: true,
+      // Rundgang nur beim allerersten Mal, nicht beim Ändern des Ziels
+      ...(goalOnly ? {} : { tourPending: true }),
     })
     if (demo) await loadDemoData()
     if (goalOnly) navigate(-1)

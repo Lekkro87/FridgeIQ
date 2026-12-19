@@ -1,8 +1,10 @@
-import { useEffect } from 'react'
-import { Route, Routes, useLocation } from 'react-router'
+import { useCallback, useEffect, useState } from 'react'
+import { Route, Routes, useLocation, useNavigate } from 'react-router'
 import { BottomNav } from './components/BottomNav'
 import { InstallHint } from './components/InstallHint'
+import { LogoSplash } from './components/LogoSplash'
 import { ToastProvider } from './components/ui'
+import { saveSettings } from './db/db'
 import { useAuthStatus } from './lib/account'
 import { useSettings } from './lib/hooks'
 import { startSync } from './lib/sync'
@@ -23,6 +25,7 @@ import Settings from './screens/Settings'
 import Shopping from './screens/Shopping'
 import MealPlan from './screens/MealPlan'
 import Stats from './screens/Stats'
+import Tour from './screens/Tour'
 
 /** Bei jedem Seitenwechsel nach oben scrollen */
 function ScrollToTop() {
@@ -33,7 +36,25 @@ function ScrollToTop() {
   return null
 }
 
+/** Rundgang als eigene Seite (aus den Einstellungen) */
+function TourPage() {
+  const navigate = useNavigate()
+  return <Tour onClose={() => navigate(-1)} />
+}
+
 export default function App() {
+  // Logo-Animation bei jedem Öffnen der App, liegt über allen Seiten
+  const [splash, setSplash] = useState(true)
+  const endSplash = useCallback(() => setSplash(false), [])
+  return (
+    <>
+      <AppContent />
+      {splash && <LogoSplash onDone={endSplash} />}
+    </>
+  )
+}
+
+function AppContent() {
   const settings = useSettings()
 
   // In einer WG: mit den Mitbewohnern abgleichen
@@ -54,6 +75,11 @@ export default function App() {
 
   // Nach der ersten Anmeldung: Startfragen
   if (!settings.profileDone) return <Onboarding />
+
+  // Danach einmalig der Rundgang (überspringbar)
+  if (settings.tourPending) {
+    return <Tour onClose={() => void saveSettings({ tourPending: false })} />
+  }
 
   return (
     <ToastProvider>
@@ -78,6 +104,7 @@ export default function App() {
           <Route path="/bestellen" element={<Order />} />
           <Route path="/rabatte" element={<Offers />} />
           <Route path="/pro" element={<Pro />} />
+          <Route path="/rundgang" element={<TourPage />} />
           <Route path="*" element={<Home />} />
         </Routes>
       </main>

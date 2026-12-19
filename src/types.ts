@@ -223,6 +223,7 @@ export interface Settings {
   profile?: Profile
   profileDone?: boolean // Startfragen beantwortet
   profileSynced?: boolean // Profil ist im Konto gespeichert
+  tourPending?: boolean // Rundgang steht noch aus (nur nach den ersten Startfragen)
   plan?: Plan // gewähltes Demo-Abo, leer = noch keins gewählt (alles frei)
   planPeriod?: PlanPeriod // monatlich oder jährlich (leer = monatlich)
   // Gemeinsamer WG-Vorrat (Supabase)

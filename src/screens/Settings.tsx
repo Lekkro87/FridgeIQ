@@ -1,4 +1,4 @@
-import { ChevronLeft, Crown, Download, KeyRound, LogOut, Mail, Percent, Sparkles, Target, Trash2, Truck, Upload } from 'lucide-react'
+import { ChevronLeft, Compass, Crown, Download, KeyRound, LogOut, Mail, Percent, Sparkles, Target, Trash2, Truck, Upload } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { InstallSteps, isStandalone } from '../components/InstallHint'
@@ -123,6 +123,12 @@ export default function Settings() {
             <Row onClick={() => navigate('/bestellen')} leading={<Badge icon={Truck} color="bg-[#3B7DD8]" />} title="Bestellen" chevron />
             <Row onClick={() => navigate('/rabatte')} leading={<Badge icon={Percent} color="bg-red" />} title="Rabatte" chevron />
             <Row onClick={() => navigate('/pro')} leading={<Badge icon={Sparkles} color="bg-brand" />} title="FridgeIQ Pro" chevron />
+          </Group>
+        </Block>
+
+        <Block title="Hilfe">
+          <Group>
+            <Row onClick={() => navigate('/rundgang')} leading={<Badge icon={Compass} color="bg-[#3B7DD8]" />} title="Rundgang ansehen" chevron />
           </Group>
         </Block>
 
