@@ -144,6 +144,7 @@ async function applyRows(table: Table, rows: RemoteRow[], complete: boolean) {
         continue
       }
       const next = { ...r.data, uid: r.id } as Item | ShoppingEntry
+      if ('imageUrl' in next) next.imageUrl = safeImage(next.imageUrl)
       if (local) next.id = local.id
       else delete next.id
       await t.put(next)
@@ -155,6 +156,9 @@ async function applyRows(table: Table, rows: RemoteRow[], complete: boolean) {
   })
 }
 
+/** Bild-Adressen aus der WG nur mit https übernehmen (sonst lädt das Handy Bilder von beliebigen Adressen) */
+const safeImage = (u: unknown) => (typeof u === 'string' && /^https:\/\//i.test(u) ? u : undefined)
+
 /** Wie applyRows, für eigene Rezepte (lokaler Schlüssel „eigen-<uuid>“) */
 async function applyRecipes(rows: RemoteRow[], complete: boolean) {
   const pending = new Set((await db.outbox.toArray()).filter((o) => o.table === 'recipes').map((o) => o.uid))
@@ -164,7 +168,11 @@ async function applyRecipes(rows: RemoteRow[], complete: boolean) {
       seen.add(r.id)
       if (pending.has(r.id)) continue
       if (r.deleted) await db.recipes.delete(recipeKey(r.id))
-      else await db.recipes.put({ ...(r.data as unknown as Recipe), id: recipeKey(r.id), own: true })
+      else {
+        const recipe = { ...(r.data as unknown as Recipe), id: recipeKey(r.id), own: true }
+        recipe.imageUrl = safeImage(recipe.imageUrl)
+        await db.recipes.put(recipe)
+      }
     }
     if (complete) {
       const keys = await db.recipes.toCollection().primaryKeys()

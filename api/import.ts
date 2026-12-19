@@ -2,7 +2,8 @@
 // Der Browser darf fremde Seiten nicht direkt laden (CORS), deshalb holt dieser kleine Server sie.
 // - Rezeptseiten: Fast alle betten das Rezept maschinenlesbar ein (JSON-LD „Recipe“). Das geben wir zurück.
 // - TikTok: Die Videobeschreibung steht in den Seitendaten der Videoseite.
-// Schutz: nur http/https, keine internen Adressen, höchstens 3 MB und 8 Sekunden.
+// Schutz: nur für angemeldete Konten (sonst wäre das ein offener Abholdienst für jeden im Internet),
+// nur http/https, keine internen Adressen, höchstens 3 MB und 8 Sekunden.
 import { lookup } from 'node:dns/promises'
 
 const MAX_BYTES = 3_000_000
@@ -19,6 +20,8 @@ const json = (body: unknown, status = 200) =>
   })
 
 export async function GET(request: Request): Promise<Response> {
+  const denied = await checkLogin(request)
+  if (denied) return denied
   const raw = new URL(request.url).searchParams.get('url')?.trim() ?? ''
   let url: URL
   try {
@@ -33,6 +36,31 @@ export async function GET(request: Request): Promise<Response> {
     const msg = e instanceof UserError ? e.message : 'Die Seite konnte nicht geladen werden. Versuch es später nochmal.'
     return json({ error: msg }, 422)
   }
+}
+
+// ---------- Anmeldung ----------
+
+/** Nur angemeldete Konten dürfen importieren. Supabase prüft das Token, wir brauchen keinen geheimen Schlüssel. */
+async function checkLogin(request: Request): Promise<Response | null> {
+  const url = process.env.VITE_SUPABASE_URL
+  const key = process.env.VITE_SUPABASE_PUBLISHABLE_KEY
+  if (!url || !key) {
+    // Ohne Konten läuft die App rein lokal (Entwicklung). Online (Vercel) bleibt der Import dann gesperrt.
+    return process.env.VERCEL ? json({ error: 'Der Import ist noch nicht eingerichtet.' }, 503) : null
+  }
+  const token = request.headers.get('authorization')?.match(/^Bearer (.+)$/)?.[1]
+  if (!token) return json({ error: 'Bitte melde dich an, um Rezepte zu importieren.' }, 401)
+  try {
+    const res = await fetch(`${url}/auth/v1/user`, {
+      headers: { apikey: key, authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(5000),
+    })
+    if (res.status === 401 || res.status === 403) return json({ error: 'Bitte melde dich neu an.' }, 401)
+    if (!res.ok) throw new Error(String(res.status))
+  } catch {
+    return json({ error: 'Die Anmeldung konnte gerade nicht geprüft werden. Versuch es später nochmal.' }, 502)
+  }
+  return null
 }
 
 // ---------- Rezeptseiten ----------

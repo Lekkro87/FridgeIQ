@@ -4,6 +4,7 @@
 import type { Recipe, RecipeIngredient } from '../types'
 import { newId } from './id'
 import { normalize, RECIPES } from './recipeMatch'
+import { supabase } from './supabase'
 
 export interface RecipeDraft {
   title: string
@@ -428,9 +429,11 @@ export function fromJsonLd(r: Record<string, unknown>, source?: string): RecipeD
 /** Holt ein Rezept über unsere Server-Funktion (Webseite oder TikTok) */
 export async function importFromUrl(input: string): Promise<RecipeDraft> {
   const url = input.match(/https?:\/\/\S+/)?.[0] ?? input.trim()
+  // Mit Konto: Anmelde-Token mitschicken (der Server lässt sonst niemanden importieren)
+  const token = supabase ? (await supabase.auth.getSession()).data.session?.access_token : undefined
   let res: Response
   try {
-    res = await fetch(`/api/import?url=${encodeURIComponent(url)}`)
+    res = await fetch(`/api/import?url=${encodeURIComponent(url)}`, token ? { headers: { authorization: `Bearer ${token}` } } : undefined)
   } catch {
     throw new Error('Keine Internetverbindung. Der Import über einen Link braucht Internet.')
   }
