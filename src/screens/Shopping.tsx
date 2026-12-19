@@ -129,14 +129,14 @@ export default function Shopping() {
         <div className="mt-6 space-y-6 px-4">
           {groups.map((g) => (
             <section key={g.key}>
-              <h2 className="mb-1.5 px-1 text-[17px] font-semibold">{CATEGORIES[g.key].label}</h2>
+              <h2 className="mb-2 px-1 text-[22px] font-bold tracking-tight">{CATEGORIES[g.key].label}</h2>
               <Group>{g.entries.map((e) => <EntryRow key={e.id} e={e} deals={e.checked ? [] : dealsFor(e.name, deals, todayISO())} onToggle={toggle} onRemove={remove} />)}</Group>
             </section>
           ))}
 
           {checked.length > 0 && (
             <section>
-              <h2 className="mb-1.5 px-1 text-[17px] font-semibold text-muted">Im Wagen</h2>
+              <h2 className="mb-2 px-1 text-[22px] font-bold tracking-tight text-muted">Im Wagen</h2>
               <Group>{checked.map((e) => <EntryRow key={e.id} e={e} deals={e.checked ? [] : dealsFor(e.name, deals, todayISO())} onToggle={toggle} onRemove={remove} />)}</Group>
             </section>
           )}

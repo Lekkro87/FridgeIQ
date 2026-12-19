@@ -11,7 +11,7 @@ export function PageHeader({ title, subtitle, right }: { title: string; subtitle
   return (
     <header className="pt-safe flex items-end justify-between gap-3 px-4 pb-3">
       <div className="min-w-0 pt-3">
-        <h1 className="truncate text-[34px] font-bold leading-tight tracking-tight">{title}</h1>
+        <h1 className="truncate text-[38px] font-bold leading-[1.05] tracking-tight">{title}</h1>
         {subtitle && <p className="text-[15px] text-muted">{subtitle}</p>}
       </div>
       {right && <div className="pb-1.5">{right}</div>}
@@ -297,12 +297,27 @@ export function SearchField({ value, onChange, placeholder, autoFocus }: {
 
 export function EmptyState({ emoji, title, text, children }: { emoji: string; title: string; text?: string; children?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center px-10 py-16 text-center">
-      <div className="mb-3 text-[56px] leading-none">{emoji}</div>
-      <p className="text-[20px] font-bold">{title}</p>
-      {text && <p className="mt-1 text-[15px] text-muted">{text}</p>}
-      {children && <div className="mt-5">{children}</div>}
+    <div className="mx-4 flex flex-col items-center rounded-[24px] bg-card px-8 py-12 text-center">
+      <div className="mb-4 text-[64px] leading-none">{emoji}</div>
+      <p className="text-[22px] font-bold tracking-tight">{title}</p>
+      {text && <p className="mt-1.5 text-[15px] text-muted">{text}</p>}
+      {children && <div className="mt-6">{children}</div>}
     </div>
+  )
+}
+
+/** Zeile mit großen Zahlen (z. B. im Vorrat: abgelaufen / bald / frisch). tone färbt die Zahl. */
+export function StatStrip({ stats }: { stats: { value: number | string; label: string; tone?: 'red' | 'amber' | 'brand' }[] }) {
+  const TONE = { red: 'text-red', amber: 'text-amber', brand: 'text-brand' }
+  return (
+    <Group className="grid grid-flow-col auto-cols-fr divide-x divide-line py-3.5 text-center">
+      {stats.map((s) => (
+        <div key={s.label}>
+          <p className={`text-[34px] font-bold leading-none tabular-nums ${s.tone ? TONE[s.tone] : ''}`}>{s.value}</p>
+          <p className="mt-1 text-[13px] font-medium text-muted">{s.label}</p>
+        </div>
+      ))}
+    </Group>
   )
 }
 

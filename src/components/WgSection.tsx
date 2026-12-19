@@ -29,7 +29,7 @@ export function WgSection() {
   if (!isInWg(settings)) {
     return (
       <section>
-        <h2 className="mb-1.5 px-4 text-[13px] text-muted">WG</h2>
+        <h2 className="mb-2 px-1 text-[22px] font-bold tracking-tight">WG</h2>
         <Group>
           <Row onClick={() => setSheet('gruenden')} leading={<Badge icon={Users} color="bg-brand" />} title="WG gründen" chevron />
           <Row onClick={() => setSheet('beitreten')} leading={<Badge icon={KeyRound} color="bg-[#3B7DD8]" />} title="Einladungscode eingeben" chevron />
@@ -54,7 +54,7 @@ export function WgSection() {
 
   return (
     <section>
-      <h2 className="mb-1.5 px-4 text-[13px] text-muted">WG „{settings.householdName}“</h2>
+      <h2 className="mb-2 px-1 text-[22px] font-bold tracking-tight">WG „{settings.householdName}“</h2>
       <Group>
         {members.map((m) => (
           <Row key={m.id}

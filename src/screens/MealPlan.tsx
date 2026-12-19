@@ -83,7 +83,7 @@ export default function MealPlan() {
         <button type="button" onClick={() => navigate(-1)} className="flex h-11 items-center gap-0.5 pl-2 pr-4 text-[17px] text-brand active:opacity-60">
           <ChevronLeft size={28} strokeWidth={2.2} /> Zurück
         </button>
-        <h1 className="px-4 text-[34px] font-bold leading-tight tracking-tight">Wochenplan</h1>
+        <h1 className="px-4 text-[38px] font-bold leading-[1.05] tracking-tight">Wochenplan</h1>
         <p className="px-4 pb-4 text-[15px] text-muted">
           {kcalGoal ? `Passend zu deinem Ziel von ${formatNumber(kcalGoal)} kcal am Tag.` : 'Frühstück, Mittag und Abend für die nächsten 7 Tage.'}
         </p>

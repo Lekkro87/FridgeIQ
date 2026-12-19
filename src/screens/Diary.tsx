@@ -81,7 +81,7 @@ export default function Diary() {
           return (
             <section key={m.key}>
               <div className="mb-1.5 flex items-center justify-between px-1">
-                <h2 className="text-[20px] font-bold">{m.label}</h2>
+                <h2 className="text-[22px] font-bold tracking-tight">{m.label}</h2>
                 <span className="text-[15px] tabular-nums text-muted">{list.length ? `${formatNumber(kcal)} kcal` : ''}</span>
               </div>
               <Group>
@@ -102,7 +102,7 @@ export default function Diary() {
 
         {/* Verlauf der letzten Tage */}
         <section>
-          <h2 className="mb-1.5 px-1 text-[20px] font-bold">Verlauf</h2>
+          <h2 className="mb-1.5 px-1 text-[22px] font-bold tracking-tight">Verlauf</h2>
           {history.length === 0 ? (
             <Group className="px-4 py-4 text-[15px] text-muted">Noch keine Einträge. Sobald du etwas einträgst, siehst du hier deine Tage.</Group>
           ) : (

@@ -40,10 +40,10 @@ export default function Settings() {
         <button onClick={() => navigate(-1)} className="flex h-11 items-center gap-0.5 pl-2 pr-4 text-[17px] text-brand active:opacity-60">
           <ChevronLeft size={28} strokeWidth={2.2} /> Zurück
         </button>
-        <h1 className="px-4 pb-4 text-[34px] font-bold leading-tight tracking-tight">Einstellungen</h1>
+        <h1 className="px-4 pb-4 text-[38px] font-bold leading-[1.05] tracking-tight">Einstellungen</h1>
       </div>
 
-      <div className="space-y-7 px-4">
+      <div className="space-y-9 px-4">
         {accountsEnabled && settings.accountEmail && (
           <Block title="Konto">
             <Group>
@@ -60,21 +60,6 @@ export default function Settings() {
             </Group>
           </Block>
         )}
-
-        <Block title="Abo" note="Demo zur Vorschau, ohne Zahlung.">
-          <Group>
-            <Row onClick={() => navigate('/abo')} leading={<Badge icon={Crown} color="bg-amber" />}
-              title="FridgeIQ Abo" trailing={<span className="text-muted">{settings.plan ? `${PLANS[settings.plan].name.replace('FridgeIQ ', '')} · ${settings.planPeriod === 'jahr' ? 'jährlich' : 'monatlich'}` : 'Keins'}</span>} chevron />
-          </Group>
-        </Block>
-
-        <Block title="Ausblick" note="Demo-Vorschau: erfundene Händler und Preise.">
-          <Group>
-            <Row onClick={() => navigate('/bestellen')} leading={<Badge icon={Truck} color="bg-[#3B7DD8]" />} title="Bestellen" chevron />
-            <Row onClick={() => navigate('/rabatte')} leading={<Badge icon={Percent} color="bg-red" />} title="Rabatte" chevron />
-            <Row onClick={() => navigate('/pro')} leading={<Badge icon={Sparkles} color="bg-brand" />} title="FridgeIQ Pro" chevron />
-          </Group>
-        </Block>
 
         <Block title="Mein Ziel" note={hasGoal ? 'Richtwert, keine medizinische Beratung.' : undefined}>
           <Group>
@@ -115,6 +100,13 @@ export default function Settings() {
             onDone={() => { setPwOpen(false); toast('Passwort geändert') }} />
         )}
 
+        <Block title="Abo" note="Demo zur Vorschau, ohne Zahlung.">
+          <Group>
+            <Row onClick={() => navigate('/abo')} leading={<Badge icon={Crown} color="bg-amber" />}
+              title="FridgeIQ Abo" trailing={<span className="text-muted">{settings.plan ? `${PLANS[settings.plan].name.replace('FridgeIQ ', '')} · ${settings.planPeriod === 'jahr' ? 'jährlich' : 'monatlich'}` : 'Keins'}</span>} chevron />
+          </Group>
+        </Block>
+
         <Block title="Daten" note={settings.solo ? "Vorrat und Liste werden mit deinem Konto auf deine Geräte abgeglichen. Tagebuch und Wochenplan bleiben auf diesem Gerät, sichere sie ab und zu als Datei." : settings.householdId ? "Das Backup enthält alles, was auf diesem Handy gespeichert ist." : "Deine Daten liegen nur auf diesem Gerät. Sichere sie ab und zu als Datei."}>
           <Group>
             <Row onClick={async () => { await loadDemoData(); toast('Beispieldaten geladen'); navigate('/') }}
@@ -124,6 +116,14 @@ export default function Settings() {
           </Group>
           <input ref={fileRef} type="file" accept="application/json,.json" hidden
             onChange={(e) => { onImport(e.target.files?.[0]); e.target.value = '' }} />
+        </Block>
+
+        <Block title="Ausblick" note="Demo-Vorschau: erfundene Händler und Preise.">
+          <Group>
+            <Row onClick={() => navigate('/bestellen')} leading={<Badge icon={Truck} color="bg-[#3B7DD8]" />} title="Bestellen" chevron />
+            <Row onClick={() => navigate('/rabatte')} leading={<Badge icon={Percent} color="bg-red" />} title="Rabatte" chevron />
+            <Row onClick={() => navigate('/pro')} leading={<Badge icon={Sparkles} color="bg-brand" />} title="FridgeIQ Pro" chevron />
+          </Group>
         </Block>
 
         {!isStandalone() && (
@@ -208,7 +208,7 @@ const Spacer = () => <span className="w-[30px] shrink-0" />
 function Block({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
   return (
     <section>
-      <h2 className="mb-1.5 px-4 text-[13px] text-muted">{title}</h2>
+      <h2 className="mb-2 px-1 text-[22px] font-bold tracking-tight">{title}</h2>
       {children}
       {note && <p className="mt-1.5 px-4 text-[13px] text-muted">{note}</p>}
     </section>

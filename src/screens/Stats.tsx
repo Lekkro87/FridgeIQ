@@ -21,7 +21,7 @@ export default function Stats() {
         <button type="button" onClick={() => navigate(-1)} className="flex h-11 items-center gap-0.5 pl-2 pr-4 text-[17px] text-brand active:opacity-60">
           <ChevronLeft size={28} strokeWidth={2.2} /> Zurück
         </button>
-        <h1 className="px-4 text-[34px] font-bold leading-tight tracking-tight">Statistik</h1>
+        <h1 className="px-4 text-[38px] font-bold leading-[1.05] tracking-tight">Statistik</h1>
         <p className="px-4 pb-4 text-[15px] text-muted">Was du gerettet hast und was du dadurch sparst.</p>
       </div>
 

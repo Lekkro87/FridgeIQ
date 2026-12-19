@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router'
 import { ItemDetailSheet } from '../components/ItemDetailSheet'
 import { ItemRow } from '../components/ItemRow'
 import { Plus, ShoppingBasket } from 'lucide-react'
-import { Button, EmptyState, Group, IconButton, PageHeader, SearchField, Segmented } from '../components/ui'
+import { Button, EmptyState, Group, IconButton, PageHeader, SearchField, Segmented, StatStrip } from '../components/ui'
 import { LOCATIONS } from '../data/categories'
 import { daysUntil, plural } from '../lib/date'
 import { ampel, type Ampel } from '../lib/expiry'
@@ -51,7 +51,14 @@ export default function Fridge() {
           </div>
         )} />
 
-      <div className="space-y-3 px-4 pb-5">
+      <div className="space-y-3 px-4 pb-6">
+        {items.length > 0 && (
+          <StatStrip stats={[
+            { value: items.filter((i) => groupOf(i.expiryDate) === 'abgelaufen' || groupOf(i.expiryDate) === 'rot').length, label: 'dringend', tone: 'red' },
+            { value: items.filter((i) => groupOf(i.expiryDate) === 'gelb').length, label: 'bald', tone: 'amber' },
+            { value: items.filter((i) => groupOf(i.expiryDate) === 'gruen').length, label: 'frisch', tone: 'brand' },
+          ]} />
+        )}
         <SearchField value={query} onChange={setQuery} placeholder="Suchen" />
         {inWg && (
           <Segmented value={whose} onChange={setWhose}
@@ -74,15 +81,15 @@ export default function Fridge() {
           <EmptyState emoji="🔎" title="Nichts gefunden" text="Probier einen anderen Suchbegriff oder Lagerort." />
         )
       ) : (
-        <div className="space-y-6 px-4">
+        <div className="space-y-8 px-4">
           {GROUPS.map((g) => {
             const list = visible.filter((i) => groupOf(i.expiryDate) === g.key)
             if (!list.length) return null
             return (
               <section key={g.key}>
-                <h2 className={`mb-1.5 flex items-baseline justify-between px-1 text-[17px] font-semibold ${g.color}`}>
+                <h2 className={`mb-2 flex items-baseline justify-between px-1 text-[22px] font-bold tracking-tight ${g.color}`}>
                   {g.title}
-                  <span className="text-[15px] font-normal text-muted">{list.length}</span>
+                  <span className="text-[17px] font-semibold text-muted tabular-nums">{list.length}</span>
                 </h2>
                 {g.hint && <p className="mb-1.5 px-1 text-[13px] text-muted">{g.hint}</p>}
                 <Group>
