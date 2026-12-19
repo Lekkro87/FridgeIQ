@@ -1,6 +1,9 @@
-import { FileText, Link2 } from 'lucide-react'
+import { FileText, Link2, Lock, Sparkles } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
+import { accountsEnabled } from '../lib/account'
+import { suggestRecipe } from '../lib/aiRecipe'
+import { useActiveItems, useSettings } from '../lib/hooks'
 import { draftToRecipe, importFromUrl, parseRecipeText, type RecipeDraft } from '../lib/recipeImport'
 import { saveRecipe } from '../lib/store'
 import type { Recipe } from '../types'
@@ -10,7 +13,7 @@ import { Button, Group, Section, Segmented, Sheet, Stepper, useToast } from './u
 // Rezept hinzufügen: Link (Rezeptseite oder TikTok) oder Text einfügen → Vorschau bearbeiten → speichern.
 // Mit `initial` öffnet das Fenster direkt die Bearbeitung eines gespeicherten Rezepts.
 
-type Mode = 'link' | 'text'
+type Mode = 'link' | 'text' | 'ki'
 
 const lines = (s: string) => s.split('\n').map((l) => l.trim()).filter(Boolean)
 
@@ -28,6 +31,11 @@ const textareaClass = 'block w-full resize-none bg-transparent px-4 py-3 text-[1
 export function RecipeImportSheet({ open, onClose, initial }: { open: boolean; onClose: () => void; initial?: Recipe }) {
   const navigate = useNavigate()
   const toast = useToast()
+  const stock = useActiveItems()
+  const settings = useSettings()
+  const [wish, setWish] = useState('')
+  const [aiServings, setAiServings] = useState(2)
+  const [fromAi, setFromAi] = useState(false)
   const [mode, setMode] = useState<Mode>('link')
   const [url, setUrl] = useState('')
   const [text, setText] = useState('')
@@ -58,6 +66,8 @@ export function RecipeImportSheet({ open, onClose, initial }: { open: boolean; o
     if (initial) showDraft(recipeToDraft(initial))
     else {
       setDraft(null)
+      setFromAi(false)
+      setWish('')
       setUrl('')
       setText('')
     }
@@ -68,6 +78,19 @@ export function RecipeImportSheet({ open, onClose, initial }: { open: boolean; o
     setError('')
     try {
       showDraft(await importFromUrl(url))
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Das hat nicht geklappt.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const askAi = async () => {
+    setLoading(true)
+    setError('')
+    try {
+      showDraft(await suggestRecipe(wish.trim(), aiServings, stock ?? []))
+      setFromAi(true)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Das hat nicht geklappt.')
     } finally {
@@ -104,9 +127,38 @@ export function RecipeImportSheet({ open, onClose, initial }: { open: boolean; o
       {!draft ? (
         <div className="space-y-4">
           <Segmented<Mode> value={mode} onChange={(m) => { setMode(m); setError('') }}
-            options={[{ value: 'link', label: 'Link', icon: Link2 }, { value: 'text', label: 'Text einfügen', icon: FileText }]} />
+            options={[{ value: 'link', label: 'Link', icon: Link2 }, { value: 'text', label: 'Text', icon: FileText }, { value: 'ki', label: 'KI', icon: Sparkles }]} />
 
-          {mode === 'link' ? (
+          {mode === 'ki' ? (
+            settings?.plan === 'basis' ? (
+              <Group className="p-5">
+                <p className="flex items-center gap-2 text-[17px] font-semibold"><Lock size={18} className="text-muted" /> Nur in Premium</p>
+                <p className="mt-1 text-[15px] text-muted">KI-Rezepte sind im Abo FridgeIQ Premium enthalten.</p>
+                <Button className="mt-4 w-full" onClick={() => { onClose(); navigate('/abo') }}>Abo ansehen</Button>
+              </Group>
+            ) : !accountsEnabled ? (
+              <p className="px-4 text-[15px] text-muted">KI-Rezepte brauchen ein Konto. In dieser Version ist die Anmeldung nicht eingerichtet.</p>
+            ) : (
+              <>
+                <Group>
+                  <input value={wish} onChange={(e) => setWish(e.target.value)} maxLength={200}
+                    placeholder="Wunsch (optional), z. B. schnell und vegetarisch"
+                    onKeyDown={(e) => { if (e.key === 'Enter' && !loading) void askAi() }}
+                    className="block h-[52px] w-full border-b border-line bg-transparent px-4 text-[17px] outline-none placeholder:text-faint" />
+                  <Field label="Portionen" last>
+                    <Stepper value={aiServings} onChange={setAiServings} min={1} max={12} step={1} format={String} />
+                  </Field>
+                </Group>
+                <p className="px-4 text-[13px] text-muted">
+                  Die KI (Claude von Anthropic) bekommt die Namen und Mengen deines Vorrats und schlägt ein Rezept vor, am liebsten mit
+                  dem, was bald abläuft. Nichts wird gespeichert, bevor du es prüfst.
+                </p>
+                <Button className="w-full" disabled={loading} onClick={askAi}>
+                  {loading ? 'Rezept wird erstellt …' : 'Rezept vorschlagen'}
+                </Button>
+              </>
+            )
+          ) : mode === 'link' ? (
             <>
               <Group>
                 <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…" type="url"
@@ -135,6 +187,11 @@ export function RecipeImportSheet({ open, onClose, initial }: { open: boolean; o
         </div>
       ) : (
         <div className="space-y-5">
+          {fromAi && (
+            <p className="px-4 text-[13px] text-muted">
+              KI-Vorschlag: Prüfe Mengen und Zutaten, bevor du kochst. Nährwerte gibt es dazu nicht.
+            </p>
+          )}
           {error && <p className="px-4 text-[15px] text-red">{error}</p>}
           {draft.imageUrl && (
             <img src={draft.imageUrl} alt="" onError={(e) => { e.currentTarget.style.display = 'none' }}

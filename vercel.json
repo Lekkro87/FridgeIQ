@@ -51,6 +51,9 @@
     },
     "api/fridge.ts": {
       "maxDuration": 120
+    },
+    "api/recipe.ts": {
+      "maxDuration": 60
     }
   }
 }

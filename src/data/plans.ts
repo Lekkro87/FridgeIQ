@@ -42,6 +42,7 @@ export const PLANS: Record<Plan, PlanInfo> = {
       'Aufbewahrungstipps für Lebensmittel',
       'Einkaufsrechnung fotografieren: gekaufte Lebensmittel landen nach dem Prüfen im Vorrat',
       'Kühlschrankfoto: die KI erkennt, was im Kühlschrank liegt, und trägt es nach dem Prüfen in den Vorrat ein',
+      'KI-Rezepte: Claude schlägt ein Rezept aus deinem Vorrat vor, am liebsten mit dem, was bald abläuft',
     ],
   },
 }
