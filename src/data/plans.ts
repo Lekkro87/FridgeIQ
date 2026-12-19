@@ -5,6 +5,10 @@ import type { Plan, PlanPeriod, Recipe } from '../types'
 
 export interface PlanInfo {
   name: string
+  /** Kurzer Satz unter dem Namen */
+  tagline: string
+  /** Hinweis-Plakette auf der Karte (z. B. „Beliebt“) */
+  badge?: string
   /** Preis pro Monat im Monatsabo (€) */
   monthly: number
   /** Rabatt im Jahresabo (0,25 = 25 %) */
@@ -20,8 +24,9 @@ export const BASIS_RECIPE_LIMIT = 30
 export const PLANS: Record<Plan, PlanInfo> = {
   basis: {
     name: 'FridgeIQ Basis',
-    monthly: 4.99,
-    yearlyDiscount: 0,
+    tagline: 'Der günstige Einstieg',
+    monthly: 2.99,
+    yearlyDiscount: 0.15,
     features: [
       'Ablaufwarnungen für Lebensmittel',
       `${BASIS_RECIPE_LIMIT} Rezepte`,
@@ -33,7 +38,9 @@ export const PLANS: Record<Plan, PlanInfo> = {
   },
   premium: {
     name: 'FridgeIQ Premium',
-    monthly: 8.99,
+    tagline: 'Alles drin, auch die KI-Funktionen',
+    badge: 'Beliebt',
+    monthly: 6.99,
     yearlyDiscount: 0.25,
     features: [
       'Alle Funktionen von Basis',
@@ -58,9 +65,9 @@ const cents = (n: number) => Math.round(n * 100) / 100
 const to99 = (n: number) => Math.floor(cents(n)) + 0.99
 
 /**
- * Preis zum Anzeigen. Jahresabo: 12 Monate, abzüglich Rabatt (Premium 25 %).
+ * Preis zum Anzeigen. Jahresabo: 12 Monate, abzüglich Rabatt (Basis 15 %, Premium 25 %).
  * Jahrespreise werden auf ,99 gerundet.
- * Beispiel Premium jährlich: 12 × 8,99 € = 107,88 € → 107,99 €, minus 25 % = 80,91 € → 80,99 € (≈ 6,74 € pro Monat).
+ * Beispiel Premium jährlich: 12 × 6,99 € = 83,88 € → 83,99 €, minus 25 % = 62,99 € (≈ 5,24 € pro Monat), Ersparnis 21,00 €.
  */
 export interface PriceInfo {
   price: string
@@ -68,6 +75,8 @@ export interface PriceInfo {
   perMonth?: string
   was?: string
   discount?: string
+  /** Ersparnis gegenüber 12 Monatszahlungen, z. B. „Du sparst 21,00 €“ */
+  saving?: string
 }
 
 export function planPrice(plan: Plan, period: PlanPeriod): PriceInfo {
@@ -80,7 +89,7 @@ export function planPrice(plan: Plan, period: PlanPeriod): PriceInfo {
     unit: 'pro Jahr',
     perMonth: `entspricht ${euro(Math.floor((total / 12) * 100) / 100)} pro Monat`,
     // Nur mit Rabatt: alter Preis zum Durchstreichen und Rabatt in Prozent
-    ...(yearlyDiscount > 0 ? { was: euro(full), discount: `−${Math.round(yearlyDiscount * 100)} %` } : {}),
+    ...(yearlyDiscount > 0 ? { was: euro(full), discount: `−${Math.round(yearlyDiscount * 100)} %`, saving: `Du sparst ${euro(cents(full - total))}` } : {}),
   }
 }
 

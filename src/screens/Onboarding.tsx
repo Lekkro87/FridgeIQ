@@ -10,7 +10,7 @@ import {
   weeklyChangeKg, WEIGHT_GOALS,
 } from '../lib/nutritionGoal'
 import { PLANS } from '../data/plans'
-import { PeriodPicker, PlanFeatures, PriceTag } from './Plans'
+import { PeriodPicker, PlanCard } from './Plans'
 import type { Activity, Body, Household, Plan, PlanPeriod, Profile, Settings, Sex, WeightGoal } from '../types'
 
 // Startfragen nach der Anmeldung: Name, wofür man die App nutzt, ob sie empfohlen wurde,
@@ -253,15 +253,7 @@ function Questions({ settings, goalOnly }: { settings: Settings; goalOnly: boole
             <div className="mt-5"><PeriodPicker value={period} onChange={setPeriod} /></div>
             <div className="mt-4 space-y-3">
               {(Object.keys(PLANS) as Plan[]).map((key) => (
-                <button key={key} type="button" onClick={() => setPlan(key)}
-                  className={`w-full rounded-[20px] bg-card p-4 text-left active:opacity-80 ${plan === key ? 'ring-2 ring-brand' : ''}`}>
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="text-[19px] font-bold tracking-tight">{PLANS[key].name}</span>
-                    <CheckCircle checked={plan === key} />
-                  </div>
-                  <div className="mb-3"><PriceTag plan={key} period={period} small /></div>
-                  <PlanFeatures plan={key} small />
-                </button>
+                <PlanCard key={key} plan={key} period={period} small selected={plan === key} onClick={() => setPlan(key)} />
               ))}
             </div>
           </>

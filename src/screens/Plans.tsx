@@ -1,5 +1,5 @@
-import { Check, ChevronLeft, Clock, Info } from 'lucide-react'
-import { useState } from 'react'
+import { Check, ChevronLeft, Clock, Crown, Info, Leaf, Sparkles } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { Button, Segmented, useToast } from '../components/ui'
 import { saveSettings } from '../db/db'
@@ -9,21 +9,25 @@ import type { Plan, PlanPeriod } from '../types'
 
 // Abo-Auswahl (Demo): Basis und Premium, monatlich oder jährlich. Auswahl wird nur lokal gespeichert, keine Zahlung.
 
-/** Liste der Funktionen eines Abos (Haken = enthalten, Uhr = in der Demo noch nicht gebaut) */
-export function PlanFeatures({ plan, small, className = '' }: { plan: Plan; small?: boolean; className?: string }) {
+/** Liste der Funktionen eines Abos (Haken = enthalten, Uhr = in der Demo noch nicht gebaut). dark = auf grünem Grund */
+export function PlanFeatures({ plan, small, dark, className = '' }: { plan: Plan; small?: boolean; dark?: boolean; className?: string }) {
   const info = PLANS[plan]
   const text = small ? 'text-[15px]' : 'text-[16px]'
-  const size = small ? 18 : 20
+  const size = small ? 14 : 15
+  const dot = dark ? 'bg-lime text-brand-dark' : 'bg-brand-soft text-brand'
   return (
-    <ul className={`${small ? 'space-y-1.5' : 'space-y-2.5'} ${className}`}>
+    <ul className={`${small ? 'space-y-2' : 'space-y-3'} ${className}`}>
       {info.features.map((f) => (
-        <li key={f} className={`flex gap-2.5 leading-snug ${text}`}>
-          <Check size={size} strokeWidth={2.6} className="shrink-0 text-brand" /> {f}
+        <li key={f} className={`flex gap-3 leading-snug ${text}`}>
+          <span className={`mt-px flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full ${dot}`}>
+            <Check size={size} strokeWidth={3} />
+          </span>
+          {f}
         </li>
       ))}
       {info.soon?.map((f) => (
-        <li key={f} className={`flex gap-2.5 leading-snug ${text}`}>
-          <Clock size={size} strokeWidth={2.2} className="shrink-0 text-muted" />
+        <li key={f} className={`flex gap-3 leading-snug ${text}`}>
+          <Clock size={22} strokeWidth={2} className="shrink-0 text-muted" />
           <span>{f} <span className="text-[13px] text-muted">(in der Demo noch nicht verfügbar)</span></span>
         </li>
       ))}
@@ -31,31 +35,88 @@ export function PlanFeatures({ plan, small, className = '' }: { plan: Plan; smal
   )
 }
 
-/** Preis eines Abos: groß der Betrag, beim Jahresabo mit Monatswert und ggf. Rabatt */
-export function PriceTag({ plan, period, small }: { plan: Plan; period: PlanPeriod; small?: boolean }) {
+/** Preis eines Abos: groß der Betrag, beim Jahresabo mit Monatswert, Rabatt und Ersparnis */
+export function PriceTag({ plan, period, small, dark }: { plan: Plan; period: PlanPeriod; small?: boolean; dark?: boolean }) {
   const p = planPrice(plan, period)
+  const soft = dark ? 'text-white/70' : 'text-muted'
   return (
     <div>
       <p className="flex flex-wrap items-baseline gap-x-1.5">
-        <span className={`${small ? 'text-[26px]' : 'text-[34px]'} font-bold tracking-tight tabular-nums`}>{p.price}</span>
-        <span className="text-[15px] text-muted">{p.unit}</span>
-        {p.was && <span className="text-[15px] text-faint tabular-nums line-through">{p.was}</span>}
-        {p.discount && (
-          <span className="self-center rounded-full bg-brand px-2 py-0.5 text-[13px] font-semibold text-white">{p.discount}</span>
-        )}
+        <span className={`${small ? 'text-[30px]' : 'text-[42px]'} font-bold leading-none tracking-tight tabular-nums`}>{p.price}</span>
+        <span className={`text-[15px] ${soft}`}>{p.unit}</span>
+        {p.was && <span className={`text-[15px] tabular-nums line-through ${dark ? 'text-white/50' : 'text-faint'}`}>{p.was}</span>}
       </p>
-      {p.perMonth && <p className="text-[13px] text-muted">{p.perMonth}</p>}
+      {(p.perMonth || p.saving) && (
+        <p className={`mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] ${soft}`}>
+          {p.discount && (
+            <span className={`rounded-full px-2 py-0.5 font-semibold ${dark ? 'bg-lime text-brand-dark' : 'bg-lime-soft text-lime-ink'}`}>{p.discount}</span>
+          )}
+          {p.saving && <span className={`font-semibold ${dark ? 'text-lime' : 'text-lime-ink'}`}>{p.saving}</span>}
+          {p.perMonth && <span>{p.perMonth}</span>}
+        </p>
+      )}
     </div>
+  )
+}
+
+/**
+ * Karte eines Abos. Premium ist grün hervorgehoben (dunkel), Basis weiß.
+ * Mit onClick wird sie zum Auswahl-Knopf (Startfragen), sonst steht unten der Knopf aus children.
+ */
+export function PlanCard({ plan, period, small, selected, active, onClick, children }: {
+  plan: Plan; period: PlanPeriod; small?: boolean; selected?: boolean; active?: string; onClick?: () => void; children?: ReactNode
+}) {
+  const info = PLANS[plan]
+  const dark = plan === 'premium'
+  const Icon = dark ? Crown : Leaf
+  const Tag = onClick ? 'button' : 'section'
+  return (
+    <Tag type={onClick ? 'button' : undefined} onClick={onClick}
+      className={`relative block w-full overflow-hidden rounded-[24px] p-5 text-left transition-shadow ${onClick ? 'active:opacity-90' : ''} ${
+        dark ? 'bg-gradient-to-br from-brand to-brand-dark text-white' : 'bg-card'
+      } ${selected ? (dark ? 'ring-[3px] ring-lime' : 'ring-[3px] ring-brand') : ''}`}>
+      {dark && <span className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-lime/15 blur-2xl" />}
+      <div className="relative flex items-start gap-3">
+        <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${dark ? 'bg-lime text-brand-dark' : 'bg-brand-soft text-brand'}`}>
+          <Icon size={22} strokeWidth={2.2} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h2 className={`${small ? 'text-[19px]' : 'text-[22px]'} font-bold leading-tight tracking-tight`}>{info.name}</h2>
+          <p className={`text-[14px] ${dark ? 'text-white/70' : 'text-muted'}`}>{info.tagline}</p>
+        </div>
+        {active ? (
+          <span className={`shrink-0 rounded-full px-2.5 py-1 text-[13px] font-semibold ${dark ? 'bg-lime text-brand-dark' : 'bg-brand text-white'}`}>{active}</span>
+        ) : info.badge ? (
+          <span className="flex shrink-0 items-center gap-1 rounded-full bg-lime px-2.5 py-1 text-[13px] font-semibold text-brand-dark">
+            <Sparkles size={13} /> {info.badge}
+          </span>
+        ) : null}
+        {onClick && (
+          <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 ${
+            selected ? (dark ? 'border-lime bg-lime text-brand-dark' : 'border-brand bg-brand text-white') : dark ? 'border-white/40' : 'border-faint'}`}>
+            {selected && <Check size={16} strokeWidth={3.2} />}
+          </span>
+        )}
+      </div>
+      <div className="relative mt-5"><PriceTag plan={plan} period={period} small={small} dark={dark} /></div>
+      <div className={`relative mt-5 border-t pt-5 ${dark ? 'border-white/15' : 'border-line'}`}>
+        <PlanFeatures plan={plan} small={small} dark={dark} />
+      </div>
+      {children && <div className="relative mt-6">{children}</div>}
+    </Tag>
   )
 }
 
 /** Frage „Monatlich oder jährlich?“ mit Hinweis auf den Rabatt */
 export function PeriodPicker({ value, onChange }: { value: PlanPeriod; onChange: (p: PlanPeriod) => void }) {
+  const pct = (p: Plan) => Math.round(PLANS[p].yearlyDiscount * 100)
   return (
     <div>
       <h2 className="mb-2 text-[17px] font-semibold">Monatlich oder jährlich?</h2>
       <Segmented<PlanPeriod> value={value} onChange={onChange} options={PERIODS} />
-      <p className="mt-1.5 px-1 text-[13px] text-muted">Im Jahresabo gibt es Premium 25 % günstiger.</p>
+      <p className="mt-2 px-1 text-[13px] text-muted">
+        Im Jahresabo sparst du: <span className="font-semibold text-lime-ink">Basis {pct('basis')} %</span>, <span className="font-semibold text-lime-ink">Premium {pct('premium')} %</span>.
+      </p>
     </div>
   )
 }
@@ -96,24 +157,15 @@ export default function Plans() {
           const isCurrent = current === key
           const active = isCurrent && currentPeriod === shown
           return (
-            <section key={key}
-              className={`rounded-[22px] bg-card p-5 ${isCurrent ? 'ring-2 ring-brand' : ''}`}>
-              <div className="flex items-start justify-between gap-3">
-                <h2 className="text-[22px] font-bold tracking-tight">{PLANS[key].name}</h2>
-                {isCurrent && (
-                  <span className="shrink-0 rounded-full bg-brand px-2.5 py-1 text-[13px] font-semibold text-white">
-                    Aktiv · {currentPeriod === 'jahr' ? 'jährlich' : 'monatlich'}
-                  </span>
-                )}
-              </div>
-              <div className="mt-1"><PriceTag plan={key} period={shown} /></div>
-              <PlanFeatures plan={key} className="mt-4" />
-              <Button className="mt-5 w-full" variant={active ? 'secondary' : 'primary'} disabled={active} onClick={() => choose(key)}>
+            <PlanCard key={key} plan={key} period={shown} selected={isCurrent}
+              active={isCurrent ? `Aktiv · ${currentPeriod === 'jahr' ? 'jährlich' : 'monatlich'}` : undefined}>
+              <Button className={`w-full ${key === 'premium' && !active ? '!bg-lime !text-brand-dark' : ''}`}
+                variant={active ? 'secondary' : 'primary'} disabled={active} onClick={() => choose(key)}>
                 {active ? 'Gewählt'
                   : isCurrent ? `Auf ${shown === 'jahr' ? 'jährlich' : 'monatlich'} wechseln`
                   : `${key === 'basis' ? 'Basis' : 'Premium'} ${shown === 'jahr' ? 'jährlich' : 'monatlich'} wählen`}
               </Button>
-            </section>
+            </PlanCard>
           )
         })}
 
