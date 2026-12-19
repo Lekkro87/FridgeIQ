@@ -1,6 +1,6 @@
 import type { AuthError, Session } from '@supabase/supabase-js'
 import { useEffect, useState } from 'react'
-import { DEFAULT_SETTINGS, getSettings, saveSettings } from '../db/db'
+import { DEFAULT_SETTINGS, db, getSettings, saveSettings } from '../db/db'
 import type { Profile, Settings } from '../types'
 import { resetForOtherAccount, startSync, stopSync } from './sync'
 import { openedRecoveryLink, supabase } from './supabase'
@@ -65,10 +65,13 @@ async function handleSession(session: Session | null): Promise<AuthStatus> {
 }
 
 /**
- * Persönliche Angaben des vorherigen Kontos entfernen (Name, Antworten der Startfragen, Körperdaten, Abo),
+ * Persönliche Angaben des vorherigen Kontos entfernen (Name, Antworten der Startfragen, Körperdaten, Abo,
+ * Tagebuch, Wochenplan, Rechnungsverlauf),
  * damit ein neues Konto auf demselben Gerät nichts davon vorausgefüllt sieht.
  */
 async function resetPersonalSettings() {
+  // Nur auf dem Gerät gespeichert, gehört also dem alten Konto: Tagebuch, Wochenplan, Rechnungsverlauf
+  await Promise.all([db.diary.clear(), db.mealplan.clear(), db.receipts.clear()])
   await saveSettings({
     name: DEFAULT_SETTINGS.name, household: DEFAULT_SETTINGS.household, goal: undefined,
     profile: undefined, profileDone: false, profileSynced: false, onboardingDone: false,
