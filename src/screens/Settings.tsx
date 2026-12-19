@@ -1,4 +1,4 @@
-import { ChevronLeft, Crown, Download, KeyRound, LogOut, Mail, Sparkles, Target, Trash2, Upload } from 'lucide-react'
+import { ChevronLeft, Crown, Download, KeyRound, LogOut, Mail, Percent, Sparkles, Target, Trash2, Truck, Upload } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { InstallSteps, isStandalone } from '../components/InstallHint'
@@ -65,6 +65,14 @@ export default function Settings() {
           <Group>
             <Row onClick={() => navigate('/abo')} leading={<Badge icon={Crown} color="bg-amber" />}
               title="FridgeIQ Abo" trailing={<span className="text-muted">{settings.plan ? `${PLANS[settings.plan].name.replace('FridgeIQ ', '')} · ${settings.planPeriod === 'jahr' ? 'jährlich' : 'monatlich'}` : 'Keins'}</span>} chevron />
+          </Group>
+        </Block>
+
+        <Block title="Ausblick" note="Demo-Vorschau: erfundene Händler und Preise.">
+          <Group>
+            <Row onClick={() => navigate('/bestellen')} leading={<Badge icon={Truck} color="bg-[#3B7DD8]" />} title="Bestellen" chevron />
+            <Row onClick={() => navigate('/rabatte')} leading={<Badge icon={Percent} color="bg-red" />} title="Rabatte" chevron />
+            <Row onClick={() => navigate('/pro')} leading={<Badge icon={Sparkles} color="bg-brand" />} title="FridgeIQ Pro" chevron />
           </Group>
         </Block>
 

@@ -7,6 +7,7 @@ import { useAuthStatus } from './lib/account'
 import { useSettings } from './lib/hooks'
 import { startSync } from './lib/sync'
 import Diary from './screens/Diary'
+import { Offers, Order, Pro } from './screens/DemoScreens'
 import Fridge from './screens/Fridge'
 import Home from './screens/Home'
 import Invite from './screens/Invite'
@@ -74,6 +75,9 @@ export default function App() {
           <Route path="/abo" element={<Plans />} />
           <Route path="/statistik" element={<Stats />} />
           <Route path="/wochenplan" element={<MealPlan />} />
+          <Route path="/bestellen" element={<Order />} />
+          <Route path="/rabatte" element={<Offers />} />
+          <Route path="/pro" element={<Pro />} />
           <Route path="*" element={<Home />} />
         </Routes>
       </main>
