@@ -115,6 +115,7 @@ export function RecipeImportSheet({ open, onClose, initial }: { open: boolean; o
       title, servings, time: Number(time.replace(',', '.')) || 0,
       ingredients: lines(ingText), steps: lines(stepText),
     })
+    if (fromAi) recipe.tags = ['KI-Rezept']
     const saved = initial ? { ...recipe, id: initial.id, createdAt: initial.createdAt, createdBy: initial.createdBy } : recipe
     await saveRecipe(saved)
     onClose()
@@ -189,7 +190,7 @@ export function RecipeImportSheet({ open, onClose, initial }: { open: boolean; o
         <div className="space-y-5">
           {fromAi && (
             <p className="px-4 text-[13px] text-muted">
-              KI-Vorschlag: Prüfe Mengen und Zutaten, bevor du kochst. Nährwerte gibt es dazu nicht.
+              KI-Vorschlag: Prüfe Mengen und Zutaten, bevor du kochst. Die Nährwerte pro Portion sind grobe Schätzungen der KI.
             </p>
           )}
           {error && <p className="px-4 text-[15px] text-red">{error}</p>}
