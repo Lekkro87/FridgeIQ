@@ -58,6 +58,21 @@ export async function undoClose(id: number) {
 }
 
 /**
+ * „Gekocht!“: die Rezeptmenge (`take`, in der Einheit des Produkts) vom Vorrat abziehen.
+ * Ist danach nichts mehr da – oder ist die Menge unbekannt (`take` undefined) –, wird das Produkt
+ * als verbraucht markiert. Gibt true zurück, wenn das Produkt jetzt verbraucht ist.
+ */
+export async function takeFromStock(id: number, take: number | undefined): Promise<boolean> {
+  const item = await db.items.get(id)
+  if (!item || item.status !== 'aktiv') return false
+  const plan = take === undefined ? undefined : planStock(item, undefined, take)
+  if (plan && plan.quantity !== item.quantity) await updateItem(id, { quantity: plan.quantity })
+  if (plan && !plan.close) return false
+  await markConsumed(id)
+  return true
+}
+
+/**
  * Vorrat zu einem Tagebuch-Eintrag anpassen (beim Eintragen, Ändern und Löschen):
  * bisher Abgezogenes (`before`) zurückbuchen, die gegessene Menge (`eaten`, falls gesetzt) neu abziehen.
  * Bei Menge 0 wird das Produkt als verbraucht markiert (zählt als gerettet, wenn vor dem Ablaufdatum).

@@ -3,17 +3,20 @@ import { Check, ChefHat, ChevronLeft, Crown, ExternalLink, Pencil, Play, Shoppin
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { Field } from '../components/ItemDetailSheet'
+import { formatQty } from '../components/ItemRow'
 import { RecipeImportSheet } from '../components/RecipeImportSheet'
 import { Button, CheckCircle, FoodIcon, Group, Row, Section, Sheet, Stepper, useToast } from '../components/ui'
 import { categoryFromTags } from '../data/categories'
 import { recipeAllowed } from '../data/plans'
 import { findFreshFood } from '../data/freshFoods'
 import { db } from '../db/db'
-import { daysUntil, plural } from '../lib/date'
+import { plural } from '../lib/date'
 import { expiryText } from '../lib/expiry'
 import { useActiveItems, useMembers, useSettings } from '../lib/hooks'
 import { fitsGoal, formatNumber, hasKcalGoal } from '../lib/nutritionGoal'
-import { markConsumed } from '../lib/items'
+import { takeFromStock } from '../lib/items'
+import { planStock } from '../lib/pantryDiary'
+import { cookUses, type CookUse } from '../lib/recipeStock'
 import { deleteRecipe, insertShopping } from '../lib/store'
 import { scaleAmount } from '../lib/portions'
 import { matchRecipe, normalize, RECIPES, sizedImage } from '../lib/recipeMatch'
@@ -33,7 +36,8 @@ export default function RecipeDetail() {
   const [cookedOpen, setCookedOpen] = useState(false)
   const [editOpen, setEditOpen] = useState(false)
   const [imageBroken, setImageBroken] = useState(false)
-  const [usedUp, setUsedUp] = useState<Set<number>>(new Set())
+  // „Gekocht!“: verwendete Produkte, wie viel davon und ob abgezogen werden soll
+  const [uses, setUses] = useState<(CookUse & { on: boolean })[]>([])
 
   if (!recipe) return stored === undefined ? null : <p className="p-8">Rezept nicht gefunden.</p>
   if (!recipeAllowed(recipe, settings?.plan)) {
@@ -65,7 +69,6 @@ export default function RecipeDetail() {
   ].filter(Boolean).join(' · ')
   const m = matchRecipe(recipe, items)
   const missing = m.found.filter((f) => !f.item && !f.ing.basic)
-  const usedItems = [...new Map(m.found.filter((f) => f.item).map((f) => [f.item!.id!, f.item!])).values()]
   // Mengen auf die gewählte Portionenzahl umrechnen
   const amount = (a: string) => scaleAmount(a, servings / recipe.servings)
 
@@ -83,9 +86,17 @@ export default function RecipeDetail() {
     toast(toAdd.length ? `${plural(toAdd.length, 'Zutat', 'Zutaten')} auf der Einkaufsliste` : 'Steht schon alles auf der Liste')
   }
 
-  const openCooked = () => {
-    // Vorgewählt: nur frische Sachen. Vorräte (Nudeln, Reis …) bleiben meist übrig.
-    setUsedUp(new Set(usedItems.filter((i) => daysUntil(i.expiryDate) <= 14).map((i) => i.id!)))
+  const openCooked = async () => {
+    // Packungsgröße gescannter Produkte (für Vorrat in „Pkg“: 200 g von 400 g = ½ Packung)
+    const pkgs = new Map<string, string | undefined>()
+    for (const f of m.found) {
+      const bc = f.item?.unit === 'Pkg' ? f.item.barcode : undefined
+      if (bc && !pkgs.has(bc)) pkgs.set(bc, (await db.products.get(bc))?.quantity)
+    }
+    const list = cookUses(m.found, servings / recipe.servings, (it) => (it.barcode ? pkgs.get(it.barcode) : undefined))
+    // Mit bekannter Menge vorgewählt (nur die Rezeptmenge wird abgezogen).
+    // Ohne umrechenbare Menge nicht gewählt: abhaken heißt dann „ganz aufgebraucht“.
+    setUses(list.map((u) => ({ ...u, on: (u.take ?? 0) > 0 })))
     setCookedOpen(true)
   }
   const remove = async () => {
@@ -96,9 +107,12 @@ export default function RecipeDetail() {
   }
 
   const confirmCooked = async () => {
-    for (const itemId of usedUp) await markConsumed(itemId)
+    let closed = 0
+    const chosen = uses.filter((u) => u.on)
+    for (const u of chosen) if (await takeFromStock(u.item.id!, u.take)) closed++
     setCookedOpen(false)
-    toast(usedUp.size ? `Gekocht! ${plural(usedUp.size, 'Produkt', 'Produkte')} gerettet` : 'Guten Appetit!')
+    toast(closed ? `Gekocht! ${plural(closed, 'Produkt', 'Produkte')} aufgebraucht`
+      : chosen.length ? 'Gekocht! Vorrat angepasst' : 'Guten Appetit!')
     navigate('/')
   }
 
@@ -225,29 +239,35 @@ export default function RecipeDetail() {
 
       {recipe.own && <RecipeImportSheet open={editOpen} onClose={() => setEditOpen(false)} initial={recipe} />}
 
-      <Sheet open={cookedOpen} onClose={() => setCookedOpen(false)} title="Was ist aufgebraucht?">
-        {usedItems.length === 0 ? (
+      <Sheet open={cookedOpen} onClose={() => setCookedOpen(false)} title="Was hast du verwendet?">
+        {uses.length === 0 ? (
           <p className="px-1 text-[16px] text-muted">Du hast keine Produkte aus deinem Vorrat verwendet.</p>
         ) : (
           <>
             <Group>
-              {usedItems.map((it) => {
-                const on = usedUp.has(it.id!)
+              {uses.map((u, i) => {
+                const it = u.item
+                const plan = u.take !== undefined ? planStock(it, undefined, u.take) : undefined
+                // Vorschau: „6 Stk → 3 Stk“, „500 g → aufgebraucht“ bzw. ohne Menge „ganz aufgebraucht“
+                const subtitle = !u.on
+                  ? (plan ? `${formatQty(it)} da · nichts abziehen` : 'Menge unbekannt · bleibt im Vorrat')
+                  : plan
+                    ? `${formatQty(it)} → ${plan.close ? 'aufgebraucht' : formatQty({ quantity: plan.quantity, unit: it.unit })}`
+                    : 'ganz aufgebraucht'
                 return (
                   <Row key={it.id}
-                    onClick={() => {
-                      const next = new Set(usedUp)
-                      if (on) next.delete(it.id!); else next.add(it.id!)
-                      setUsedUp(next)
-                    }}
+                    onClick={() => setUses(uses.map((x, j) => (j === i ? { ...x, on: !x.on } : x)))}
                     leading={<FoodIcon emoji={it.emoji} imageUrl={it.imageUrl} size={32} />}
                     title={it.name}
-                    trailing={<CheckCircle checked={on} />}
+                    subtitle={subtitle}
+                    trailing={<CheckCircle checked={u.on} />}
                   />
                 )
               })}
             </Group>
-            <p className="mt-2 px-4 text-[13px] text-muted">Abgehakte Produkte zählen als verbraucht. Den Rest lassen wir im Vorrat.</p>
+            <p className="mt-2 px-4 text-[13px] text-muted">
+              Abgehakt wird die Rezeptmenge vom Vorrat abgezogen. Wo sich die Menge nicht umrechnen lässt, heißt abhaken: ganz aufgebraucht.
+            </p>
           </>
         )}
         <Button icon={Check} className="mt-5 w-full" onClick={confirmCooked}>Fertig</Button>
