@@ -1,6 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { db, DEFAULT_SETTINGS } from '../db/db'
+import { supabase } from './supabase'
+import type { Deal } from './deals'
 import type { Item, Member, PlanEntry, Recipe, Settings } from '../types'
 
 // useLiveQuery: die Komponente aktualisiert sich automatisch, wenn sich die Datenbank ändert.
@@ -53,4 +55,17 @@ export function useThemeColor(color: string) {
 /** Wochenplan ab einem Tag (heutige und kommende Gerichte) */
 export function usePlan(from: string): PlanEntry[] {
   return useLiveQuery(() => db.mealplan.where('date').aboveOrEqual(from).toArray(), [from]) ?? []
+}
+
+/** Aktuelle Aktionen aus Supabase (Tabelle `deals`). Ohne Supabase, Internet oder SQL: leere Liste. */
+export function useDeals(): Deal[] {
+  const [deals, setDeals] = useState<Deal[]>([])
+  useEffect(() => {
+    if (!supabase) return
+    let alive = true
+    supabase.from('deals').select('*').gte('valid_until', new Date().toISOString().slice(0, 10)).limit(500)
+      .then(({ data, error }) => { if (alive && !error && data) setDeals(data as Deal[]) })
+    return () => { alive = false }
+  }, [])
+  return deals
 }

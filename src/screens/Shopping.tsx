@@ -1,11 +1,12 @@
-import { Lightbulb, Plus, Refrigerator, X } from 'lucide-react'
+import { Lightbulb, Plus, Refrigerator, Tag, X } from 'lucide-react'
 import { useState } from 'react'
 import { formatQty } from '../components/ItemRow'
 import { Button, CheckCircle, EmptyState, Group, PageHeader, Row, Sheet, useToast } from '../components/ui'
 import { CATEGORIES, CATEGORY_KEYS, categoryFromTags, LOCATIONS } from '../data/categories'
 import { findFreshFood } from '../data/freshFoods'
 import { addDays, daysUntil, formatShort, plural, todayISO } from '../lib/date'
-import { useActiveItems, useShopping } from '../lib/hooks'
+import { dealsFor, dealText, type Deal } from '../lib/deals'
+import { useActiveItems, useDeals, useShopping } from '../lib/hooks'
 import { addItem, addToExisting } from '../lib/items'
 import { findSame, mergeByDefault } from '../lib/stock'
 import { deleteShopping, insertShopping, updateShopping } from '../lib/store'
@@ -42,6 +43,7 @@ export default function Shopping() {
   const entries = useShopping()
   const items = useActiveItems() ?? []
   const toast = useToast()
+  const deals = useDeals()
   const [text, setText] = useState('')
   const [doneOpen, setDoneOpen] = useState(false)
   const [picked, setPicked] = useState<Set<number>>(new Set())
@@ -128,14 +130,14 @@ export default function Shopping() {
           {groups.map((g) => (
             <section key={g.key}>
               <h2 className="mb-1.5 px-1 text-[17px] font-semibold">{CATEGORIES[g.key].label}</h2>
-              <Group>{g.entries.map((e) => <EntryRow key={e.id} e={e} onToggle={toggle} onRemove={remove} />)}</Group>
+              <Group>{g.entries.map((e) => <EntryRow key={e.id} e={e} deals={e.checked ? [] : dealsFor(e.name, deals, todayISO())} onToggle={toggle} onRemove={remove} />)}</Group>
             </section>
           ))}
 
           {checked.length > 0 && (
             <section>
               <h2 className="mb-1.5 px-1 text-[17px] font-semibold text-muted">Im Wagen</h2>
-              <Group>{checked.map((e) => <EntryRow key={e.id} e={e} onToggle={toggle} onRemove={remove} />)}</Group>
+              <Group>{checked.map((e) => <EntryRow key={e.id} e={e} deals={e.checked ? [] : dealsFor(e.name, deals, todayISO())} onToggle={toggle} onRemove={remove} />)}</Group>
             </section>
           )}
 
@@ -183,14 +185,23 @@ export default function Shopping() {
   )
 }
 
-function EntryRow({ e, onToggle, onRemove }: { e: ShoppingEntry; onToggle: (e: ShoppingEntry) => void; onRemove: (e: ShoppingEntry) => void }) {
+function EntryRow({ e, deals, onToggle, onRemove }: { e: ShoppingEntry; deals: Deal[]; onToggle: (e: ShoppingEntry) => void; onRemove: (e: ShoppingEntry) => void }) {
   const note = [e.amount, e.source === 'rezept' ? 'aus Rezept' : e.source === 'nachkaufen' ? 'nachkaufen' : ''].filter(Boolean).join(' · ')
   return (
     <Row
       onClick={() => onToggle(e)}
       leading={<CheckCircle checked={e.checked} />}
       title={<span className={e.checked ? 'text-muted line-through' : ''}>{e.name}</span>}
-      subtitle={note || undefined}
+      subtitle={(note || deals.length > 0) ? (
+        <>
+          {note}
+          {deals.slice(0, 2).map((d) => (
+            <span key={d.id} className="mt-0.5 flex items-center gap-1 font-medium text-brand">
+              <Tag size={13} />{dealText(d)}
+            </span>
+          ))}
+        </>
+      ) : undefined}
       trailing={
         <span role="button" tabIndex={0} aria-label="Löschen"
           onClick={(ev) => { ev.stopPropagation(); onRemove(e) }}
