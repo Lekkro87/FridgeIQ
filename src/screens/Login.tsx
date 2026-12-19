@@ -1,6 +1,7 @@
 import { BellRing, ChefHat, Eye, EyeOff, ScanLine, type LucideIcon } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Button, Group, Segmented } from '../components/ui'
+import { linkErrorCode } from '../lib/supabase'
 import { isValidEmail, MIN_PASSWORD, requestPasswordReset, signIn, signUp } from '../lib/account'
 
 // Anmelden oder Konto erstellen mit E-Mail und Passwort.
@@ -20,7 +21,8 @@ export default function Login() {
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useState(
+    linkErrorCode ? 'Der Link ist abgelaufen oder wurde schon benutzt. Fordere unter „Passwort vergessen?“ einen neuen an.' : '')
   const [info, setInfo] = useState('')
 
   const submit = async (e: FormEvent) => {

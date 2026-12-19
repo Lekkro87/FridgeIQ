@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { getSettings, saveSettings } from '../db/db'
 import type { Profile, Settings } from '../types'
 import { resetForOtherAccount, startSync, stopSync } from './sync'
-import { supabase } from './supabase'
+import { openedRecoveryLink, supabase } from './supabase'
 
 // Konto mit E-Mail und Passwort (Supabase Auth). Es werden keine Mails verschickt, wenn in
 // Supabase „Confirm email“ ausgeschaltet ist (siehe docs/anmeldung-einrichten.md).
@@ -17,11 +17,11 @@ export type AuthStatus = 'loading' | 'signedOut' | 'signedIn' | 'recovery'
 export const accountsEnabled = !!supabase
 
 let sequence = 0
-let recovering = false
+let recovering = openedRecoveryLink
 
 /** Anmeldestatus. Nach dem Anmelden wird einmal das Profil aus dem Konto geladen. */
 export function useAuthStatus(): AuthStatus {
-  const [status, setStatus] = useState<AuthStatus>(supabase ? 'loading' : 'signedIn')
+  const [status, setStatus] = useState<AuthStatus>(!supabase ? 'signedIn' : recovering ? 'recovery' : 'loading')
   useEffect(() => {
     if (!supabase) return
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
@@ -160,6 +160,8 @@ export async function requestPasswordReset(email: string) {
 /** Nach dem Link aus der Mail: neues Passwort setzen, andere Geräte abmelden, dann in die App. */
 export async function finishPasswordReset(next: string) {
   const sb = requireSupabase()
+  const { data: { session } } = await sb.auth.getSession()
+  if (!session) throw new Error('Der Link ist abgelaufen oder wurde schon benutzt. Tippe auf „Abbrechen“ und fordere einen neuen an.')
   const { error } = await sb.auth.updateUser({ password: next })
   if (error) throw new Error(error.code === 'same_password' ? 'Das neue Passwort muss anders sein als das alte.' : friendly(error))
   await sb.auth.signOut({ scope: 'others' })
@@ -171,6 +173,7 @@ export async function finishPasswordReset(next: string) {
 export async function cancelPasswordReset() {
   recovering = false
   await supabase?.auth.signOut({ scope: 'local' })
+  window.location.replace('/') // Seite neu laden, damit die Adresse des Mail-Links weg ist
 }
 
 export async function signOut() {
