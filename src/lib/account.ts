@@ -150,10 +150,15 @@ export async function changePassword(email: string, current: string, next: strin
   await sb.auth.signOut({ scope: 'others' })
 }
 
+// Öffentliche Adresse der App. Andere Vercel-Adressen des Projekts (z. B. fridgeiq-fridge-iq.vercel.app)
+// sind durch eine Vercel-Anmeldung geschützt, der Mail-Link muss also immer hierher zeigen.
+const PUBLIC_URL = 'https://fridgeiq-inky.vercel.app'
+const mailLinkTarget = () => (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? location.origin : PUBLIC_URL)
+
 /** Mail mit Link zum Zurücksetzen schicken. Aus Datenschutz-Gründen sagt die App nie, ob es das Konto gibt. */
 export async function requestPasswordReset(email: string) {
   const sb = requireSupabase()
-  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin })
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: mailLinkTarget() })
   if (error) throw new Error(friendly(error))
 }
 
