@@ -11,6 +11,8 @@ import { macroGoals, sumEntries } from '../lib/diary'
 import { formatEuro, plural, todayISO } from '../lib/date'
 import { ownerName, useActiveItems, useAllItems, useMembers, useOwnRecipes, useSettings, useThemeColor } from '../lib/hooks'
 import { isOverdueOrToday, urgentItems, weekStats } from '../lib/items'
+import { impact } from '../lib/savings'
+import type { Item } from '../types'
 import { fitsGoal, formatNumber, hasKcalGoal } from '../lib/nutritionGoal'
 import { suggestRecipes } from '../lib/recipeMatch'
 import { recipeAllowed } from '../data/plans'
@@ -115,7 +117,10 @@ export default function Home() {
         </div>
 
         {/* Kalorien heute (aus dem Tagebuch) */}
-        <div className="px-4"><TodayCalories /></div>
+        <div className="space-y-2.5 px-4">
+          <TodayCalories />
+          <StatsCard all={all} />
+        </div>
 
         {/* Läuft bald ab */}
         <Section title="Läuft bald ab" action={items.length ? 'Alle' : undefined} onAction={() => navigate('/kuehlschrank')}>
@@ -192,6 +197,42 @@ function TodayCalories() {
         <MacroBar label="Eiweiß" value={totals.protein} goal={macros.protein} color="bg-protein" />
         <MacroBar label="Kohlenh." value={totals.carbs} goal={macros.carbs} color="bg-carbs" />
         <MacroBar label="Fett" value={totals.fat} goal={macros.fat} color="bg-fat" />
+      </div>
+    </button>
+  )
+}
+
+/** Karte „Deine Statistik“: Stufe, Punkte, Fortschritt und Verlauf der letzten 8 Wochen, führt zur Statistik */
+function StatsCard({ all }: { all: Item[] }) {
+  const navigate = useNavigate()
+  const s = impact(all, todayISO())
+  const max = Math.max(1, ...s.weeks.map((w) => w.rescued))
+  return (
+    <button type="button" onClick={() => navigate('/statistik')}
+      className="block w-full rounded-[20px] bg-card p-4 text-left active:bg-fill/60">
+      <div className="flex items-center gap-2">
+        <Leaf size={18} strokeWidth={2.4} className="text-brand" />
+        <p className="flex-1 text-[17px] font-semibold">Deine Statistik</p>
+        <ChevronRight size={18} className="text-faint" />
+      </div>
+      <div className="mt-3 flex items-end gap-4">
+        <div className="min-w-0 flex-1">
+          <p className="text-[15px]"><span className="font-semibold">{s.level}</span> <span className="text-muted">· {s.points} Punkte</span></p>
+          <div className="mt-2 h-2 overflow-hidden rounded-full bg-fill">
+            <div className="h-full rounded-full bg-brand" style={{ width: `${Math.round(s.progress * 100)}%` }} />
+          </div>
+          <p className="mt-1.5 text-[13px] text-muted">
+            {s.next ? `Noch ${s.next.missing} Punkte bis ${s.next.name}` : 'Höchste Stufe erreicht'}
+            {' · '}{formatEuro(s.rescuedValue)} gespart
+          </p>
+        </div>
+        {/* Gerettete Produkte pro Woche */}
+        <div className="flex h-12 items-end gap-1" aria-hidden>
+          {s.weeks.map((w) => (
+            <span key={w.start} className="w-2 rounded-sm bg-lime"
+              style={{ height: `${Math.max(8, (w.rescued / max) * 100)}%`, opacity: w.rescued ? 1 : 0.4 }} />
+          ))}
+        </div>
       </div>
     </button>
   )
