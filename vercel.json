@@ -48,6 +48,9 @@
   "functions": {
     "api/receipt.ts": {
       "maxDuration": 120
+    },
+    "api/fridge.ts": {
+      "maxDuration": 120
     }
   }
 }

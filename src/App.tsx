@@ -67,6 +67,7 @@ export default function App() {
           <Route path="/einkauf" element={<Shopping />} />
           <Route path="/tagebuch" element={<Diary />} />
           <Route path="/rechnung" element={<Receipt />} />
+          <Route path="/kuehlschrankfoto" element={<Receipt fridge />} />
           <Route path="/einstellungen" element={<Settings />} />
           <Route path="/einladung/:code" element={<Invite />} />
           <Route path="/ziel" element={<Onboarding goalOnly />} />

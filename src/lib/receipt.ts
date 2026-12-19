@@ -48,16 +48,21 @@ export async function fileToPayload(file: File): Promise<Payload> {
 }
 
 /** Schickt den Beleg zum Auslesen. Gibt nur zurück, was wirklich gelesen wurde (nichts wird gespeichert). */
-export async function scanReceipt(file: File): Promise<ScannedReceipt> {
-  if (!supabase) throw new Error('Rechnung scannen braucht ein Konto. Es ist in dieser Version nicht eingerichtet.')
+export const scanReceipt = (file: File) => scanFile(file, '/api/receipt')
+
+/** Foto vom Kühlschrank: gleiche Technik, andere Funktion (api/fridge.ts); Antwort hat dieselbe Form wie ein Beleg */
+export const scanFridge = (file: File) => scanFile(file, '/api/fridge')
+
+async function scanFile(file: File, endpoint: string): Promise<ScannedReceipt> {
+  if (!supabase) throw new Error('Das braucht ein Konto. Es ist in dieser Version nicht eingerichtet.')
   const token = (await supabase.auth.getSession()).data.session?.access_token
-  if (!token) throw new Error('Bitte melde dich an, um Rechnungen zu scannen.')
+  if (!token) throw new Error('Bitte melde dich an.')
   if (!navigator.onLine) throw new Error('Keine Internetverbindung. Zum Auslesen braucht es Internet.')
 
   const payload = await fileToPayload(file)
   let res: Response
   try {
-    res = await fetch('/api/receipt', {
+    res = await fetch(endpoint, {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
       body: JSON.stringify(payload),
@@ -67,7 +72,7 @@ export async function scanReceipt(file: File): Promise<ScannedReceipt> {
   }
   const body = await res.json().catch(() => null) as { receipt?: ScannedReceipt; error?: string } | null
   if (!res.ok || !body?.receipt || !Array.isArray(body.receipt.items)) {
-    throw new Error(body?.error ?? 'Die Rechnung konnte gerade nicht gelesen werden. Versuch es später nochmal.')
+    throw new Error(body?.error ?? 'Die Datei konnte gerade nicht gelesen werden. Versuch es später nochmal.')
   }
   return body.receipt
 }
@@ -80,15 +85,7 @@ export function findReceipt(hash: string): Promise<ReceiptRecord | undefined> {
 /** Bestätigte Zeilen in den Vorrat übernehmen und den Beleg im Verlauf merken */
 export async function saveReceipt(receipt: ScannedReceipt, hash: string, lines: ReviewLine[]): Promise<number> {
   const now = new Date().toISOString()
-  const chosen = lines.filter((l) => l.include && l.name.trim() && l.quantity > 0)
-  const bought = receiptBoughtAt(receipt.date, todayISO())
-  // Zum vorhandenen Produkt dazuzählen oder als neue Zeile anlegen
-  const fresh: ReviewLine[] = []
-  for (const l of chosen) {
-    if (l.merge && l.mergeId != null && await addToExisting(l.mergeId, { ...l, boughtAt: bought })) continue
-    fresh.push(l)
-  }
-  if (fresh.length) await insertItems(fresh.map((l) => lineToItem(l, now, bought)))
+  const chosen = await saveLines(lines, receiptBoughtAt(receipt.date, todayISO()), now)
   await db.receipts.add({
     hash,
     store: receipt.store ?? undefined,
@@ -99,6 +96,23 @@ export async function saveReceipt(receipt: ScannedReceipt, hash: string, lines: 
     createdAt: now,
   })
   return chosen.length
+}
+
+/** Kühlschrankfoto: bestätigte Zeilen in den Vorrat (kein Verlauf, kein Belegdatum). Gibt die Anzahl zurück. */
+export async function saveFridgePhoto(lines: ReviewLine[]): Promise<number> {
+  return (await saveLines(lines, todayISO(), new Date().toISOString())).length
+}
+
+/** Angehakte Zeilen speichern: zum vorhandenen Produkt dazuzählen oder als neue Zeile anlegen */
+async function saveLines(lines: ReviewLine[], bought: string, now: string): Promise<ReviewLine[]> {
+  const chosen = lines.filter((l) => l.include && l.name.trim() && l.quantity > 0)
+  const fresh: ReviewLine[] = []
+  for (const l of chosen) {
+    if (l.merge && l.mergeId != null && await addToExisting(l.mergeId, { ...l, boughtAt: bought })) continue
+    fresh.push(l)
+  }
+  if (fresh.length) await insertItems(fresh.map((l) => lineToItem(l, now, bought)))
+  return chosen
 }
 
 /**

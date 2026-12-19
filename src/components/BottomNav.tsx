@@ -1,4 +1,4 @@
-import { Carrot, ChefHat, House, NotebookPen, Plus, ReceiptText, Refrigerator, ScanBarcode, Search, Utensils, type LucideIcon } from 'lucide-react'
+import { Camera, Carrot, ChefHat, House, NotebookPen, Plus, ReceiptText, Refrigerator, ScanBarcode, Search, Utensils, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router'
 import { useActiveItems } from '../lib/hooks'
@@ -24,6 +24,7 @@ const ADD_ACTIONS: { to: string; title: string; subtitle: string; icon: LucideIc
   { to: '/scan?modus=frisch', title: 'Frisches hinzufügen', subtitle: 'Obst, Gemüse, Fleisch und mehr', icon: Carrot },
   { to: '/scan?modus=suche', title: 'Suchen oder von Hand', subtitle: 'Produkt suchen oder eintragen', icon: Search },
   { to: '/rechnung', title: 'Rechnung scannen', subtitle: 'Einkauf auf einmal in den Vorrat', icon: ReceiptText },
+  { to: '/kuehlschrankfoto', title: 'Kühlschrankfoto', subtitle: 'KI erkennt, was drin ist', icon: Camera },
 ]
 
 export function BottomNav() {

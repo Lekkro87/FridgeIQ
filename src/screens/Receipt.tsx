@@ -9,7 +9,7 @@ import { db } from '../db/db'
 import { accountsEnabled } from '../lib/account'
 import { addDays, formatDate, formatEuro, todayISO } from '../lib/date'
 import { useActiveItems, useSettings } from '../lib/hooks'
-import { findReceipt, lookupNutrition, saveReceipt, scanReceipt } from '../lib/receipt'
+import { findReceipt, lookupNutrition, saveFridgePhoto, saveReceipt, scanFridge, scanReceipt } from '../lib/receipt'
 import { formatQuantity, receiptHash, toReviewLines, type ReviewLine } from '../lib/receiptParse'
 import { receiptBoughtAt, UNITS } from '../lib/stock'
 import type { CategoryKey, Location, ReceiptRecord, ScannedReceipt } from '../types'
@@ -21,7 +21,9 @@ const parseNum = (v: string) => parseFloat(v.replace(',', '.'))
 /** Nährwerte gelten pro 100 ml bei Flüssigem, sonst pro 100 g */
 const baseOf = (unit: string) => (unit === 'ml' || unit === 'l' ? 'ml' : 'g')
 
-export default function Receipt() {
+// Mit `fridge` ist es das Kühlschrankfoto (/kuehlschrankfoto): gleicher Ablauf, anderer Text,
+// kein Verlauf und Produkte, die schon im Vorrat sind, sind zunächst abgewählt.
+export default function Receipt({ fridge = false }: { fridge?: boolean }) {
   const settings = useSettings()
   const navigate = useNavigate()
   const toast = useToast()
@@ -48,14 +50,15 @@ export default function Receipt() {
     setError('')
     setPhase('lesen')
     try {
-      const r = await scanReceipt(file)
-      const h = receiptHash(r)
-      const dup = await findReceipt(h)
+      const r = await (fridge ? scanFridge : scanReceipt)(file)
+      const h = fridge ? '' : receiptHash(r)
+      const dup = fridge ? undefined : await findReceipt(h)
       // Lebensmittel ohne Nährwerte werden danach online gesucht
       const review = toReviewLines(r, stock ?? [], receiptBoughtAt(r.date, todayISO()))
         .map((l) => (l.food && !l.nutrition ? { ...l, nutritionStatus: 'suchen' as const } : l))
       // Schon eingelesen: erstmal nichts anhaken, damit nichts doppelt im Vorrat landet
-      setLines(dup ? review.map((l) => ({ ...l, include: false })) : review)
+      setLines(dup ? review.map((l) => ({ ...l, include: false }))
+        : fridge ? review.map((l) => ({ ...l, include: l.include && !l.inStock })) : review)
       setReceipt(r)
       setHash(h)
       setDuplicate(dup)
@@ -80,7 +83,7 @@ export default function Receipt() {
     if (!receipt) return
     setSaving(true)
     try {
-      const n = await saveReceipt(receipt, hash, lines)
+      const n = fridge ? await saveFridgePhoto(lines) : await saveReceipt(receipt, hash, lines)
       toast(`${n} ${n === 1 ? 'Lebensmittel' : 'Lebensmittel'} in den Vorrat übernommen`)
       navigate('/kuehlschrank')
     } catch {
@@ -105,21 +108,22 @@ export default function Receipt() {
           </button>
           <h1 className="px-4 text-[34px] font-bold leading-tight tracking-tight">Prüfen</h1>
           <p className="px-4 pb-4 text-[15px] text-muted">
-            {[receipt.store, receipt.date && formatDate(receipt.date), receipt.total != null && `Summe ${formatEuro(receipt.total)}`]
-              .filter(Boolean).join(' · ') || 'Beleg'}
+            {fridge ? 'Erkannt auf deinem Foto'
+              : [receipt.store, receipt.date && formatDate(receipt.date), receipt.total != null && `Summe ${formatEuro(receipt.total)}`]
+                .filter(Boolean).join(' · ') || 'Beleg'}
           </p>
         </div>
 
         <div className="space-y-3 px-4">
           {empty && (
-            <Notice tone="red">Auf dieser Datei haben wir keine Einkäufe gefunden. Probier ein schärferes Foto, auf dem der ganze Beleg zu sehen ist.</Notice>
+            <Notice tone="red">{fridge ? 'Auf dem Foto haben wir keine Lebensmittel erkannt. Probier ein helleres, schärferes Foto, am besten ein Fach nach dem anderen.' : 'Auf dieser Datei haben wir keine Einkäufe gefunden. Probier ein schärferes Foto, auf dem der ganze Beleg zu sehen ist.'}</Notice>
           )}
           {duplicate && (
             <Notice tone="amber">
               Diesen Beleg hast du am {formatDate(duplicate.createdAt.slice(0, 10))} schon eingelesen. Deshalb ist nichts angehakt. Hake nur an, was noch fehlt.
             </Notice>
           )}
-          {sumOff && !empty && (
+          {sumOff && !empty && !fridge && (
             <Notice tone="amber">
               Die erkannten Preise ergeben {formatEuro(priced)}, auf dem Beleg steht {formatEuro(receipt.total!)}. Vergleiche die Liste mit dem Beleg, vielleicht fehlt eine Zeile.
             </Notice>
@@ -127,7 +131,7 @@ export default function Receipt() {
           {!empty && (
             <p className="flex gap-2 px-1 text-[13px] text-muted">
               <Info size={16} className="mt-px shrink-0" />
-              Haltbarkeit und Nährwerte sind Vorschläge (Nährwerte aus Open Food Facts bzw. USDA). Tippe auf eine Zeile, um etwas zu prüfen oder zu ändern. Pfand, Tüten und Drogerie sind abgewählt.
+              Haltbarkeit und Nährwerte sind Vorschläge (Nährwerte aus Open Food Facts bzw. USDA). Tippe auf eine Zeile, um etwas zu prüfen oder zu ändern. {fridge ? 'Die KI kann sich irren und nicht alles sehen: Prüfe die Liste. Was schon im Vorrat ist, ist abgewählt. Das Haltbarkeitsdatum ist ein Vorschlag ab heute, nimm bei Bedarf das MHD von der Packung.' : 'Pfand, Tüten und Drogerie sind abgewählt.'}
             </p>
           )}
         </div>
@@ -175,7 +179,7 @@ export default function Receipt() {
               {chosen.length ? `${chosen.length} Lebensmittel in den Vorrat` : 'Nichts ausgewählt'}
             </Button>
           )}
-          <Button variant="plain" className="w-full" onClick={reset}>Anderen Beleg scannen</Button>
+          <Button variant="plain" className="w-full" onClick={reset}>{fridge ? 'Anderes Foto' : 'Anderen Beleg scannen'}</Button>
         </div>
 
         {editing && <LineSheet line={editing} onChange={(p) => update(editing.key, p)} onClose={() => setEditKey(null)} />}
@@ -190,50 +194,50 @@ export default function Receipt() {
         <button onClick={() => navigate(-1)} className="flex h-11 items-center gap-0.5 pl-2 pr-4 text-[17px] text-brand active:opacity-60">
           <ChevronLeft size={28} strokeWidth={2.2} /> Zurück
         </button>
-        <h1 className="px-4 text-[34px] font-bold leading-tight tracking-tight">Rechnung scannen</h1>
-        <p className="px-4 pb-4 text-[15px] text-muted">Gekaufte Lebensmittel direkt in den Vorrat.</p>
+        <h1 className="px-4 text-[34px] font-bold leading-tight tracking-tight">{fridge ? 'Kühlschrankfoto' : 'Rechnung scannen'}</h1>
+        <p className="px-4 pb-4 text-[15px] text-muted">{fridge ? 'Foto machen, die KI erkennt, was drin ist.' : 'Gekaufte Lebensmittel direkt in den Vorrat.'}</p>
       </div>
 
       <input ref={camera} type="file" accept="image/*" capture="environment" className="hidden"
         onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = '' }} />
-      <input ref={picker} type="file" accept="image/*,application/pdf" className="hidden"
+      <input ref={picker} type="file" accept={fridge ? 'image/*' : 'image/*,application/pdf'} className="hidden"
         onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = '' }} />
 
       <div className="space-y-4 px-4">
         {phase === 'lesen' ? (
           <Group className="flex flex-col items-center px-6 py-10 text-center">
             <Loader2 size={36} className="animate-spin text-brand" />
-            <p className="mt-3 text-[17px] font-semibold">Rechnung wird gelesen …</p>
+            <p className="mt-3 text-[17px] font-semibold">{fridge ? 'Foto wird ausgewertet …' : 'Rechnung wird gelesen …'}</p>
             <p className="mt-1 text-[15px] text-muted">Das dauert meist 10 bis 40 Sekunden.</p>
           </Group>
         ) : locked ? (
           <Group className="p-5">
             <p className="flex items-center gap-2 text-[17px] font-semibold"><Lock size={18} className="text-muted" /> Nur in Premium</p>
-            <p className="mt-1 text-[15px] text-muted">Rechnung scannen ist im Abo FridgeIQ Premium enthalten.</p>
+            <p className="mt-1 text-[15px] text-muted">{fridge ? 'Das Kühlschrankfoto' : 'Rechnung scannen'} ist im Abo FridgeIQ Premium enthalten.</p>
             <Button className="mt-4 w-full" onClick={() => navigate('/abo')}>Abo ansehen</Button>
           </Group>
         ) : !accountsEnabled ? (
-          <Notice tone="amber">Rechnung scannen braucht ein Konto. In dieser Version ist die Anmeldung nicht eingerichtet.</Notice>
+          <Notice tone="amber">{fridge ? 'Das Kühlschrankfoto' : 'Rechnung scannen'} braucht ein Konto. In dieser Version ist die Anmeldung nicht eingerichtet.</Notice>
         ) : (
           <>
             <Group>
               <Row onClick={() => camera.current?.click()} chevron title={<span className="font-semibold">Foto machen</span>}
-                subtitle="Kassenbon mit der Kamera"
+                subtitle={fridge ? 'Kühlschrank oder Schrank, am besten ein Fach nach dem anderen' : 'Kassenbon mit der Kamera'}
                 leading={<span className="grid h-10 w-10 place-items-center rounded-[12px] bg-brand-soft text-brand"><Camera size={22} strokeWidth={2.2} /></span>} />
-              <Row onClick={() => picker.current?.click()} chevron title={<span className="font-semibold">Bild oder PDF wählen</span>}
-                subtitle="z. B. Online-Rechnung oder Screenshot"
+              <Row onClick={() => picker.current?.click()} chevron title={<span className="font-semibold">{fridge ? 'Bild wählen' : 'Bild oder PDF wählen'}</span>}
+                subtitle={fridge ? 'Ein vorhandenes Foto aus der Galerie' : 'z. B. Online-Rechnung oder Screenshot'}
                 leading={<span className="grid h-10 w-10 place-items-center rounded-[12px] bg-brand-soft text-brand"><FileUp size={22} strokeWidth={2.2} /></span>} />
             </Group>
             {error && <Notice tone="red">{error}</Notice>}
             <p className="px-1 text-[13px] text-muted">
-              Das Bild wird nur zum Auslesen an Claude (KI von Anthropic) geschickt und von FridgeIQ nicht gespeichert.
+              Das Bild wird nur zur Auswertung an Claude (KI von Anthropic) geschickt und von FridgeIQ nicht gespeichert.
               Du siehst alles in einer Liste und entscheidest, was in den Vorrat kommt.
             </p>
           </>
         )}
       </div>
 
-      <Section title="Zuletzt eingelesen" className="mt-7">
+      {!fridge && <Section title="Zuletzt eingelesen" className="mt-7">
         {history.length ? (
           <Group>
             {history.map((h) => (
@@ -245,7 +249,7 @@ export default function Receipt() {
         ) : (
           <p className="px-1 text-[15px] text-muted">Noch keine Rechnung eingelesen.</p>
         )}
-      </Section>
+      </Section>}
     </div>
   )
 }
