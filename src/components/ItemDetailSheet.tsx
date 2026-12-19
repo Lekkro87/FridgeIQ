@@ -1,4 +1,4 @@
-import { Check, ChefHat, Snowflake, Trash2 } from 'lucide-react'
+import { Check, ChefHat, Snowflake, Trash2, Utensils } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { CATEGORIES, LOCATIONS } from '../data/categories'
@@ -105,6 +105,11 @@ export function ItemDetailSheet({ item, onClose }: { item: Item | null; onClose:
       <Button variant="plain" icon={ChefHat} className="mt-4 w-full" onClick={() => { onClose(); navigate(`/rezepte?zutat=${id}`) }}>
         Rezepte dafür finden
       </Button>
+      {item.uid && item.status === 'aktiv' && item.quantity > 0 && (
+        <Button variant="plain" icon={Utensils} className="mt-2.5 w-full" onClick={() => { onClose(); navigate(`/tagebuch?neu=1&vorrat=${item.uid}`) }}>
+          Essen eintragen
+        </Button>
+      )}
       {canFreeze && (
         <Button variant="plain" icon={Snowflake} className="mt-2.5 w-full" onClick={freeze}>
           Einfrieren · hält ca. {freezeMonths} Monate

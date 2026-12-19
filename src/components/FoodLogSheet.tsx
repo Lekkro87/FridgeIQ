@@ -1,10 +1,15 @@
-import { Barcode, ChevronLeft, Globe, PenLine, ScanBarcode, Trash2 } from 'lucide-react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { Barcode, ChevronLeft, Globe, PenLine, Refrigerator, ScanBarcode, Trash2 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
+import { formatQty } from './ItemRow'
 import { Scanner } from './Scanner'
-import { Button, FoodIcon, Group, InputRow, Row, SearchField, Segmented, Sheet, useToast } from './ui'
+import { Button, FoodIcon, Group, InputRow, Row, SearchField, Segmented, Sheet, Switch, useToast } from './ui'
 import { NUTRITION_SOURCE } from '../data/freshFoods'
+import { db } from '../db/db'
 import { changeEntry, gramsFor, makeEntry, MEALS, nutritionFor, parseAmount } from '../lib/diary'
-import { foodFromProduct, searchLocal, searchOnline } from '../lib/foodSearch'
+import { foodFromProduct, searchLocal, searchOnline, searchStock, type StockChoice } from '../lib/foodSearch'
+import { syncDiaryStock, undoClose } from '../lib/items'
+import { planStock, stockAmountFor } from '../lib/pantryDiary'
 import { formatNumber } from '../lib/nutritionGoal'
 import { lookupBarcode } from '../lib/openFoodFacts'
 import { addDiaryEntry, deleteDiaryEntry, updateDiaryEntry } from '../lib/store'
@@ -12,9 +17,12 @@ import type { DiaryEntry, Food, Meal } from '../types'
 
 // Fenster zum Eintragen ins Kalorien-Tagebuch:
 // Lebensmittel suchen (oder Barcode scannen / selbst eingeben) → Menge und Mahlzeit wählen → eintragen.
-// Gespeichert wird erst beim Tippen auf „Eintragen“.
+// Gespeichert wird erst beim Tippen auf „Eintragen“. Kommt das Lebensmittel aus dem Vorrat,
+// wird die gegessene Menge dort abgezogen (abwählbar), beim Löschen/Ändern wieder verrechnet.
 
 type Step = 'suche' | 'scan' | 'eigen' | 'menge'
+/** Vorbelegung für „Von Hand“: Produkt aus dem Vorrat ohne Nährwerte */
+type Preset = { name: string; stockUid?: string }
 
 const SOURCE_LABEL: Record<Food['source'], string> = {
   frisch: `Nährwerte: ${NUTRITION_SOURCE}`,
@@ -23,22 +31,27 @@ const SOURCE_LABEL: Record<Food['source'], string> = {
   eigen: 'Eigene Angaben',
 }
 
-export function FoodLogSheet({ open, onClose, date, meal, entry }: {
+export function FoodLogSheet({ open, onClose, date, meal, entry, start }: {
   open: boolean; onClose: () => void; date: string; meal: Meal
   /** zum Bearbeiten eines vorhandenen Eintrags */
   entry?: DiaryEntry
+  /** direkt mit einem Produkt aus dem Vorrat starten („Essen eintragen“ in der Produktansicht) */
+  start?: StockChoice
 }) {
   const [step, setStep] = useState<Step>('suche')
   const [food, setFood] = useState<Food>()
+  const [preset, setPreset] = useState<Preset>()
 
   // Beim Öffnen zurücksetzen (bzw. direkt zur Menge, wenn ein Eintrag bearbeitet wird)
   useEffect(() => {
     if (!open) return
-    setStep(entry ? 'menge' : 'suche')
-    setFood(undefined)
-  }, [open, entry])
+    setFood(start?.food)
+    setPreset(start && !start.food ? { name: start.item.name, stockUid: start.item.uid } : undefined)
+    setStep(entry || start?.food ? 'menge' : start ? 'eigen' : 'suche')
+  }, [open, entry, start])
 
   const pick = (f: Food) => { setFood(f); setStep('menge') }
+  const manual = (p?: Preset) => { setPreset(p); setStep('eigen') }
   const title = entry ? 'Eintrag ändern' : step === 'menge' ? 'Menge' : step === 'scan' ? 'Barcode scannen' : step === 'eigen' ? 'Eigenes Lebensmittel' : 'Essen eintragen'
   const back = !entry && step !== 'suche' ? () => setStep('suche') : undefined
 
@@ -49,9 +62,9 @@ export function FoodLogSheet({ open, onClose, date, meal, entry }: {
           <ChevronLeft size={22} /> Zurück
         </button>
       )}
-      {step === 'suche' && <SearchStep onPick={pick} onScan={() => setStep('scan')} onManual={() => setStep('eigen')} />}
-      {step === 'scan' && <ScanStep onPick={pick} onManual={() => setStep('eigen')} />}
-      {step === 'eigen' && <ManualStep onPick={pick} />}
+      {step === 'suche' && <SearchStep onPick={pick} onScan={() => setStep('scan')} onManual={manual} />}
+      {step === 'scan' && <ScanStep onPick={pick} onManual={() => manual()} />}
+      {step === 'eigen' && <ManualStep key={preset?.stockUid ?? 'neu'} preset={preset} onPick={pick} />}
       {step === 'menge' && (entry || food) && (
         <AmountStep key={entry?.id ?? food!.key} food={entry ?? food!} entry={entry} date={date} meal={entry?.meal ?? meal} onDone={onClose} />
       )}
@@ -59,14 +72,16 @@ export function FoodLogSheet({ open, onClose, date, meal, entry }: {
   )
 }
 
-/** Suche: zuletzt gegessen, frische Lebensmittel, gescannte Produkte und online in Open Food Facts */
-function SearchStep({ onPick, onScan, onManual }: { onPick: (f: Food) => void; onScan: () => void; onManual: () => void }) {
+/** Suche: Vorrat, zuletzt gegessen, frische Lebensmittel, gescannte Produkte und online in Open Food Facts */
+function SearchStep({ onPick, onScan, onManual }: { onPick: (f: Food) => void; onScan: () => void; onManual: (p?: Preset) => void }) {
   const [query, setQuery] = useState('')
+  const [stock, setStock] = useState<StockChoice[]>([])
   const [local, setLocal] = useState<Food[]>([])
   const [online, setOnline] = useState<Food[]>([])
   const [onlineState, setOnlineState] = useState<'leer' | 'laedt' | 'fertig' | 'offline' | 'fehler'>('leer')
 
   useEffect(() => { searchLocal(query).then(setLocal) }, [query])
+  useEffect(() => { searchStock(query).then(setStock) }, [query])
 
   // Online erst nach kurzer Tipp-Pause suchen, alte Anfragen abbrechen
   useEffect(() => {
@@ -96,9 +111,10 @@ function SearchStep({ onPick, onScan, onManual }: { onPick: (f: Food) => void; o
       <SearchField value={query} onChange={setQuery} placeholder="z. B. Haferflocken, Apfel, Skyr" autoFocus />
       <div className="grid grid-cols-2 gap-2">
         <Button variant="secondary" icon={ScanBarcode} onClick={onScan}>Barcode</Button>
-        <Button variant="secondary" icon={PenLine} onClick={onManual}>Von Hand</Button>
+        <Button variant="secondary" icon={PenLine} onClick={() => onManual()}>Von Hand</Button>
       </div>
 
+      {stock.length > 0 && <StockList choices={stock.slice(0, query ? 20 : 10)} onPick={onPick} onManual={onManual} />}
       {recent.length > 0 && <FoodList title="Zuletzt gegessen" foods={recent.slice(0, query ? 20 : 8)} onPick={onPick} />}
       {rest.length > 0 && <FoodList title={query ? 'In der App' : 'Frische Lebensmittel'} foods={rest.slice(0, 40)} onPick={onPick} />}
 
@@ -115,6 +131,24 @@ function SearchStep({ onPick, onScan, onManual }: { onPick: (f: Food) => void; o
       {query.trim().length > 0 && query.trim().length < 3 && local.length === 0 && (
         <p className="px-1 text-[15px] text-muted">Tippe mindestens 3 Buchstaben für die Online-Suche.</p>
       )}
+    </div>
+  )
+}
+
+/** Produkte aus dem Vorrat; ohne Nährwerte geht es weiter zu „Von Hand“ (Werte von der Packung) */
+function StockList({ choices, onPick, onManual }: { choices: StockChoice[]; onPick: (f: Food) => void; onManual: (p: Preset) => void }) {
+  return (
+    <div>
+      <p className="mb-1.5 flex items-center gap-1.5 px-1 text-[13px] text-muted"><Refrigerator size={14} /> Aus dem Vorrat</p>
+      <Group>
+        {choices.map(({ item, food }) => (
+          <Row key={item.uid} onClick={() => (food ? onPick(food) : onManual({ name: item.name, stockUid: item.uid }))}
+            leading={<FoodIcon emoji={item.emoji} imageUrl={item.imageUrl} size={34} />}
+            title={item.name}
+            subtitle={[item.brand, `${formatQty(item)} da`, food ? `${formatNumber(food.per100.kcal)} kcal / 100 ${food.base}` : 'Nährwerte fehlen'].filter(Boolean).join(' · ')}
+            chevron />
+        ))}
+      </Group>
     </div>
   )
 }
@@ -178,8 +212,8 @@ function ScanStep({ onPick, onManual }: { onPick: (f: Food) => void; onManual: (
 }
 
 /** Eigenes Lebensmittel: Werte pro 100 g von der Packung */
-function ManualStep({ onPick }: { onPick: (f: Food) => void }) {
-  const [name, setName] = useState('')
+function ManualStep({ preset, onPick }: { preset?: Preset; onPick: (f: Food) => void }) {
+  const [name, setName] = useState(preset?.name ?? '')
   const [kcal, setKcal] = useState('')
   const [protein, setProtein] = useState('')
   const [carbs, setCarbs] = useState('')
@@ -196,12 +230,15 @@ function ManualStep({ onPick }: { onPick: (f: Food) => void }) {
     if (p + c + f > 100) return setError('Eiweiß, Kohlenhydrate und Fett zusammen können nicht mehr als 100 g sein.')
     onPick({
       key: `eigen-${name.trim().toLowerCase()}`, name: name.trim(), emoji: '🍽️', source: 'eigen', base: 'g',
-      per100: { kcal: Math.round(k), protein: p, carbs: c, fat: f },
+      per100: { kcal: Math.round(k), protein: p, carbs: c, fat: f }, stockUid: preset?.stockUid,
     })
   }
 
   return (
     <div className="space-y-3">
+      {preset?.stockUid && (
+        <p className="px-1 text-[15px]">Für „{preset.name}“ sind im Vorrat keine Nährwerte gespeichert. Gib sie von der Packung ein, dann wird die Menge danach auch im Vorrat abgezogen.</p>
+      )}
       <p className="px-1 text-[15px] text-muted">Die Werte stehen auf der Packung in der Nährwerttabelle („pro 100 g“).</p>
       <Group>
         <InputRow label="Name" value={name} onChange={setName} placeholder="z. B. Müsliriegel" autoFocus maxLength={60} />
@@ -233,6 +270,28 @@ function AmountStep({ food, entry, date, meal: startMeal, onDone }: {
   const valid = Number.isFinite(grams) && grams > 0 && grams <= 5000
   const n = useMemo(() => nutritionFor(food.per100, valid ? grams : 0), [food.per100, grams, valid])
 
+  // Vorrat: Produkt live laden (null = nicht mehr da), Vorschau „vorher → danach“
+  const before = entry?.stock
+  const stockUid = entry ? before?.uid : (food as Food).stockUid
+  const stockItem = useLiveQuery(async () => (stockUid ? (await db.items.where('uid').equals(stockUid).first()) ?? null : null), [stockUid])
+  const [deduct, setDeduct] = useState(entry ? (before?.taken ?? 0) > 0 : true)
+  const eaten = { amount, unit, grams: valid ? grams : 0, base: food.base, piece }
+  const want = stockItem && valid ? stockAmountFor(stockItem.unit, eaten) : undefined
+  const stockNow = stockItem ? planStock(stockItem, before, undefined) : undefined
+  const stockAfter = stockItem ? planStock(stockItem, before, deduct ? want : undefined) : undefined
+  const qty = (quantity: number) => formatQty({ quantity, unit: stockItem?.unit ?? '' })
+  const bookStock = () => (stockUid ? syncDiaryStock(stockUid, before, deduct ? eaten : undefined) : Promise.resolve(undefined))
+
+  /** Hinweis nach dem Speichern: was im Vorrat passiert ist */
+  const stockToast = (res: Awaited<ReturnType<typeof bookStock>>, text: string) => {
+    const item = res?.item
+    if (res?.closedNow && item?.id != null) {
+      toast(`${item.name} aufgebraucht und als verbraucht markiert`, { label: 'Rückgängig', onClick: () => undoClose(item.id!) })
+    } else if (item && res?.link && res.link.taken > 0 && !res.link.closed) toast(`${text} · noch ${formatQty(item)} im Vorrat`)
+    else if (res?.missing) toast(`${text} · nicht mehr im Vorrat, nichts abgezogen`)
+    else toast(text)
+  }
+
   const units = [
     ...(piece ? [{ value: 'portion' as const, label: `${piece.label} (${formatNumber(piece.grams)} ${food.base})` }] : []),
     { value: food.base, label: food.base === 'ml' ? 'Milliliter' : 'Gramm' },
@@ -250,12 +309,13 @@ function AmountStep({ food, entry, date, meal: startMeal, onDone }: {
     if (!valid || busy) return
     setBusy(true)
     try {
+      const res = await bookStock()
       if (entry?.id != null) {
-        await updateDiaryEntry({ ...changeEntry(entry, amount, unit, meal), id: entry.id })
-        toast('Gespeichert')
+        await updateDiaryEntry({ ...changeEntry(entry, amount, unit, meal), stock: res ? res.link : entry.stock, id: entry.id })
+        stockToast(res, 'Gespeichert')
       } else {
-        await addDiaryEntry(makeEntry(food as Food, amount, unit, meal, date))
-        toast(`${food.name} eingetragen`)
+        await addDiaryEntry({ ...makeEntry(food as Food, amount, unit, meal, date), ...(res?.link ? { stock: res.link } : {}) })
+        stockToast(res, `${food.name} eingetragen`)
       }
       onDone()
     } catch {
@@ -266,8 +326,10 @@ function AmountStep({ food, entry, date, meal: startMeal, onDone }: {
 
   const remove = async () => {
     if (entry?.id == null) return
+    // Abgezogene Menge zurück in den Vorrat (sofern das Produkt noch da ist)
+    const res = before ? await syncDiaryStock(before.uid, before, undefined) : undefined
     await deleteDiaryEntry(entry.id)
-    toast('Eintrag gelöscht')
+    toast(res?.link && before && before.taken > 0 ? `Eintrag gelöscht · ${formatQty({ quantity: before.taken, unit: before.unit })} zurück in den Vorrat` : 'Eintrag gelöscht')
     onDone()
   }
 
@@ -304,6 +366,30 @@ function AmountStep({ food, entry, date, meal: startMeal, onDone }: {
 
       <MacroLine kcal={n.kcal} protein={n.protein} carbs={n.carbs} fat={n.fat} />
       <p className="px-1 text-[13px] text-muted">{SOURCE_LABEL[food.source]}</p>
+
+      {stockUid && stockItem === null && (
+        <p className="px-1 text-[15px] text-muted">Dieses Produkt ist nicht mehr im Vorrat, es wird nichts abgezogen.</p>
+      )}
+      {stockItem && !stockNow && (
+        <p className="px-1 text-[15px] text-muted">„{stockItem.name}“ ist schon verbraucht oder weggeworfen, es wird nichts abgezogen.</p>
+      )}
+      {stockItem && stockNow && stockAfter && (
+        <div>
+          <Group>
+            <Row leading={<FoodIcon emoji={stockItem.emoji} imageUrl={stockItem.imageUrl} size={34} />}
+              title="Vom Vorrat abziehen"
+              subtitle={deduct && want !== undefined
+                ? `${qty(stockNow.quantity)} → ${qty(stockAfter.quantity)}${stockAfter.closed ? ' · dann verbraucht' : ''}`
+                : `Im Vorrat bleiben ${qty(stockNow.quantity)}`}
+              trailing={<Switch label="Vom Vorrat abziehen" checked={deduct && want !== undefined} disabled={want === undefined} onChange={setDeduct} />} />
+          </Group>
+          {valid && want === undefined && (
+            <p className="mt-1.5 px-1 text-[13px] text-muted">
+              Die Menge lässt sich nicht sicher in „{stockItem.unit}“ umrechnen. Passe den Vorrat bitte selbst an.
+            </p>
+          )}
+        </div>
+      )}
 
       <div>
         <p className="mb-1.5 px-1 text-[13px] text-muted">Mahlzeit</p>

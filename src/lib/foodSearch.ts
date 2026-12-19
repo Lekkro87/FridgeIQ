@@ -2,10 +2,11 @@ import { FRESH_FOODS, FRESH_LIQUIDS, FRESH_NUTRITION, FRESH_PIECES } from '../da
 import { CATEGORIES } from '../data/categories'
 import { db } from '../db/db'
 import { foodFromEntry, parseQuantity } from './diary'
-import type { CachedProduct, Food } from '../types'
+import { foodFromItem } from './pantryDiary'
+import type { CachedProduct, Food, Item } from '../types'
 
 // Lebensmittel fürs Kalorien-Tagebuch finden. Quellen:
-// 1. zuletzt gegessen (eigene Einträge), 2. frische Lebensmittel (USDA-Werte, fest in der App),
+// 0. Produkte aus dem Vorrat (dann kann die Menge dort abgezogen werden), 1. zuletzt gegessen (eigene Einträge), 2. frische Lebensmittel (USDA-Werte, fest in der App),
 // 3. schon gescannte Produkte (Open Food Facts, lokal gespeichert), 4. Online-Suche bei Open Food Facts.
 // Nur Lebensmittel mit Kalorienangabe kommen in Frage, sonst kann nichts berechnet werden.
 
@@ -36,6 +37,28 @@ export function foodFromProduct(p: CachedProduct): Food | undefined {
     per100: { ...n, kcal: n.kcal }, base: q?.base ?? 'g',
     piece: q ? { label: 'Packung', grams: q.grams } : undefined,
   }
+}
+
+/** Produkt aus dem Vorrat; `food` fehlt, wenn es keine Nährwerte hat (dann von Hand eintragen) */
+export interface StockChoice { item: Item; food?: Food }
+
+async function toChoice(item: Item): Promise<StockChoice> {
+  const pkg = item.barcode ? (await db.products.get(item.barcode))?.quantity : undefined
+  return { item, food: foodFromItem(item, pkg) }
+}
+
+/** Aktive Produkte aus dem Vorrat, die noch etwas haben, was zuerst abläuft zuerst */
+export async function searchStock(query: string): Promise<StockChoice[]> {
+  const q = norm(query.trim())
+  const items = (await db.items.where('status').equals('aktiv').sortBy('expiryDate'))
+    .filter((i) => i.uid && i.quantity > 0 && (!q || norm(`${i.name} ${i.brand ?? ''}`).includes(q)))
+  return Promise.all(items.map(toChoice))
+}
+
+/** Ein bestimmtes Produkt aus dem Vorrat (für „Essen eintragen“ in der Produktansicht) */
+export async function stockChoice(uid: string): Promise<StockChoice | undefined> {
+  const item = await db.items.where('uid').equals(uid).first()
+  return item?.status === 'aktiv' ? toChoice(item) : undefined
 }
 
 /** Zuletzt gegessene Lebensmittel (ohne Doppelte), neueste zuerst */

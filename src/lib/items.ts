@@ -1,6 +1,7 @@
 import { db, getSettings } from '../db/db'
-import type { Item } from '../types'
+import type { DiaryEntry, Item, StockLink } from '../types'
 import { daysUntil, startOfWeekISO, todayISO } from './date'
+import { planStock, stockAmountFor } from './pantryDiary'
 import { convert, mergeAmount } from './stock'
 import { deleteItems, insertItems, updateItem } from './store'
 
@@ -54,6 +55,29 @@ export async function markDiscarded(id: number) {
 
 export async function undoClose(id: number) {
   await updateItem(id, { status: 'aktiv', closedAt: undefined, closedBy: undefined })
+}
+
+/**
+ * Vorrat zu einem Tagebuch-Eintrag anpassen (beim Eintragen, Ändern und Löschen):
+ * bisher Abgezogenes (`before`) zurückbuchen, die gegessene Menge (`eaten`, falls gesetzt) neu abziehen.
+ * Bei Menge 0 wird das Produkt als verbraucht markiert (zählt als gerettet, wenn vor dem Ablaufdatum).
+ * Gibt die neue Verbindung für den Eintrag zurück; `missing` = Produkt nicht mehr im Vorrat.
+ */
+export async function syncDiaryStock(
+  uid: string | undefined,
+  before: StockLink | undefined,
+  eaten: Pick<DiaryEntry, 'amount' | 'unit' | 'grams' | 'base' | 'piece'> | undefined,
+): Promise<{ link?: StockLink; item?: Item; closedNow: boolean; missing: boolean }> {
+  const key = before?.uid ?? uid
+  if (!key) return { closedNow: false, missing: false }
+  const item = await db.items.where('uid').equals(key).first()
+  const plan = item ? planStock(item, before, eaten ? stockAmountFor(item.unit, eaten) : undefined) : undefined
+  if (!item?.id || !plan) return { closedNow: false, missing: true }
+  if (plan.quantity !== item.quantity) await updateItem(item.id, { quantity: plan.quantity })
+  if (plan.close) await markConsumed(item.id)
+  if (plan.reopen) await undoClose(item.id)
+  const link: StockLink = { uid: key, taken: plan.taken, unit: plan.unit, ...(plan.closed ? { closed: true } : {}) }
+  return { link, item: { ...item, quantity: plan.quantity }, closedNow: plan.close, missing: false }
 }
 
 export function isRescued(item: Item): boolean {

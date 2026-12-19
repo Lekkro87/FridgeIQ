@@ -8,6 +8,7 @@ import { FoodIcon, Group, PageHeader, Row } from '../components/ui'
 import { db } from '../db/db'
 import { addDays, formatShort, todayISO } from '../lib/date'
 import { MEALS, macroGoals, mealForTime, sumEntries } from '../lib/diary'
+import { stockChoice, type StockChoice } from '../lib/foodSearch'
 import { useSettings } from '../lib/hooks'
 import { formatNumber, hasKcalGoal } from '../lib/nutritionGoal'
 import type { DiaryEntry, Meal } from '../types'
@@ -43,13 +44,16 @@ export default function Diary() {
   const macros = goal ? macroGoals(goal, profile?.body, profile?.weightGoal) : undefined
   const totals = sumEntries(entries)
 
-  const [sheet, setSheet] = useState<{ meal: Meal; entry?: DiaryEntry }>()
-  // „Essen eintragen“ aus dem Plus-Menü: /tagebuch?neu=1
+  const [sheet, setSheet] = useState<{ meal: Meal; entry?: DiaryEntry; start?: StockChoice }>()
+  // „Essen eintragen“ aus dem Plus-Menü: /tagebuch?neu=1, aus der Produktansicht zusätzlich &vorrat=<uid>
   useEffect(() => {
     if (params.get('neu') !== '1') return
-    setSheet({ meal: mealForTime() })
+    const uid = params.get('vorrat')
     params.delete('neu')
+    params.delete('vorrat')
     setParams(params, { replace: true })
+    if (!uid) return setSheet({ meal: mealForTime() })
+    stockChoice(uid).then((start) => setSheet({ meal: mealForTime(), start }))
   }, [params, setParams])
 
   const goDay = (d: string) => setParams(d === today ? {} : { tag: d }, { replace: true })
@@ -114,7 +118,7 @@ export default function Diary() {
         </section>
       </div>
 
-      <FoodLogSheet open={!!sheet} onClose={() => setSheet(undefined)} date={date} meal={sheet?.meal ?? 'snack'} entry={sheet?.entry} />
+      <FoodLogSheet open={!!sheet} onClose={() => setSheet(undefined)} date={date} meal={sheet?.meal ?? 'snack'} entry={sheet?.entry} start={sheet?.start} />
     </div>
   )
 }

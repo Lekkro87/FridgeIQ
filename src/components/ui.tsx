@@ -303,6 +303,18 @@ export function Stepper({ value, onChange, min = 0, max, step: fixedStep, format
   )
 }
 
+/** Ein/Aus-Schalter wie in den iPhone-Einstellungen */
+export function Switch({ checked, onChange, disabled, label }: {
+  checked: boolean; onChange: (v: boolean) => void; disabled?: boolean; label: string
+}) {
+  return (
+    <button type="button" role="switch" aria-checked={checked} aria-label={label} disabled={disabled} onClick={() => onChange(!checked)}
+      className={`relative h-[31px] w-[51px] shrink-0 rounded-full transition-colors disabled:opacity-40 ${checked ? 'bg-brand' : 'bg-fill'}`}>
+      <span className={`absolute left-[2px] top-[2px] h-[27px] w-[27px] rounded-full bg-white shadow transition-transform ${checked ? 'translate-x-[20px]' : ''}`} />
+    </button>
+  )
+}
+
 /** Runde Abhak-Box (wie in der Erinnerungen-App) */
 export function CheckCircle({ checked }: { checked: boolean }) {
   return (

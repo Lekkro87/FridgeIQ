@@ -93,6 +93,19 @@ export interface Food {
   piece?: Piece
   source: FoodSource
   barcode?: string
+  /** aus dem Vorrat gewählt: `uid` des Produkts (dann kann die Menge abgezogen werden) */
+  stockUid?: string
+}
+
+/** Verbindung Tagebuch → Vorrat: wie viel von welchem Produkt abgezogen wurde */
+export interface StockLink {
+  /** `uid` des Produkts im Vorrat */
+  uid: string
+  /** wirklich abgezogene Menge, in `unit` (Einheit des Produkts beim Abziehen); 0 = aus dem Vorrat gewählt, aber nichts abgezogen */
+  taken: number
+  unit: string
+  /** das Abziehen hat das Produkt auf 0 gebracht und als verbraucht markiert */
+  closed?: boolean
 }
 
 /** Ein Eintrag im Kalorien-Tagebuch (wurde wirklich gegessen und vom Nutzer gespeichert) */
@@ -120,6 +133,8 @@ export interface DiaryEntry {
   carbs: number
   fat: number
   createdAt: string
+  /** aus dem Vorrat gewählt (fehlt = nicht aus dem Vorrat) */
+  stock?: StockLink
 }
 
 /** Eine Position, wie Claude sie vom Beleg gelesen hat (api/receipt.ts) */
