@@ -123,6 +123,15 @@ export async function signIn(email: string, password: string) {
   if (error) throw new Error(friendly(error))
 }
 
+/** Passwort ändern: erst das alte prüfen (erneut anmelden), dann das neue setzen. */
+export async function changePassword(email: string, current: string, next: string) {
+  const sb = requireSupabase()
+  const check = await sb.auth.signInWithPassword({ email, password: current })
+  if (check.error) throw new Error(check.error.code === 'invalid_credentials' ? 'Das aktuelle Passwort stimmt nicht.' : friendly(check.error))
+  const { error } = await sb.auth.updateUser({ password: next })
+  if (error) throw new Error(friendly(error))
+}
+
 export async function signOut() {
   stopSync()
   await supabase?.auth.signOut({ scope: 'local' })

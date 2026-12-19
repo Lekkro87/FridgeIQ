@@ -1,12 +1,12 @@
-import { ChevronLeft, Crown, Download, LogOut, Mail, Sparkles, Target, Trash2, Upload } from 'lucide-react'
-import { useRef, type ReactNode } from 'react'
+import { ChevronLeft, Crown, Download, KeyRound, LogOut, Mail, Sparkles, Target, Trash2, Upload } from 'lucide-react'
+import { useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { InstallSteps, isStandalone } from '../components/InstallHint'
 import { WgSection } from '../components/WgSection'
-import { Badge, Group, Row, Segmented, useToast } from '../components/ui'
+import { Badge, Button, Group, Row, Segmented, Sheet, useToast } from '../components/ui'
 import { deleteAllData, exportBackup, importBackup } from '../db/backup'
 import { db, saveSettings } from '../db/db'
-import { accountsEnabled, saveProfile, signOut } from '../lib/account'
+import { accountsEnabled, changePassword, MIN_PASSWORD, saveProfile, signOut } from '../lib/account'
 import { loadDemoData } from '../lib/demo'
 import { useSettings } from '../lib/hooks'
 import { bmi, formatNumber, WEIGHT_GOALS } from '../lib/nutritionGoal'
@@ -18,6 +18,7 @@ export default function Settings() {
   const toast = useToast()
   const navigate = useNavigate()
   const fileRef = useRef<HTMLInputElement>(null)
+  const [pwOpen, setPwOpen] = useState(false)
   if (!settings) return null
 
   const onImport = async (file?: File) => {
@@ -47,6 +48,7 @@ export default function Settings() {
           <Block title="Konto">
             <Group>
               <Row leading={<Badge icon={Mail} color="bg-brand" />} title={settings.accountEmail} subtitle="Angemeldet" />
+              <Row onClick={() => setPwOpen(true)} leading={<Badge icon={KeyRound} color="bg-[#3B7DD8]" />} title="Passwort ändern" chevron />
               <Row
                 onClick={async () => {
                   if (!confirm('Abmelden? Dein Vorrat und deine Liste bleiben auf diesem Gerät gespeichert.')) return
@@ -100,6 +102,11 @@ export default function Settings() {
 
         <WgSection />
 
+        {settings.accountEmail && (
+          <PasswordSheet open={pwOpen} email={settings.accountEmail} onClose={() => setPwOpen(false)}
+            onDone={() => { setPwOpen(false); toast('Passwort geändert') }} />
+        )}
+
         <Block title="Daten" note={settings.householdId ? "Das Backup enthält alles, was auf diesem Handy gespeichert ist." : "Deine Daten liegen nur auf diesem Gerät. Sichere sie ab und zu als Datei."}>
           <Group>
             <Row onClick={async () => { await loadDemoData(); toast('Beispieldaten geladen'); navigate('/') }}
@@ -137,6 +144,48 @@ export default function Settings() {
         </div>
       </div>
     </div>
+  )
+}
+
+/** Fenster „Passwort ändern“: aktuelles Passwort + zweimal das neue */
+function PasswordSheet({ open, email, onClose, onDone }: { open: boolean; email: string; onClose: () => void; onDone: () => void }) {
+  const [current, setCurrent] = useState('')
+  const [next, setNext] = useState('')
+  const [again, setAgain] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  const submit = async () => {
+    setError('')
+    if (!current) return setError('Bitte dein aktuelles Passwort eingeben.')
+    if (next.length < MIN_PASSWORD) return setError(`Das neue Passwort braucht mindestens ${MIN_PASSWORD} Zeichen.`)
+    if (next !== again) return setError('Die beiden neuen Passwörter sind nicht gleich.')
+    setBusy(true)
+    try {
+      await changePassword(email, current, next)
+      setCurrent(''); setNext(''); setAgain('')
+      onDone()
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const field = 'h-[50px] w-full rounded-[14px] bg-fill px-4 text-[17px] outline-none'
+  return (
+    <Sheet open={open} onClose={onClose} title="Passwort ändern">
+      <form className="space-y-3 px-4 pb-4" onSubmit={(e) => { e.preventDefault(); void submit() }}>
+        <input type="password" autoComplete="current-password" placeholder="Aktuelles Passwort" className={field}
+          value={current} onChange={(e) => setCurrent(e.target.value)} />
+        <input type="password" autoComplete="new-password" placeholder="Neues Passwort" className={field}
+          value={next} onChange={(e) => setNext(e.target.value)} />
+        <input type="password" autoComplete="new-password" placeholder="Neues Passwort wiederholen" className={field}
+          value={again} onChange={(e) => setAgain(e.target.value)} />
+        {error && <p className="text-[15px] text-red">{error}</p>}
+        <Button type="submit" disabled={busy} className="w-full">{busy ? 'Ändere …' : 'Passwort ändern'}</Button>
+      </form>
+    </Sheet>
   )
 }
 
