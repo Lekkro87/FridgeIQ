@@ -46,8 +46,16 @@ export async function importBackup(file: File) {
 }
 
 export async function deleteAllData() {
-  // Erst aus der WG austreten (sonst kommen die Daten beim nächsten Abgleich zurück)
-  if ((await getSettings()).householdId) await leaveHousehold().catch(() => {})
+  // Erst aus der WG bzw. dem privaten Haushalt austreten (sonst kommen die Daten beim nächsten Abgleich zurück)
+  const s = await getSettings()
+  if (s.householdId) {
+    try {
+      await leaveHousehold()
+    } catch (e) {
+      // Ohne Internet bliebe der Vorrat im Konto erhalten und käme zurück
+      if (s.solo) throw e
+    }
+  }
   await Promise.all([db.items.clear(), db.shopping.clear(), db.products.clear(), db.diary.clear(), db.settings.clear(),
     db.outbox.clear(), db.members.clear(), db.recipes.clear(), db.receipts.clear(), db.mealplan.clear()])
 }

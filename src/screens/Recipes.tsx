@@ -5,6 +5,7 @@ import { RecipeImportSheet } from '../components/RecipeImportSheet'
 import { Button, Chip, EmptyState, FoodIcon, Group, IconButton, PageHeader, Row, SearchField } from '../components/ui'
 import { addDays, todayISO } from '../lib/date'
 import { expiryText } from '../lib/expiry'
+import { isInWg } from '../db/db'
 import { useActiveItems, useOwnRecipes, useSettings } from '../lib/hooks'
 import { fitsGoal, goalRecipeHint, hasKcalGoal, WEIGHT_GOALS } from '../lib/nutritionGoal'
 import { RECIPES, recipesForItem, sizedImage, suggestRecipes, type RecipeMatch } from '../lib/recipeMatch'
@@ -34,7 +35,7 @@ export default function Recipes() {
   const own = useOwnRecipes()
   const settings = useSettings()
   const navigate = useNavigate()
-  const inWg = !!settings?.householdId
+  const inWg = isInWg(settings)
   const profile = settings?.profile
   const withGoal = hasKcalGoal(profile)
 

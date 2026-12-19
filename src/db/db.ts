@@ -63,6 +63,9 @@ export const DEFAULT_SETTINGS: Settings = {
   onboardingDone: false,
 }
 
+/** In einer echten WG (nicht nur im privaten Konto-Haushalt)? */
+export const isInWg = (s?: Pick<Settings, 'householdId' | 'solo'>) => !!s?.householdId && !s.solo
+
 export async function getSettings(): Promise<Settings> {
   return (await db.settings.get('app')) ?? DEFAULT_SETTINGS
 }

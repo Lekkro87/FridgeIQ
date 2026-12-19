@@ -12,10 +12,15 @@ import { supabase } from './supabase'
 //     kommen die Änderungen der Mitbewohner in die lokale Datenbank.
 // Gelöscht wird in Supabase nicht wirklich, sondern mit deleted = true markiert.
 // Eigene Rezepte werden genauso geteilt (Tabelle recipes, siehe supabase/wg-rezepte.sql).
+// Auch ohne WG hat jedes Konto einen privaten Haushalt (solo, siehe supabase/mehrere-geraete.sql):
+// Er läuft über denselben Abgleich, so sieht man auf allen eigenen Geräten dieselben Daten.
 
 type Table = 'items' | 'shopping'
 interface RemoteRow { id: string; data: Record<string, unknown>; deleted: boolean }
-interface HouseholdInfo { household_id: string; name: string; invite_code: string; member_id: string }
+interface HouseholdInfo {
+  household_id: string; name: string; invite_code: string; member_id: string
+  solo?: boolean; member_name?: string
+}
 
 const localTable = (t: Table) => db.table<Item | ShoppingEntry, number>(t)
 
@@ -191,19 +196,27 @@ async function refreshMembers(householdId: string): Promise<Member[]> {
 }
 
 /** Kompletten WG-Stand holen (vorher eigene Änderungen hochladen) */
-export async function pull() {
+export async function pull(skipCheck = false) {
   if (!supabase || !navigator.onLine) return
+  // Gehört dieses Gerät noch zum richtigen Haushalt des Kontos? (sonst wurde schon umgestellt)
+  if (!skipCheck && (await syncAccountHousehold())) return
   const s = await getSettings()
   if (!s.householdId) return
   const { data: { session } } = await supabase.auth.getSession()
   if (!session) return
   try {
     await flush()
-    const members = await refreshMembers(s.householdId)
-    // Nicht mehr Mitglied (z. B. WG aufgelöst): lokal aus der WG austreten
-    if (!members.some((m) => m.id === s.memberId)) return disconnectLocal()
+    // Im privaten Haushalt gibt es keine Mitbewohner
+    if (!s.solo) {
+      const members = await refreshMembers(s.householdId)
+      // Nicht mehr Mitglied (z. B. WG aufgelöst): lokal aus der WG austreten
+      if (!members.some((m) => m.id === s.memberId)) {
+        await disconnectLocal()
+        return void syncAccountHousehold()
+      }
+    }
     const { data: hh } = await supabase.from('households').select('name, invite_code').eq('id', s.householdId).single()
-    if (hh && (hh.name !== s.householdName || hh.invite_code !== s.inviteCode)) {
+    if (hh && !s.solo && (hh.name !== s.householdName || hh.invite_code !== s.inviteCode)) {
       await saveSettings({ householdName: hh.name, inviteCode: hh.invite_code })
     }
     const [items, shopping, recipes] = await Promise.all([
@@ -242,7 +255,9 @@ function subscribe(householdId: string) {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'recipes', filter }, (p) => {
       if ('id' in p.new) void applyRecipes([p.new as RemoteRow], false)
     })
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'members', filter }, () => void refreshMembers(householdId).catch(() => {}))
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'members', filter }, async () => {
+      if (!(await getSettings()).solo) void refreshMembers(householdId).catch(() => {})
+    })
     // Austritte meldet Supabase nicht gefiltert (nur mit der ID): prüfen, ob es jemand aus unserer WG war
     .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'members' }, async (p) => {
       const id = (p.old as { id?: string }).id
@@ -266,10 +281,10 @@ let listening = false
 export async function startSync() {
   if (!supabase) return
   const s = await getSettings()
-  if (!s.householdId) return
   const { data: { session } } = await supabase.auth.getSession()
   if (!session) return
-  subscribe(s.householdId)
+  // Noch kein Haushalt auf diesem Gerät: pull() holt den des Kontos bzw. legt einen privaten an
+  if (s.householdId) subscribe(s.householdId)
   void pull()
   if (listening) return
   listening = true
@@ -320,40 +335,100 @@ export async function joinHousehold(code: string, memberName: string) {
   await connect(data as HouseholdInfo, memberName)
 }
 
-/** Nach dem Gründen/Beitreten: eigene Daten in die WG hochladen und abgleichen */
-async function connect(info: HouseholdInfo, memberName: string) {
+/**
+ * Haushalt des Kontos auf diesem Gerät übernehmen (falls nötig). Gibt es noch keinen, legt der
+ * Server einen privaten an. true = es wurde umgestellt (und dabei schon abgeglichen).
+ */
+let adopting: Promise<boolean> | null = null
+function syncAccountHousehold(): Promise<boolean> {
+  adopting ??= (async () => {
+    try {
+      const { data: { session } } = await supabase!.auth.getSession()
+      // Alte Gast-Konten (WG-Version ohne E-Mail) behalten ihre WG wie bisher
+      if (!session || session.user.is_anonymous) return false
+      const s = await getSettings()
+      const { data, error } = await supabase!.rpc('ensure_household', { p_member_name: s.name.trim() || 'Ich' })
+      if (error) {
+        console.warn('Haushalt des Kontos nicht geholt (supabase/mehrere-geraete.sql ausgeführt?)', error)
+        return false
+      }
+      const info = data as HouseholdInfo
+      if (info.household_id === s.householdId) {
+        if (!!info.solo !== !!s.solo) await saveSettings({ solo: !!info.solo })
+        return false
+      }
+      // War dieses Gerät im privaten Haushalt, steht alles schon im neuen (das andere Gerät hat es
+      // hochgeladen): lokal nur ersetzen, sonst gäbe es alles doppelt
+      await connect(info, info.member_name ?? s.name, !!s.solo)
+      return true
+    } catch (e) {
+      console.warn('Haushalt des Kontos nicht übernommen', e)
+      return false
+    } finally {
+      adopting = null
+    }
+  })()
+  return adopting
+}
+
+/** Alles Abgeglichene lokal entfernen (Vorrat, Liste, eigene Rezepte, Warteschlange) */
+async function clearSynced() {
+  await db.transaction('rw', [db.items, db.shopping, db.recipes, db.outbox, db.members], async () => {
+    await Promise.all([db.items.clear(), db.shopping.clear(), db.recipes.clear(), db.outbox.clear(), db.members.clear()])
+  })
+}
+
+/** Anderes Konto angemeldet: Daten des vorherigen Kontos vom Gerät nehmen */
+export async function resetForOtherAccount() {
+  stopSync()
+  await clearSynced()
+  await saveSettings({ householdId: undefined, householdName: undefined, inviteCode: undefined, memberId: undefined, solo: false })
+}
+
+/**
+ * Nach dem Gründen/Beitreten/Übernehmen: eigene Daten in den Haushalt hochladen und abgleichen.
+ * replace = true: lokale Daten nur ersetzen (sie stehen schon auf dem Server).
+ */
+async function connect(info: HouseholdInfo, memberName: string, replace = false) {
   const before = await getSettings()
   const sameHousehold = before.householdId === info.household_id
-  if (before.householdId && !sameHousehold) await disconnectLocal()
+  const solo = !!info.solo
 
-  if (!sameHousehold) {
-    // Dein bisheriger Vorrat und deine Liste kommen mit. Neue IDs, damit nichts mit
-    // einer früheren WG kollidiert. Was noch niemandem gehört, gehört dir.
-    await db.transaction('rw', [db.items, db.shopping, db.recipes, db.outbox], async () => {
-      await db.outbox.clear()
-      await db.items.toCollection().modify((i) => {
-        i.uid = newId()
-        if (i.ownerId === undefined) i.ownerId = info.member_id
+  if (replace && !sameHousehold) {
+    await clearSynced()
+  } else {
+    if (before.householdId && !sameHousehold) await disconnectLocal()
+    if (!sameHousehold) {
+      // Dein bisheriger Vorrat und deine Liste kommen mit. Neue IDs, damit nichts mit
+      // einer früheren WG kollidiert. In der WG gehört, was noch niemandem gehört, dir.
+      await db.transaction('rw', [db.items, db.shopping, db.recipes, db.outbox], async () => {
+        await db.outbox.clear()
+        await db.items.toCollection().modify((i) => {
+          i.uid = newId()
+          if (!solo && i.ownerId === undefined) i.ownerId = info.member_id
+        })
+        await db.shopping.toCollection().modify((e) => { e.uid = newId() })
+        // Deine eigenen Rezepte teilst du mit der WG
+        if (!solo) await db.recipes.toCollection().modify((r) => { r.createdBy ??= info.member_id })
+        const items = await db.items.toArray()
+        const shopping = await db.shopping.toArray()
+        const recipes = await db.recipes.toArray()
+        await db.outbox.bulkAdd([
+          ...items.map((i) => ({ table: 'items' as const, uid: i.uid! })),
+          ...shopping.map((e) => ({ table: 'shopping' as const, uid: e.uid! })),
+          ...recipes.map((r) => ({ table: 'recipes' as const, uid: recipeUid(r.id) })),
+        ])
       })
-      await db.shopping.toCollection().modify((e) => { e.uid = newId() })
-      // Deine eigenen Rezepte teilst du mit der WG
-      await db.recipes.toCollection().modify((r) => { r.createdBy ??= info.member_id })
-      const items = await db.items.toArray()
-      const shopping = await db.shopping.toArray()
-      const recipes = await db.recipes.toArray()
-      await db.outbox.bulkAdd([
-        ...items.map((i) => ({ table: 'items' as const, uid: i.uid! })),
-        ...shopping.map((e) => ({ table: 'shopping' as const, uid: e.uid! })),
-        ...recipes.map((r) => ({ table: 'recipes' as const, uid: recipeUid(r.id) })),
-      ])
-    })
+    }
   }
   await saveSettings({
     householdId: info.household_id, householdName: info.name, inviteCode: info.invite_code,
-    memberId: info.member_id, name: memberName, household: 'wg',
+    // Im privaten Haushalt keine Mitglieder-Rolle: kein Besitzer pro Produkt, Name bleibt dein Profilname
+    memberId: solo ? undefined : info.member_id, solo,
+    ...(solo ? {} : { name: memberName, household: 'wg' as const }),
   })
   await startSync()
-  await pull()
+  await pull(true)
 }
 
 /** Lokal aus der WG austreten: eigene und gemeinsame Sachen und deine Rezepte behältst du */
@@ -374,13 +449,15 @@ async function disconnectLocal() {
     await db.recipes.filter((r) => !!r.createdBy && r.createdBy !== s.memberId).delete()
     await db.recipes.toCollection().modify((r) => { delete r.createdBy })
   })
-  await saveSettings({ householdId: undefined, householdName: undefined, inviteCode: undefined, memberId: undefined })
+  await saveSettings({ householdId: undefined, householdName: undefined, inviteCode: undefined, memberId: undefined, solo: false })
 }
 
 export async function leaveHousehold() {
-  if (!supabase || !navigator.onLine) throw new Error('Zum Verlassen der WG brauchst du Internet.')
+  if (!supabase || !navigator.onLine) throw new Error('Dafür brauchst du Internet.')
   await flush()
   const { error } = await supabase.rpc('leave_household')
   if (error) throw new Error(friendly(error))
   await disconnectLocal()
+  // Deine Daten bleiben auf dem Gerät und wandern in deinen privaten Haushalt
+  await syncAccountHousehold()
 }

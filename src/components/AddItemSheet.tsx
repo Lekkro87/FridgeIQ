@@ -1,7 +1,7 @@
 import { Info } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { CATEGORIES, CATEGORY_KEYS, LOCATIONS } from '../data/categories'
-import { db, getSettings } from '../db/db'
+import { db, getSettings, isInWg } from '../db/db'
 import { addDays, addMonths, daysUntil, formatDate, plural, todayISO } from '../lib/date'
 import { useActiveItems } from '../lib/hooks'
 import { addItem, addToExisting } from '../lib/items'
@@ -113,7 +113,7 @@ export function AddItemSheet({ draft, onClose, onSaved }: {
       name: name.trim(), emoji, category, quantity, unit, location, expiryDate: expiry,
       barcode: draft.barcode, brand: draft.brand, imageUrl: draft.imageUrl, nutrition: draft.nutrition, nutritionSource: draft.nutritionSource,
       price: parseFloat(price.replace(',', '.')) || 0, boughtAt: bought,
-      ...(owner !== null || (await getSettings()).householdId ? { ownerId: owner } : {}),
+      ...(owner !== null || isInWg(await getSettings()) ? { ownerId: owner } : {}),
     }
     if (!(merge && same?.id != null && await addToExisting(same.id, item))) await addItem(item)
     // Unbekannten Barcode merken → beim nächsten Scan sofort erkannt

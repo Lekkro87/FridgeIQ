@@ -7,6 +7,7 @@ import { Button, EmptyState, Group, IconButton, PageHeader, SearchField, Segment
 import { LOCATIONS } from '../data/categories'
 import { daysUntil, plural } from '../lib/date'
 import { ampel, type Ampel } from '../lib/expiry'
+import { isInWg } from '../db/db'
 import { ownerName, useActiveItems, useMembers, useSettings } from '../lib/hooks'
 import type { Location } from '../types'
 
@@ -34,7 +35,7 @@ export default function Fridge() {
   if (!items) return null
   const selected = items.find((i) => i.id === selectedId) ?? null
   const q = query.trim().toLowerCase()
-  const inWg = !!settings?.householdId
+  const inWg = isInWg(settings)
   const visible = items.filter(
     (i) => (filter === 'alle' || i.location === filter) && (!q || i.name.toLowerCase().includes(q))
       && (!inWg || whose === 'alle' || (whose === 'meins' ? i.ownerId === settings?.memberId : i.ownerId === null)),

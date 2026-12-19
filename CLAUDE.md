@@ -75,6 +75,15 @@ Zielgruppe: junge Erwachsene, Familien, Studierende/WGs. Personas: Marlene Fink 
 - Abgleich: lokal speichern → `outbox` → hochladen; holen beim Start, beim Zurückkehren in die App und live (Realtime). Noch nicht hochgeladene eigene Änderungen gewinnen.
 - iPhone: Safari und die installierte App speichern getrennt, deshalb Code auch zum Eintippen (Einstellungen → „Einladungscode eingeben“).
 
+## Mehrere Geräte (Konto)
+- Jedes Konto bekommt auf dem Server einen privaten Ein-Personen-Haushalt (`households.solo = true`, Name „Mein Vorrat“) und nutzt denselben Abgleich wie eine WG (`sync.ts`). Einrichtung: `supabase/mehrere-geraete.sql` im SQL Editor (nach wg-setup/wg-rezepte). Ohne das SQL läuft die App wie vorher (nur lokal).
+- RPC `ensure_household(p_member_name)`: gibt den Haushalt des Kontos zurück oder legt den privaten an. `join_household` nimmt keine privaten Haushalte (nur `not solo`).
+- Lokal: `settings.solo`. Im privaten Haushalt gibt es keine Mitglieder: kein `memberId`, kein Besitzer pro Produkt, keine Mitglieder-Tabelle. UI-Entscheidungen „WG?“ immer über `isInWg(settings)` (db.ts), nicht über `householdId`.
+- `syncAccountHousehold()` (in `pull`): fragt `ensure_household` und stellt dieses Gerät um. Erstes Mal auf dem Gerät oder aus einer WG: lokale Daten werden hochgeladen (zusammengeführt, neue IDs; bei zwei Geräten mit eigenen Daten kann es Doppeltes geben). War das Gerät im privaten Haushalt und das Konto ist jetzt woanders (WG gegründet/beigetreten auf einem anderen Gerät): lokal nur ersetzen (`replace`).
+- WG gründen/beitreten löscht den privaten Haushalt auf dem Server (Server-Funktion), die Daten wandern mit in die WG. WG verlassen: Daten bleiben und kommen in einen neuen privaten Haushalt.
+- Anderes Konto auf demselben Gerät angemeldet (`accountUserId` wechselt): Vorrat, Liste und eigene Rezepte des alten Kontos werden lokal entfernt (`resetForOtherAccount`); Tagebuch, Wochenplan, Rechnungsverlauf bleiben nur auf dem Gerät. „Alle Daten löschen“ braucht Internet, weil sonst der Vorrat aus dem Konto zurückkäme.
+- Nicht synchronisiert: Tagebuch, Wochenplan, Rechnungsverlauf (nur Gerät, im Backup). Backup importieren im privaten Haushalt fügt hinzu, was auf dem Server schon liegt, kommt zurück.
+
 ## Rezepte
 Alle eingebauten Rezepte haben `imageUrl` (Unsplash-Adresse mit `ixid`, wird per `sizedImage` passend verkleinert und offline zwischengespeichert; neue Fotos über den Unsplash-Connector suchen) und `imageCredit` (Fotograf + Profil-Link, Pflicht bei Unsplash, Anzeige „Foto: … auf Unsplash“ im Rezept).
 
@@ -107,5 +116,5 @@ Stil wie eine echte iPhone-App (Apple-Listen), bewusst **nicht** verspielt: kein
 - **Vorrat und Tagebuch verbinden ✅** (Schritt 7 des Gesamtauftrags): Essen aus dem Vorrat eintragen → Nährwerte ins Tagebuch, Menge im Vorrat abziehen (z. B. 500 g Hühnerbrust, 150 g gegessen → 350 g), bei 0 verbraucht (Hinweis mit „Rückgängig“), Löschen/Ändern bucht zurück bzw. verrechnet die Differenz.
 - **Phase 2**: Ernährungsprofil (Mifflin-St-Jeor ✅ als Kalorienziel, Sicherheitsgrenzen 1.500/1.200 kcal, max. 0,5–0,75 kg/Woche, neutrale Sprache), Wochenplan-Generator ✅ (Frühstück/Mittag/Abend, passend zu Kalorienziel und Vorrat), Statistik & Rettungs-Punkte ✅.
 - **Passwort ändern ✅**: Einstellungen → Konto → „Passwort ändern“ (`PasswordSheet` in `Settings.tsx`, `changePassword` in `account.ts`: prüft das alte Passwort per erneutem Anmelden, setzt dann das neue per `updateUser({ password })`, mind. 8 Zeichen, zweimal eingeben). Nur mit Anmeldung sichtbar, deshalb nicht in der lokalen Vorschau.
-- **Konto-Ausbau (offen)**: Vorrat und Liste auch ohne WG auf mehreren Geräten desselben Kontos, später echte E-Mail-Bestätigung und „Passwort vergessen“ (braucht Mail-Absender).
+- **Konto-Ausbau**: Vorrat, Liste und eigene Rezepte auf mehreren Geräten desselben Kontos ✅ (siehe „Mehrere Geräte“). Offen: echte E-Mail-Bestätigung und „Passwort vergessen“ (braucht Mail-Absender).
 - **Phase 3 (nur nach Rückfrage)**: KI-Kühlschrankfoto & KI-Rezepte (Vercel Function + Claude API, Key nur als Env-Variable), Push-Benachrichtigungen, Demo-Screens (Bestellen, Rabatte, FridgeIQ Pro).

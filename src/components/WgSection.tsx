@@ -1,5 +1,6 @@
 import { DoorOpen, KeyRound, Share, Users } from 'lucide-react'
 import { useState } from 'react'
+import { isInWg } from '../db/db'
 import { useMembers, useSettings } from '../lib/hooks'
 import { supabase } from '../lib/supabase'
 import { CODE_LENGTH, createHousehold, formatCode, joinHousehold, leaveHousehold, normalizeCode } from '../lib/sync'
@@ -25,7 +26,7 @@ export function WgSection() {
   const [sheet, setSheet] = useState<'gruenden' | 'beitreten' | null>(null)
   if (!supabase || !settings) return null
 
-  if (!settings.householdId) {
+  if (!isInWg(settings)) {
     return (
       <section>
         <h2 className="mb-1.5 px-4 text-[13px] text-muted">WG</h2>

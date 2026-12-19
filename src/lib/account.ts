@@ -2,7 +2,7 @@ import type { AuthError, Session } from '@supabase/supabase-js'
 import { useEffect, useState } from 'react'
 import { getSettings, saveSettings } from '../db/db'
 import type { Profile, Settings } from '../types'
-import { startSync, stopSync } from './sync'
+import { resetForOtherAccount, startSync, stopSync } from './sync'
 import { supabase } from './supabase'
 
 // Konto mit E-Mail und Passwort (Supabase Auth). Es werden keine Mails verschickt, wenn in
@@ -37,7 +37,13 @@ export function useAuthStatus(): AuthStatus {
 async function handleSession(session: Session | null): Promise<AuthStatus> {
   const user = session?.user
   if (!user || user.is_anonymous || !user.email) return 'signedOut'
-  const s = await getSettings()
+  let s = await getSettings()
+  // Anderes Konto als zuletzt auf diesem Gerät: Vorrat und Liste des alten Kontos entfernen,
+  // sonst würden sie ins neue Konto hochgeladen (sie liegen im alten Konto auf dem Server)
+  if (s.accountUserId && s.accountUserId !== user.id) {
+    await resetForOtherAccount()
+    s = await getSettings()
+  }
   if (s.accountUserId !== user.id) await loadProfile(user.id, user.email, s)
   else {
     if (s.accountEmail !== user.email) await saveSettings({ accountEmail: user.email })

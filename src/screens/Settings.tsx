@@ -107,7 +107,7 @@ export default function Settings() {
             onDone={() => { setPwOpen(false); toast('Passwort geändert') }} />
         )}
 
-        <Block title="Daten" note={settings.householdId ? "Das Backup enthält alles, was auf diesem Handy gespeichert ist." : "Deine Daten liegen nur auf diesem Gerät. Sichere sie ab und zu als Datei."}>
+        <Block title="Daten" note={settings.solo ? "Vorrat und Liste werden mit deinem Konto auf deine Geräte abgeglichen. Tagebuch und Wochenplan bleiben auf diesem Gerät, sichere sie ab und zu als Datei." : settings.householdId ? "Das Backup enthält alles, was auf diesem Handy gespeichert ist." : "Deine Daten liegen nur auf diesem Gerät. Sichere sie ab und zu als Datei."}>
           <Group>
             <Row onClick={async () => { await loadDemoData(); toast('Beispieldaten geladen'); navigate('/') }}
               leading={<Badge icon={Sparkles} color="bg-amber" />} title="Beispieldaten laden" chevron />
@@ -128,7 +128,11 @@ export default function Settings() {
           <Row
             onClick={async () => {
               if (!confirm('Wirklich ALLE Daten löschen? Das kann nicht rückgängig gemacht werden.')) return
-              await deleteAllData()
+              try {
+                await deleteAllData()
+              } catch (e) {
+                return toast(e instanceof Error ? e.message : 'Das hat nicht geklappt.')
+              }
               await db.settings.clear()
             }}
             leading={<Badge icon={Trash2} color="bg-red" />}

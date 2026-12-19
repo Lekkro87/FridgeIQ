@@ -230,6 +230,7 @@ export interface Settings {
   householdName?: string
   inviteCode?: string
   memberId?: string
+  solo?: boolean // privater Haushalt des Kontos (kein WG-Modus): Abgleich zwischen den eigenen Geräten
 }
 
 /** Ein Mitglied der WG */
