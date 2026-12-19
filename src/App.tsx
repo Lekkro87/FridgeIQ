@@ -56,6 +56,7 @@ export default function App() {
 
 function AppContent() {
   const settings = useSettings()
+  const { pathname } = useLocation()
 
   // In einer WG: mit den Mitbewohnern abgleichen
   useEffect(() => {
@@ -109,7 +110,8 @@ function AppContent() {
         </Routes>
       </main>
       <BottomNav />
-      <InstallHint />
+      {/* Nicht über den Rundgang legen */}
+      {pathname !== '/rundgang' && <InstallHint />}
     </ToastProvider>
   )
 }
