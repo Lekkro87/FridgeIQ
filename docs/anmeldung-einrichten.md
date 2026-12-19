@@ -1,18 +1,18 @@
-# Anmeldung einrichten (kostenlos, ohne Mail-Versand)
+# Anmeldung einrichten (kostenlos)
 
 Die App läuft kostenlos im Internet: **Vercel** (https://fridgeiq-inky.vercel.app) für die App und **Supabase** für Konten und Datenbank.
-Man meldet sich mit **E-Mail-Adresse und Passwort** an. Damit dafür keine Mails nötig sind (Supabase kann ohne eigenen Mail-Dienst nur an dich selbst schicken), wird die E-Mail-Bestätigung ausgeschaltet.
+Man meldet sich mit **E-Mail-Adresse und Passwort** an. Ohne eigenen Mail-Absender kann Supabase kaum Mails verschicken, darum war die E-Mail-Bestätigung zuerst ausgeschaltet. Mit dem Gmail-Absender aus Abschnitt 3 ist sie wieder **eingeschaltet**: Beim Konto-Erstellen kommt eine Mail mit einem Bestätigungs-Link, erst danach ist man angemeldet. Reihenfolge beim Einrichten: erst Abschnitt 3 (Absender), dann Abschnitt 1 (Schalter).
 
 ## 1. In Supabase einen Schalter umlegen
 
 Supabase-Dashboard → dein Projekt → **Authentication → Sign In / Providers** → **Email**:
 
-- **Confirm email** ausschalten
+- **Confirm email** einschalten (nur, wenn der Mail-Absender aus Abschnitt 3 funktioniert; ohne Absender kann sich sonst niemand mehr registrieren)
 - **Save** klicken
 
 Außerdem prüfen (gleiche Seite bzw. **Authentication → Settings**): **Allow new users to sign up** ist eingeschaltet.
 
-Das war's. Jetzt kann sich jede Person mit irgendeiner E-Mail-Adresse und einem Passwort (mind. 8 Zeichen) ein Konto anlegen und ist sofort angemeldet.
+Danach legt jede Person mit ihrer echten E-Mail-Adresse und einem Passwort (mind. 8 Zeichen) ein Konto an, tippt in der Bestätigungs-Mail auf den Link und ist dann angemeldet. Bei Tests ohne echte Adresse die Bestätigung kurz wieder ausschalten.
 
 ## 2. Testen mit mehreren Handys
 
@@ -34,8 +34,9 @@ Tipps:
 
 ## Gut zu wissen
 
-- E-Mail-Adressen werden nicht geprüft, es gehen also auch erfundene. Für Tests und die Präsentation ist das praktisch, für eine echte App würde man die Bestätigung wieder einschalten.
-- Dafür bräuchte Supabase einen eigenen Mail-Absender (Authentication → Emails → SMTP Settings), z. B. Brevo mit eigener Domain oder ein Gmail-Konto mit App-Passwort (`smtp.gmail.com`, Port 587). Danach **Confirm email** wieder einschalten.
+- Mit eingeschalteter Bestätigung werden E-Mail-Adressen geprüft, erfundene gehen nicht mehr. Alte Konten bleiben nutzbar.
+- Bestätigungs- und Reset-Mails kommen von der Gmail-Adresse aus Abschnitt 3 und landen oft im Spam-Ordner. Gmail erlaubt nur einige hundert Mails pro Tag.
+- Alte Gast-Konten aus der WG-Version: „Konto erstellen“ hängt die Adresse an, die Bestätigungs-Mail muss dann ebenfalls bestätigt werden, bevor das Passwort gilt.
 
 ## 3. „Passwort vergessen“ einrichten (braucht einen Mail-Absender)
 
