@@ -20,6 +20,7 @@ const BREAKFAST = new Set([
   'overnight-oats', 'bananen-pancakes', 'protein-quark', 'joghurt-bowl', 'french-toast', 'apfel-porridge',
   'smoothie', 'erdnuss-bananen-shake', 'erdnuss-porridge', 'avocado-ei-toast', 'gemuese-omelett',
   'palatschinken', 'eiersalat-brot', 'kaiserschmarrn',
+  'ruehrei-tomaten', 'griessbrei-apfel', 'chia-pudding', 'protein-pancakes',
 ])
 /** Keine eigene Mahlzeit: Beilage bzw. Gebäck für mehrere Tage */
 const NOT_A_MEAL = new Set(['gurkensalat', 'bananenbrot'])
