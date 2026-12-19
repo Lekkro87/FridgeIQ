@@ -1,7 +1,7 @@
 import { BellRing, ChefHat, Eye, EyeOff, ScanLine, type LucideIcon } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Button, Group, Segmented } from '../components/ui'
-import { isValidEmail, MIN_PASSWORD, signIn, signUp } from '../lib/account'
+import { isValidEmail, MIN_PASSWORD, requestPasswordReset, signIn, signUp } from '../lib/account'
 
 // Anmelden oder Konto erstellen mit E-Mail und Passwort.
 // Nach dem Anmelden geht es automatisch weiter (App.tsx hört auf den Anmeldestatus).
@@ -12,7 +12,7 @@ const FEATURES: [LucideIcon, string, string][] = [
   [ChefHat, 'Passende Rezepte', 'Kochen mit dem, was schon da ist.'],
 ]
 
-type Mode = 'signup' | 'login'
+type Mode = 'signup' | 'login' | 'reset'
 
 export default function Login() {
   const [mode, setMode] = useState<Mode>('signup')
@@ -29,6 +29,18 @@ export default function Login() {
     setInfo('')
     const address = email.trim().toLowerCase()
     if (!isValidEmail(address)) return setError('Bitte eine gültige E-Mail-Adresse eingeben.')
+    if (mode === 'reset') {
+      setBusy(true)
+      try {
+        await requestPasswordReset(address)
+        setInfo('Wenn es für diese Adresse ein Konto gibt, ist eine Mail mit einem Link unterwegs. Schau auch im Spam-Ordner nach.')
+      } catch (err) {
+        setError((err as Error).message)
+      } finally {
+        setBusy(false)
+      }
+      return
+    }
     if (mode === 'signup' && password.length < MIN_PASSWORD) {
       return setError(`Das Passwort braucht mindestens ${MIN_PASSWORD} Zeichen.`)
     }
@@ -72,16 +84,20 @@ export default function Login() {
       </div>
 
       <div className="pb-3">
-        <Segmented<Mode> value={mode} onChange={switchMode}
-          options={[{ value: 'signup', label: 'Konto erstellen' }, { value: 'login', label: 'Anmelden' }]} />
+        {mode === 'reset' ? (
+          <p className="text-[15px] text-muted">Gib deine E-Mail-Adresse ein. Wir schicken dir einen Link, mit dem du ein neues Passwort wählst.</p>
+        ) : (
+          <Segmented<Mode> value={mode} onChange={switchMode}
+            options={[{ value: 'signup', label: 'Konto erstellen' }, { value: 'login', label: 'Anmelden' }]} />
+        )}
         <Group className="mt-3">
-          <label className="flex min-h-[52px] items-center border-b border-line px-4">
+          <label className={`flex min-h-[52px] items-center px-4 ${mode === 'reset' ? '' : 'border-b border-line'}`}>
             <span className="sr-only">E-Mail-Adresse</span>
             <input type="email" inputMode="email" autoComplete="email" autoCapitalize="none" placeholder="E-Mail-Adresse"
               value={email} onChange={(e) => setEmail(e.target.value)}
               className="min-w-0 flex-1 bg-transparent py-3 text-[17px] outline-none placeholder:text-faint" />
           </label>
-          <label className="flex min-h-[52px] items-center gap-2 px-4">
+          {mode !== 'reset' && <label className="flex min-h-[52px] items-center gap-2 px-4">
             <span className="sr-only">Passwort</span>
             <input type={showPassword ? 'text' : 'password'} autoCapitalize="none"
               autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
@@ -93,18 +109,24 @@ export default function Login() {
               className="-mr-2 grid h-11 w-11 shrink-0 place-items-center text-muted active:opacity-60">
               {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
             </button>
-          </label>
+          </label>}
         </Group>
         {error && <p className="mt-2 px-1 text-[15px] text-red">{error}</p>}
         {info && <p className="mt-2 px-1 text-[15px] text-brand">{info}</p>}
         <Button type="submit" className="mt-3 w-full" disabled={busy}>
-          {busy ? 'Einen Moment …' : mode === 'signup' ? 'Konto erstellen' : 'Anmelden'}
+          {busy ? 'Einen Moment …' : mode === 'signup' ? 'Konto erstellen' : mode === 'login' ? 'Anmelden' : 'Link senden'}
         </Button>
-        <p className="mt-3 text-center text-[13px] text-muted">
-          {mode === 'signup'
-            ? 'Merk dir dein Passwort gut, Zurücksetzen per E-Mail gibt es noch nicht.'
-            : 'Noch kein Konto? Oben auf „Konto erstellen“ tippen.'}
-        </p>
+        {mode === 'login' && (
+          <button type="button" onClick={() => switchMode('reset')}
+            className="mt-1 min-h-11 w-full text-center text-[15px] text-brand active:opacity-60">Passwort vergessen?</button>
+        )}
+        {mode === 'reset' && (
+          <button type="button" onClick={() => switchMode('login')}
+            className="mt-1 min-h-11 w-full text-center text-[15px] text-brand active:opacity-60">Zurück zur Anmeldung</button>
+        )}
+        {mode === 'signup' && (
+          <p className="mt-3 text-center text-[13px] text-muted">Passwort vergessen? Bei „Anmelden“ gibt es dafür einen Link.</p>
+        )}
       </div>
     </form>
   )

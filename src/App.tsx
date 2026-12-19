@@ -16,6 +16,7 @@ import Plans from './screens/Plans'
 import RecipeDetail from './screens/RecipeDetail'
 import Receipt from './screens/Receipt'
 import Recipes from './screens/Recipes'
+import ResetPassword from './screens/ResetPassword'
 import Scan from './screens/Scan'
 import Settings from './screens/Settings'
 import Shopping from './screens/Shopping'
@@ -43,6 +44,9 @@ export default function App() {
 
   // Datenbank oder Anmeldung lädt noch
   if (!settings || auth === 'loading') return <div className="min-h-dvh bg-bg" />
+
+  // Link „Passwort vergessen“ aus der Mail geöffnet
+  if (auth === 'recovery') return <ResetPassword />
 
   // Ohne Konto geht es nicht weiter (außer Supabase ist gar nicht eingerichtet)
   if (auth === 'signedOut') return <Login />

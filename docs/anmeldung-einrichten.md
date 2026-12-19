@@ -29,10 +29,25 @@ Link zur App: **https://fridgeiq-inky.vercel.app**. Am schnellsten aufs Handy ko
 Tipps:
 
 - iPhone: In Safari → Teilen → **Zum Home-Bildschirm**. Safari und die installierte App speichern getrennt, deshalb in der installierten App einmal anmelden.
-- Passwort vergessen? Zurücksetzen per E-Mail gibt es noch nicht. Für Tests im Dashboard unter **Authentication → Users** das Konto löschen und neu anlegen.
+- Passwort vergessen? Beim Anmelden auf **Passwort vergessen?** tippen (Einrichtung siehe unten). Ohne Mail-Absender geht das nicht, dann im Dashboard unter **Authentication → Users** das Konto löschen und neu anlegen.
 - Wer schon als Gast in einer WG war (ältere App-Version), tippt auf **Konto erstellen**: E-Mail und Passwort werden an das Gast-Konto gehängt, die WG bleibt.
 
 ## Gut zu wissen
 
 - E-Mail-Adressen werden nicht geprüft, es gehen also auch erfundene. Für Tests und die Präsentation ist das praktisch, für eine echte App würde man die Bestätigung wieder einschalten.
 - Dafür bräuchte Supabase einen eigenen Mail-Absender (Authentication → Emails → SMTP Settings), z. B. Brevo mit eigener Domain oder ein Gmail-Konto mit App-Passwort (`smtp.gmail.com`, Port 587). Danach **Confirm email** wieder einschalten.
+
+## 3. „Passwort vergessen“ einrichten (braucht einen Mail-Absender)
+
+Die App schickt den Link über Supabase. Der eingebaute Absender von Supabase verschickt aber nur an Mitglieder deines Supabase-Teams, also an fast niemanden. Darum:
+
+1. **Absender-Konto**: am besten ein eigenes Gmail-Konto nur für die App. Dort **Bestätigung in zwei Schritten** einschalten und unter Google-Konto → Sicherheit → **App-Passwörter** ein App-Passwort erzeugen (16 Zeichen). Das Passwort gehört nur in Supabase, nie in den Chat und nie ins Projekt.
+2. Supabase → **Authentication → Emails → SMTP Settings** → **Enable custom SMTP**:
+   - Host `smtp.gmail.com`, Port `587`
+   - Username: die Gmail-Adresse, Password: das App-Passwort
+   - Sender email: dieselbe Adresse, Sender name: `FridgeIQ`
+3. Supabase → **Authentication → URL Configuration**: **Site URL** = `https://fridgeiq-inky.vercel.app`. Unter **Redirect URLs** zusätzlich `http://localhost:5173` (nur zum Testen am Rechner).
+4. Optional: **Authentication → Emails → Templates → Reset Password** auf Deutsch umschreiben (der Link `{{ .ConfirmationURL }}` muss drinbleiben).
+5. Testen: App öffnen → Anmelden → **Passwort vergessen?** → Adresse eingeben → Mail öffnen → Link antippen → neues Passwort zweimal eingeben.
+
+Gmail erlaubt nur wenige hundert Mails am Tag, für ein Schulprojekt reicht das. Die Reset-Mails kommen oft im Spam-Ordner an.

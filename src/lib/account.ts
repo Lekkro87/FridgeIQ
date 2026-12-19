@@ -11,18 +11,28 @@ import { supabase } from './supabase'
 // an das bestehende Konto gehängt. So bleibt die WG-Mitgliedschaft erhalten.
 // Ohne Supabase (keine Umgebungsvariablen) gibt es keine Anmeldung und die App läuft lokal.
 
-export type AuthStatus = 'loading' | 'signedOut' | 'signedIn'
+// 'recovery' = jemand hat den Link „Passwort zurücksetzen“ aus der Mail geöffnet und muss ein neues Passwort setzen
+export type AuthStatus = 'loading' | 'signedOut' | 'signedIn' | 'recovery'
 
 export const accountsEnabled = !!supabase
 
 let sequence = 0
+let recovering = false
 
 /** Anmeldestatus. Nach dem Anmelden wird einmal das Profil aus dem Konto geladen. */
 export function useAuthStatus(): AuthStatus {
   const [status, setStatus] = useState<AuthStatus>(supabase ? 'loading' : 'signedIn')
   useEffect(() => {
     if (!supabase) return
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        recovering = true
+        sequence++ // ältere, noch laufende Anmelde-Prüfungen verwerfen
+        setStatus('recovery')
+        return
+      }
+      if (event === 'SIGNED_OUT') recovering = false
+      if (recovering) return // bis das neue Passwort gesetzt ist, nicht in die App
       // Supabase empfiehlt, hier drin keine weiteren Supabase-Aufrufe abzuwarten: darum setTimeout
       const mine = ++sequence
       setTimeout(() => {
@@ -138,6 +148,29 @@ export async function changePassword(email: string, current: string, next: strin
   if (error) throw new Error(friendly(error))
   // Alle anderen Geräte abmelden (z. B. falls jemand das alte Passwort kannte)
   await sb.auth.signOut({ scope: 'others' })
+}
+
+/** Mail mit Link zum Zurücksetzen schicken. Aus Datenschutz-Gründen sagt die App nie, ob es das Konto gibt. */
+export async function requestPasswordReset(email: string) {
+  const sb = requireSupabase()
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin })
+  if (error) throw new Error(friendly(error))
+}
+
+/** Nach dem Link aus der Mail: neues Passwort setzen, andere Geräte abmelden, dann in die App. */
+export async function finishPasswordReset(next: string) {
+  const sb = requireSupabase()
+  const { error } = await sb.auth.updateUser({ password: next })
+  if (error) throw new Error(error.code === 'same_password' ? 'Das neue Passwort muss anders sein als das alte.' : friendly(error))
+  await sb.auth.signOut({ scope: 'others' })
+  recovering = false
+  await sb.auth.refreshSession() // löst die normale Anmelde-Prüfung aus, danach geht es in die App
+}
+
+/** Zurücksetzen abbrechen: wieder abmelden und zur Anmeldung */
+export async function cancelPasswordReset() {
+  recovering = false
+  await supabase?.auth.signOut({ scope: 'local' })
 }
 
 export async function signOut() {
