@@ -130,6 +130,8 @@ export async function changePassword(email: string, current: string, next: strin
   if (check.error) throw new Error(check.error.code === 'invalid_credentials' ? 'Das aktuelle Passwort stimmt nicht.' : friendly(check.error))
   const { error } = await sb.auth.updateUser({ password: next })
   if (error) throw new Error(friendly(error))
+  // Alle anderen Geräte abmelden (z. B. falls jemand das alte Passwort kannte)
+  await sb.auth.signOut({ scope: 'others' })
 }
 
 export async function signOut() {
