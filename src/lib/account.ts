@@ -1,6 +1,6 @@
 import type { AuthError, Session } from '@supabase/supabase-js'
 import { useEffect, useState } from 'react'
-import { getSettings, saveSettings } from '../db/db'
+import { DEFAULT_SETTINGS, getSettings, saveSettings } from '../db/db'
 import type { Profile, Settings } from '../types'
 import { resetForOtherAccount, startSync, stopSync } from './sync'
 import { openedRecoveryLink, supabase } from './supabase'
@@ -52,6 +52,7 @@ async function handleSession(session: Session | null): Promise<AuthStatus> {
   // sonst würden sie ins neue Konto hochgeladen (sie liegen im alten Konto auf dem Server)
   if (s.accountUserId && s.accountUserId !== user.id) {
     await resetForOtherAccount()
+    await resetPersonalSettings()
     s = await getSettings()
   }
   if (s.accountUserId !== user.id) await loadProfile(user.id, user.email, s)
@@ -61,6 +62,18 @@ async function handleSession(session: Session | null): Promise<AuthStatus> {
   }
   void startSync()
   return 'signedIn'
+}
+
+/**
+ * Persönliche Angaben des vorherigen Kontos entfernen (Name, Antworten der Startfragen, Körperdaten, Abo),
+ * damit ein neues Konto auf demselben Gerät nichts davon vorausgefüllt sieht.
+ */
+async function resetPersonalSettings() {
+  await saveSettings({
+    name: DEFAULT_SETTINGS.name, household: DEFAULT_SETTINGS.household, goal: undefined,
+    profile: undefined, profileDone: false, profileSynced: false, onboardingDone: false,
+    plan: undefined, planPeriod: undefined, tourPending: false,
+  })
 }
 
 /** Erste Anmeldung auf diesem Gerät: Profil aus dem Konto holen (falls es schon eins gibt) */
