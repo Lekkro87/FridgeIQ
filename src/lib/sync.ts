@@ -452,12 +452,13 @@ async function disconnectLocal() {
   await saveSettings({ householdId: undefined, householdName: undefined, inviteCode: undefined, memberId: undefined, solo: false })
 }
 
-export async function leaveHousehold() {
+/** adopt = false: danach keinen neuen privaten Haushalt anlegen (beim Löschen aller Daten) */
+export async function leaveHousehold({ adopt = true } = {}) {
   if (!supabase || !navigator.onLine) throw new Error('Dafür brauchst du Internet.')
   await flush()
   const { error } = await supabase.rpc('leave_household')
   if (error) throw new Error(friendly(error))
   await disconnectLocal()
   // Deine Daten bleiben auf dem Gerät und wandern in deinen privaten Haushalt
-  await syncAccountHousehold()
+  if (adopt) await syncAccountHousehold()
 }

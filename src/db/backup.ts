@@ -50,7 +50,7 @@ export async function deleteAllData() {
   const s = await getSettings()
   if (s.householdId) {
     try {
-      await leaveHousehold()
+      await leaveHousehold({ adopt: false })
     } catch (e) {
       // Ohne Internet bliebe der Vorrat im Konto erhalten und käme zurück
       if (s.solo) throw e
