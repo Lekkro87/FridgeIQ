@@ -22,7 +22,9 @@ function inFridge(name: string, items: Item[]): Item[] {
 
 /** Schätzt für einen Listeneintrag Lagerort, Haltbarkeit und Menge */
 function guess(e: ShoppingEntry) {
-  const fresh = findFreshFood(e.name)
+  // Frisches Lebensmittel nur bei gleicher Kategorie (sonst wird z. B. Kokosmilch aus der Dose zu frischer Milch)
+  const found = findFreshFood(e.name)
+  const fresh = found?.category === e.category ? found : undefined
   const cat = CATEGORIES[e.category]
   // Menge aus „200 g“ oder „2 Stk“ übernehmen, sonst 1
   const m = e.amount?.match(/^(\d+(?:[.,]\d+)?)\s*(g|kg|ml|l|Stk|Pkg|Bund)\b/i)
@@ -166,7 +168,7 @@ export default function Shopping() {
                 leading={<span className="w-8 text-center text-[26px] leading-none">{g.emoji}</span>}
                 title={e.name}
                 subtitle={`${String(g.quantity).replace('.', ',')} ${g.unit} · ${LOCATIONS[g.location].label} · hält ca. ${
-                  g.days >= 300 ? '1 Jahr' : g.days >= 60 ? `${Math.round(g.days / 30)} Monate` : `${g.days} Tage`}`}
+                  g.days >= 300 ? '1 Jahr' : g.days >= 60 ? `${Math.round(g.days / 30)} Monate` : plural(g.days, 'Tag', 'Tage')}`}
                 trailing={<CheckCircle checked={on} />}
               />
             )

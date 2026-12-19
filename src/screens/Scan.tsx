@@ -8,7 +8,7 @@ import { FoodIcon, Group, PageHeader, Row, SearchField, Segmented, useToast } fr
 import { CATEGORIES } from '../data/categories'
 import { FRESH_FOODS, FRESH_NUTRITION, findFreshFood, NUTRITION_SOURCE, type FreshFood } from '../data/freshFoods'
 import { db } from '../db/db'
-import { formatDate } from '../lib/date'
+import { formatDate, plural } from '../lib/date'
 import { lookupBarcode } from '../lib/openFoodFacts'
 import type { CachedProduct } from '../types'
 
@@ -114,7 +114,7 @@ export default function Scan() {
                 className="flex flex-col items-center border-b border-r border-line px-1 pb-2.5 pt-3 active:bg-fill/60 [&:nth-child(4n)]:border-r-0">
                 <span className="text-[34px] leading-none">{f.emoji}</span>
                 <span className="mt-1.5 w-full hyphens-auto break-words text-center text-[12px] font-medium leading-tight tracking-tight">{f.name}</span>
-                <span className="text-[12px] text-muted">~{f.days} Tage</span>
+                <span className="text-[12px] text-muted">~{plural(f.days, 'Tag', 'Tage')}</span>
               </button>
             ))}
           </Group>
@@ -126,7 +126,7 @@ export default function Scan() {
           <SearchField autoFocus value={query} onChange={setQuery} placeholder="z. B. Joghurt, Lachs, Brot" />
           {q ? (
             <Group className="mt-3">
-              {[...freshResults.map((f) => ({ key: 'f' + f.name, label: f.name, sub: `Frisch · ca. ${f.days} Tage haltbar`, draft: draftFromFresh(f) })),
+              {[...freshResults.map((f) => ({ key: 'f' + f.name, label: f.name, sub: `Frisch · ca. ${plural(f.days, 'Tag', 'Tage')} haltbar`, draft: draftFromFresh(f) })),
                 ...cachedResults.map((p) => ({ key: 'p' + p.barcode, label: p.name, sub: p.brand ?? 'schon mal gescannt', draft: draftFromProduct(p) })),
               ].map((r) => (
                 <Row key={r.key} onClick={() => setDraft(r.draft)}

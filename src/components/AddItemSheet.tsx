@@ -2,7 +2,7 @@ import { Info } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { CATEGORIES, CATEGORY_KEYS, LOCATIONS } from '../data/categories'
 import { db, getSettings } from '../db/db'
-import { addDays, addMonths, daysUntil, formatDate, todayISO } from '../lib/date'
+import { addDays, addMonths, daysUntil, formatDate, plural, todayISO } from '../lib/date'
 import { useActiveItems } from '../lib/hooks'
 import { addItem, addToExisting } from '../lib/items'
 import { convert, findSame, mergeByDefault, packageAmount, stepFor, UNITS } from '../lib/stock'
@@ -170,7 +170,7 @@ export function AddItemSheet({ draft, onClose, onSaved }: {
               {days <= 0 ? 'Heute fällig' : `in ${days} ${days === 1 ? 'Tag' : 'Tagen'}`}
               {!dateTouched && (location === 'gefrierschrank' && freezeMonths > 0
                 ? ` · eingefroren ca. ${freezeMonths} Monate`
-                : ` · typisch ca. ${suggestedDays} Tage`)}
+                : ` · typisch ca. ${plural(suggestedDays, 'Tag', 'Tage')}`)}
             </span>
           </span>
           <span className="rounded-[9px] bg-fill px-3 py-1.5 text-[15px] font-medium text-brand">Ändern</span>
