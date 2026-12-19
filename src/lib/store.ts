@@ -1,5 +1,5 @@
 import { db, getSettings } from '../db/db'
-import type { DiaryEntry, Item, Recipe, ShoppingEntry } from '../types'
+import type { DiaryEntry, Item, PlanEntry, Recipe, ShoppingEntry } from '../types'
 import { newId } from './id'
 import { recipeUid, requestFlush } from './sync'
 
@@ -93,4 +93,22 @@ export async function updateDiaryEntry(entry: DiaryEntry & { id: number }) {
 
 export async function deleteDiaryEntry(id: number) {
   await db.diary.delete(id)
+}
+
+// ---- Wochenplan: nur auf diesem Gerät ----
+
+/** Plan ersetzen: alles Alte löschen (auch vergangene Tage), neue Gerichte speichern */
+export async function savePlan(entries: PlanEntry[]) {
+  await db.transaction('rw', db.mealplan, async () => {
+    await db.mealplan.clear()
+    await db.mealplan.bulkPut(entries)
+  })
+}
+
+export async function setPlanEntry(entry: PlanEntry) {
+  await db.mealplan.put(entry)
+}
+
+export async function removePlanEntry(id: string) {
+  await db.mealplan.delete(id)
 }

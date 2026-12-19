@@ -160,6 +160,14 @@ export interface ScannedReceipt {
   items: ScannedLine[]
 }
 
+/** Ein geplantes Gericht im Wochenplan (nur auf diesem Gerät). `id` = `datum:mahlzeit` */
+export interface PlanEntry {
+  id: string
+  date: string // YYYY-MM-DD
+  meal: 'fruehstueck' | 'mittag' | 'abend'
+  recipeId: string
+}
+
 /** Verlauf: eine eingelesene Rechnung (nur auf diesem Gerät) */
 export interface ReceiptRecord {
   id?: number

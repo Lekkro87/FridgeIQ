@@ -1,6 +1,6 @@
-import recipesJson from '../data/recipes.json'
+import recipesJson from '../data/recipes.json' with { type: 'json' }
 import type { Item, Recipe, RecipeIngredient } from '../types'
-import { daysUntil } from './date'
+import { daysUntil } from './date.ts'
 
 export const RECIPES = recipesJson as Recipe[]
 

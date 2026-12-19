@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Carrot, ChefHat, ChevronRight, Leaf, NotebookPen, ScanBarcode, Settings, ShoppingBasket, TriangleAlert, type LucideIcon } from 'lucide-react'
+import { CalendarDays, Carrot, ChefHat, ChevronRight, Leaf, NotebookPen, ScanBarcode, Settings, ShoppingBasket, TriangleAlert, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ItemDetailSheet } from '../components/ItemDetailSheet'
@@ -103,6 +103,15 @@ export default function Home() {
           <QuickTile icon={Carrot} title="Frisches" caption="Obst, Gemüse" onClick={() => navigate('/scan?modus=frisch')} />
           <QuickTile icon={ShoppingBasket} title="Einkauf" caption="Deine Liste" onClick={() => navigate('/einkauf')} />
           <QuickTile icon={ChefHat} title="Rezepte" caption="Was kochen?" onClick={() => navigate('/rezepte')} />
+        </div>
+
+        {/* Wochenplan */}
+        <div className="px-4">
+          <Group>
+            <Row onClick={() => navigate('/wochenplan')}
+              leading={<span className="grid w-9 place-items-center text-brand"><CalendarDays size={22} /></span>}
+              title="Wochenplan" subtitle="Frühstück, Mittag und Abend für die Woche" chevron />
+          </Group>
         </div>
 
         {/* Kalorien heute (aus dem Tagebuch) */}

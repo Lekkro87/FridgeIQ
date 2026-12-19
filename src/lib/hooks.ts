@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect } from 'react'
 import { db, DEFAULT_SETTINGS } from '../db/db'
-import type { Item, Member, Recipe, Settings } from '../types'
+import type { Item, Member, PlanEntry, Recipe, Settings } from '../types'
 
 // useLiveQuery: die Komponente aktualisiert sich automatisch, wenn sich die Datenbank ändert.
 
@@ -48,4 +48,9 @@ export function useThemeColor(color: string) {
     meta.setAttribute('content', color)
     return () => { if (before) meta.setAttribute('content', before) }
   }, [color])
+}
+
+/** Wochenplan ab einem Tag (heutige und kommende Gerichte) */
+export function usePlan(from: string): PlanEntry[] {
+  return useLiveQuery(() => db.mealplan.where('date').aboveOrEqual(from).toArray(), [from]) ?? []
 }

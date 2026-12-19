@@ -19,6 +19,7 @@ import Recipes from './screens/Recipes'
 import Scan from './screens/Scan'
 import Settings from './screens/Settings'
 import Shopping from './screens/Shopping'
+import MealPlan from './screens/MealPlan'
 import Stats from './screens/Stats'
 
 /** Bei jedem Seitenwechsel nach oben scrollen */
@@ -67,6 +68,7 @@ export default function App() {
           <Route path="/ziel" element={<Onboarding goalOnly />} />
           <Route path="/abo" element={<Plans />} />
           <Route path="/statistik" element={<Stats />} />
+          <Route path="/wochenplan" element={<MealPlan />} />
           <Route path="*" element={<Home />} />
         </Routes>
       </main>
