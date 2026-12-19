@@ -96,28 +96,81 @@ body {
   animation: scan-line 2.4s ease-in-out infinite;
 }
 
-/* Logo-Animation beim Start (LogoSplash) */
-@keyframes splash-draw {
-  from { stroke-dashoffset: 1; }
-  to { stroke-dashoffset: 0; }
+/* ===== Logo-Animation beim Start (LogoSplash) ===== */
+.splash-bg {
+  background: radial-gradient(circle at 50% 42%, #1E8057 0%, var(--color-brand) 45%, var(--color-brand-dark) 100%);
 }
-@keyframes splash-pop {
-  0% { transform: scale(0.3); opacity: 0; }
-  70% { transform: scale(1.08); opacity: 1; }
-  100% { transform: scale(1); opacity: 1; }
+@keyframes splash-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes splash-drop {
+  0% { transform: translateY(-260px) scale(0.9, 1.1); opacity: 0; }
+  45% { transform: translateY(0) scale(1.12, 0.88); opacity: 1; }
+  65% { transform: translateY(-26px) scale(0.96, 1.04); }
+  82% { transform: translateY(0) scale(1.04, 0.96); }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
 }
-.splash-corner {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: splash-draw 0.6s ease-out 0.15s forwards;
+@keyframes splash-scan {
+  0% { transform: translateY(0); opacity: 0; }
+  12% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { transform: translateY(296px); opacity: 0; }
 }
+@keyframes splash-flash { 0%, 100% { stroke: #FFFFFF; } 40% { stroke: #B7E36B; } }
+@keyframes splash-spark {
+  0% { transform: translate(0, 0) scale(0.2); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(1); opacity: 0; }
+}
+@keyframes splash-ring {
+  0% { transform: scale(0.4); opacity: 0.55; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+@keyframes splash-text { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+.splash-frame { stroke: #FFFFFF; animation: splash-flash 0.5s ease-in-out 1.55s; }
+.splash-corner { stroke-dasharray: 1; stroke-dashoffset: 1; animation: splash-draw 0.7s ease-out 0.15s forwards; }
 .splash-tomato {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: splash-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) 0.6s both;
+  transform-box: fill-box; transform-origin: center bottom;
+  animation: splash-drop 0.95s cubic-bezier(0.3, 0.7, 0.4, 1) 0.65s both;
 }
-/* Wer weniger Bewegung wünscht: Logo steht sofort */
+.splash-scan { filter: drop-shadow(0 0 10px #B7E36B); animation: splash-scan 0.8s ease-in-out 1.45s both; }
+.splash-spark { transform-box: fill-box; transform-origin: center; animation: splash-spark 0.9s ease-out 1.5s both; }
+.splash-ring {
+  position: absolute; width: 220px; height: 220px; border-radius: 9999px;
+  border: 3px solid #B7E36B; animation: splash-ring 1.3s ease-out both;
+}
+.splash-word { animation: splash-text 0.6s ease-out 1.7s both; }
+.splash-tag { animation: splash-text 0.6s ease-out 1.9s both; }
 @media (prefers-reduced-motion: reduce) {
-  .splash-corner { animation: none; stroke-dashoffset: 0; }
-  .splash-tomato { animation: none; }
+  .splash-frame, .splash-corner, .splash-tomato, .splash-scan, .splash-spark, .splash-ring, .splash-word, .splash-tag { animation: none; }
+  .splash-corner { stroke-dashoffset: 0; }
+  .splash-scan, .splash-spark, .splash-ring { display: none; }
+}
+
+/* ===== Rundgang (Tour): kleine Szenen pro Schritt ===== */
+/* Grundzustand = Endzustand, die Animation läuft nur dorthin. So sieht man bei „weniger Bewegung“ das fertige Bild. */
+@keyframes fx-pop { 0% { transform: scale(0.3); opacity: 0; } 70% { transform: scale(1.1); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes fx-slide { from { transform: translateX(-28px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes fx-rise { from { transform: translateY(24px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes fx-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes fx-growx { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes fx-fan { from { transform: translateY(30px) rotate(0deg); opacity: 0; } }
+@keyframes fx-ring { from { stroke-dashoffset: var(--len); } }
+@keyframes fx-scan { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(var(--travel, 90px)); } }
+@keyframes fx-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.5); opacity: 0.5; } }
+@keyframes fx-float { 0% { transform: translateY(10px) scale(0.8); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(-34px) scale(1); opacity: 0; } }
+@keyframes fx-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.fx { animation-duration: 0.55s; animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1); animation-fill-mode: both; animation-delay: var(--d, 0s); }
+.fx-pop { animation-name: fx-pop; }
+.fx-slide { animation-name: fx-slide; }
+.fx-rise { animation-name: fx-rise; }
+.fx-grow { animation-name: fx-grow; transform-origin: bottom; }
+.fx-growx { animation-name: fx-growx; transform-origin: left; animation-duration: 0.45s; }
+.fx-fan { animation-name: fx-fan; }
+.fx-ring { animation-name: fx-ring; animation-duration: 1.1s; }
+.fx-loop { animation-iteration-count: infinite; animation-duration: 2.2s; animation-timing-function: ease-in-out; animation-delay: var(--d, 0s); }
+.fx-scan { animation-name: fx-scan; }
+.fx-pulse { animation-name: fx-pulse; animation-duration: 1.4s; }
+.fx-bob { animation-name: fx-bob; animation-duration: 2.6s; }
+.fx-float { animation-name: fx-float; animation-duration: 1.8s; animation-timing-function: ease-out; animation-iteration-count: infinite; animation-delay: var(--d, 0s); }
+@media (prefers-reduced-motion: reduce) {
+  .fx, .fx-loop, .fx-float { animation: none !important; }
 }
