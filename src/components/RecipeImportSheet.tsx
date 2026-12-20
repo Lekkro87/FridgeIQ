@@ -2,13 +2,13 @@ import { FileText, Link2, Lock, Sparkles } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { accountsEnabled } from '../lib/account'
-import { suggestRecipe } from '../lib/aiRecipe'
+import { AI_MEALS, kcalTarget, suggestRecipe } from '../lib/aiRecipe'
 import { useActiveItems, useSettings } from '../lib/hooks'
 import { draftToRecipe, importFromUrl, parseRecipeText, type RecipeDraft } from '../lib/recipeImport'
 import { saveRecipe } from '../lib/store'
 import type { Recipe } from '../types'
 import { Field } from './ItemDetailSheet'
-import { Button, Group, Section, Segmented, Sheet, Stepper, useToast } from './ui'
+import { Button, Chip, Group, Section, Segmented, Sheet, Stepper, useToast } from './ui'
 
 // Rezept hinzufügen: Link (Rezeptseite oder TikTok) oder Text einfügen → Vorschau bearbeiten → speichern.
 // Mit `initial` öffnet das Fenster direkt die Bearbeitung eines gespeicherten Rezepts.
@@ -28,7 +28,9 @@ function recipeToDraft(r: Recipe): RecipeDraft {
 
 const textareaClass = 'block w-full resize-none bg-transparent px-4 py-3 text-[17px] leading-relaxed outline-none placeholder:text-faint'
 
-export function RecipeImportSheet({ open, onClose, initial }: { open: boolean; onClose: () => void; initial?: Recipe }) {
+const WISHES = ['vegetarisch', 'schnell', 'eiweißreich', 'leicht', 'ohne Backofen']
+
+export function RecipeImportSheet({ open, onClose, initial, startMode }: { open: boolean; onClose: () => void; initial?: Recipe; startMode?: Mode }) {
   const navigate = useNavigate()
   const toast = useToast()
   const stock = useActiveItems()
@@ -36,6 +38,8 @@ export function RecipeImportSheet({ open, onClose, initial }: { open: boolean; o
   const [wish, setWish] = useState('')
   const [aiServings, setAiServings] = useState(2)
   const [fromAi, setFromAi] = useState(false)
+  const [meal, setMeal] = useState('')
+  const [shown, setShown] = useState<string[]>([]) // Titel der schon gezeigten KI-Vorschläge
   const [mode, setMode] = useState<Mode>('link')
   const [url, setUrl] = useState('')
   const [text, setText] = useState('')
@@ -67,11 +71,14 @@ export function RecipeImportSheet({ open, onClose, initial }: { open: boolean; o
     else {
       setDraft(null)
       setFromAi(false)
+      setMode(startMode ?? 'link')
+      setMeal('')
+      setShown([])
       setWish('')
       setUrl('')
       setText('')
     }
-  }, [open, initial])
+  }, [open, initial, startMode])
 
   const loadLink = async () => {
     setLoading(true)
@@ -89,7 +96,9 @@ export function RecipeImportSheet({ open, onClose, initial }: { open: boolean; o
     setLoading(true)
     setError('')
     try {
-      showDraft(await suggestRecipe(wish.trim(), aiServings, stock ?? []))
+      const d = await suggestRecipe(wish.trim(), aiServings, stock ?? [], { meal, kcalGoal: settings?.profile?.kcalGoal, avoid: shown })
+      showDraft(d)
+      setShown((list) => [...list, d.title])
       setFromAi(true)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Das hat nicht geklappt.')
@@ -150,6 +159,19 @@ export function RecipeImportSheet({ open, onClose, initial }: { open: boolean; o
                     <Stepper value={aiServings} onChange={setAiServings} min={1} max={12} step={1} format={String} />
                   </Field>
                 </Group>
+                <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-0.5">
+                  {AI_MEALS.map((m) => (
+                    <Chip key={m.label} active={meal === m.label} onClick={() => setMeal(meal === m.label ? '' : m.label)}>{m.label}</Chip>
+                  ))}
+                </div>
+                {meal && settings?.profile?.kcalGoal && (
+                  <p className="px-4 text-[13px] text-muted">Ziel: etwa {kcalTarget({ meal, kcalGoal: settings.profile.kcalGoal })} kcal pro Portion, passend zu deinem Tagesziel.</p>
+                )}
+                <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-0.5">
+                  {WISHES.map((w) => (
+                    <Chip key={w} active={wish.includes(w)} onClick={() => setWish(wish.includes(w) ? wish.replace(w, '').replace(/^[ ,]+|[ ,]+$/g, '').replace(/ ?, ?,/g, ',') : [wish.trim(), w].filter(Boolean).join(', '))}>{w}</Chip>
+                  ))}
+                </div>
                 <p className="px-4 text-[13px] text-muted">
                   Die KI (Claude von Anthropic) bekommt die Namen und Mengen deines Vorrats und schlägt ein Rezept vor, am liebsten mit
                   dem, was bald abläuft. Nichts wird gespeichert, bevor du es prüfst.
@@ -229,6 +251,11 @@ export function RecipeImportSheet({ open, onClose, initial }: { open: boolean; o
 
           <div className="space-y-2.5">
             <Button className="w-full" disabled={!ingredientCount} onClick={save}>Speichern</Button>
+            {fromAi && !initial && (
+              <Button variant="secondary" className="w-full" disabled={loading} onClick={askAi}>
+                {loading ? 'Neues Rezept wird erstellt …' : 'Anderes Rezept vorschlagen'}
+              </Button>
+            )}
             {!initial && (
               <Button variant="plain" className="w-full" onClick={() => { setDraft(null); setError('') }}>Zurück</Button>
             )}

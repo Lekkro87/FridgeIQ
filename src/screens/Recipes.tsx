@@ -1,4 +1,4 @@
-import { ChevronRight, Crown, Plus, X } from 'lucide-react'
+import { ChevronRight, Crown, Plus, Sparkles, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { RecipeImportSheet } from '../components/RecipeImportSheet'
@@ -33,6 +33,7 @@ export default function Recipes() {
   const [filter, setFilter] = useState(params.get('filter') ?? 'alle')
   const [query, setQuery] = useState('')
   const [importOpen, setImportOpen] = useState(false)
+  const [aiStart, setAiStart] = useState(false) // Fenster direkt im KI-Reiter öffnen
   const own = useOwnRecipes()
   const settings = useSettings()
   const navigate = useNavigate()
@@ -56,7 +57,7 @@ export default function Recipes() {
   return (
     <div>
       <PageHeader title="Rezepte" subtitle="Passend zu deinem Vorrat"
-        right={<IconButton icon={Plus} label="Rezept hinzufügen" onClick={() => setImportOpen(true)} />} />
+        right={<IconButton icon={Plus} label="Rezept hinzufügen" onClick={() => { setAiStart(false); setImportOpen(true) }} />} />
 
       {communityEnabled && (
         <div className="px-4 pb-3">
@@ -117,14 +118,17 @@ export default function Recipes() {
       )}
 
       {!rescueItem && (
-        <div className="px-4 pt-6 pb-2">
-          <Button variant="plain" icon={Plus} className="w-full" onClick={() => setImportOpen(true)}>
+        <div className="space-y-1 px-4 pt-6 pb-2">
+          <Button variant="plain" icon={Sparkles} className="w-full" onClick={() => { setAiStart(true); setImportOpen(true) }}>
+            KI-Rezept aus meinem Vorrat
+          </Button>
+          <Button variant="plain" icon={Plus} className="w-full" onClick={() => { setAiStart(false); setImportOpen(true) }}>
             Eigenes Rezept hinzufügen
           </Button>
         </div>
       )}
 
-      <RecipeImportSheet open={importOpen} onClose={() => setImportOpen(false)} />
+      <RecipeImportSheet open={importOpen} onClose={() => setImportOpen(false)} startMode={aiStart ? 'ki' : undefined} />
     </div>
   )
 }

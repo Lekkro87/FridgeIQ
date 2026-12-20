@@ -47,7 +47,7 @@ export async function POST(request: Request): Promise<Response> {
 
 // ---------- Eingabe prüfen ----------
 
-interface Input { wish: string; servings: number; items: { name: string; amount: string; days: number | null }[] }
+interface Input { wish: string; servings: number; meal: string; kcalTarget: number; avoid: string[]; items: { name: string; amount: string; days: number | null }[] }
 
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/[\r\n]+/g, ' ').trim().slice(0, max) : '')
 
@@ -68,7 +68,11 @@ async function readBody(request: Request): Promise<Input> {
     return [{ name, amount: str(i.amount, 30), days }]
   })
   const servings = typeof body.servings === 'number' ? Math.min(12, Math.max(1, Math.round(body.servings))) : 2
-  return { wish: str(body.wish, 200), servings, items }
+  const meal = ['Frühstück', 'Mittagessen', 'Abendessen', 'Snack'].includes(body.meal as string) ? (body.meal as string) : ''
+  const kcalTarget = typeof body.kcalTarget === 'number' && body.kcalTarget >= 100 && body.kcalTarget <= 2000 ? Math.round(body.kcalTarget) : 0
+  // Titel früherer Vorschläge, damit nicht immer dasselbe kommt (nur Daten)
+  const avoid = (Array.isArray(body.avoid) ? body.avoid : []).slice(0, 10).map((t) => str(t, 80)).filter(Boolean)
+  return { wish: str(body.wish, 200), servings, meal, kcalTarget, avoid, items }
 }
 
 // ---------- Tageslimit (Supabase) ----------
@@ -94,6 +98,8 @@ async function claim(url: string, key: string, token: string) {
 
 const SYSTEM = `Du bist Koch-Assistent einer App gegen Lebensmittelverschwendung. Du bekommst den Vorrat des Nutzers (Name, Menge, Tage bis zum Ablauf; negativ = schon abgelaufen) und optional einen Wunsch.
 Schlage genau ein alltagstaugliches, einfaches Rezept auf Deutsch vor.
+- Ist eine Mahlzeit genannt, passt das Gericht dazu (z. B. Frühstück = kein Eintopf). Ist ein Kalorienziel pro Portion genannt, liegt kcal pro Portion nah daran (±15 %).
+- Schlage keines der Rezepte vor, die unter „Schon vorgeschlagen“ stehen.
 - Verwende vor allem Zutaten aus dem Vorrat, besonders solche, die bald ablaufen. Schon Abgelaufenes nicht verwenden.
 - Du darfst übliche Grundzutaten ergänzen (Salz, Pfeffer, Öl, Mehl, Zucker, Gewürze), die nicht im Vorrat stehen. Weitere fehlende Zutaten nur, wenn nötig, und dann wenige.
 - ingredients: eine Zutat pro Eintrag mit Menge vorne für die genannte Portionenzahl, z. B. „200 g Spaghetti“, „2 Tomaten“, „Salz“.
@@ -131,7 +137,7 @@ async function suggest(input: Input) {
     system: SYSTEM,
     messages: [{
       role: 'user',
-      content: `Portionen: ${input.servings}\nWunsch: ${input.wish || '(keiner)'}\nVorrat:\n${stock}`,
+      content: `Portionen: ${input.servings}\nMahlzeit: ${input.meal || '(egal)'}\nKalorienziel pro Portion: ${input.kcalTarget ? `${input.kcalTarget} kcal` : '(keins)'}\nWunsch: ${input.wish || '(keiner)'}\nSchon vorgeschlagen: ${input.avoid.length ? input.avoid.join('; ') : '(nichts)'}\nVorrat:\n${stock}`,
     }],
   })
   if (response.stop_reason === 'refusal') throw new UserError('Dazu kann kein Rezept erstellt werden.')
