@@ -19,6 +19,7 @@ export function initAnalytics() {
     person_profiles: 'identified_only',
     autocapture: false,
     disable_session_recording: true,
+    disable_surveys: true,
     capture_exceptions: true,
   })
 }
