@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Check, Clock, Copy, Heart, Loader2, MessageCircle, Pause, Plus, Send, Share2, Trash2, Users, Volume2, VolumeX } from 'lucide-react'
+import { Check, Clock, Copy, Heart, Loader2, MessageCircle, Pause, Pencil, Plus, Send, Share2, Trash2, Users, Volume2, VolumeX } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Avatar } from './Avatar'
@@ -128,6 +128,11 @@ export function PostSlide({ post, active, near, liked, muted, signedIn, onToggle
         <Action label="Teilen" onClick={() => setShareOpen(true)}>
           <Share2 size={26} strokeWidth={2} />
         </Action>
+        {mine && (
+          <Action label="Beitrag bearbeiten" onClick={() => navigate(`/community/beitrag/${post.id}/bearbeiten`)}>
+            <Pencil size={22} strokeWidth={2} />
+          </Action>
+        )}
         {mine && (
           <Action label={isText ? 'Beitrag löschen' : 'Video löschen'} onClick={() => void removePost(post, toast, onDeleted)}>
             <Trash2 size={24} strokeWidth={2} />

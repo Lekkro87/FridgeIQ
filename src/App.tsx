@@ -130,6 +130,7 @@ function AppContent() {
               <Route path="/community" element={<Community />} />
               <Route path="/community/neu" element={<NewPost />} />
               <Route path="/community/beitrag/:id" element={<PostPage />} />
+              <Route path="/community/beitrag/:id/bearbeiten" element={<NewPost />} />
               <Route path="/profil" element={<UserProfile />} />
               <Route path="/profil/:username" element={<UserProfile />} />
             </>

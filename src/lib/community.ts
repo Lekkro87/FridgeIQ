@@ -384,6 +384,41 @@ export async function publishTextPost(text: string, photo?: Blob | null): Promis
   return data as unknown as Post
 }
 
+// ---------- Bearbeiten ----------
+
+/** Zutat zurück in eine Zeile für das Formular („200 g Spaghetti“) */
+export const ingredientLine = (i: RecipeIngredient) => `${i.amount} ${i.name}`.trim()
+
+function editError(e: { code?: string }): Error {
+  // 42501 = keine Berechtigung: community-bearbeiten.sql noch nicht ausgeführt
+  if (e.code === '42501') return new Error('Bearbeiten ist noch nicht eingerichtet (supabase/community-bearbeiten.sql fehlt).')
+  if (e.code === 'PGRST116') return new Error('Dieser Beitrag wurde nicht gefunden oder gehört dir nicht.')
+  return new Error('Die Änderungen konnten nicht gespeichert werden. Bist du online?')
+}
+
+/** Rezept-Angaben eines Kochvideos ändern. Video, Likes und Kommentare bleiben unverändert. */
+export async function updatePost(id: string, input: PostInput): Promise<Post> {
+  const ingredients = input.ingredients.map((l) => l.trim()).filter(Boolean).map(parseIngredient).filter((i) => i.name)
+  const { data, error } = await supabase!.from('community_posts').update({
+    title: input.title.trim(), description: input.description.trim(), ingredients,
+    steps: input.steps.map((s) => s.trim()).filter(Boolean),
+    time_min: Math.max(0, Math.round(input.timeMin) || 0), servings: input.servings ?? null,
+  }).eq('id', id).select(POST_COLUMNS).single()
+  if (error) throw editError(error)
+  return data as unknown as Post
+}
+
+/** Text eines Foto-/Text-Beitrags ändern (das Foto bleibt). Ohne Foto muss Text da sein. */
+export async function updateTextPost(post: Post, text: string): Promise<Post> {
+  const body = text.trim()
+  if (!body && !post.image_path) throw new Error('Bitte schreibe einen Text.')
+  if (body.length > MAX_POST_TEXT) throw new Error(`Der Text ist zu lang (höchstens ${MAX_POST_TEXT} Zeichen).`)
+  const { data, error } = await supabase!.from('community_posts').update({ description: body })
+    .eq('id', post.id).select(POST_COLUMNS).single()
+  if (error) throw editError(error)
+  return data as unknown as Post
+}
+
 export async function deletePost(post: Post) {
   const { error } = await supabase!.from('community_posts').delete().eq('id', post.id)
   if (error) throw new Error('Der Beitrag konnte nicht gelöscht werden.')

@@ -1,9 +1,15 @@
 import { ChevronLeft, Film, ImagePlus, Loader2, RefreshCw, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
 import { Button, Group, Segmented, useToast } from '../components/ui'
-import { checkVideo, MAX_POST_TEXT, MAX_VIDEO_MB, MAX_VIDEO_SECONDS, publishPost, publishTextPost, resizePhoto } from '../lib/community'
+import {
+  checkVideo, fetchPost, ingredientLine, MAX_POST_TEXT, MAX_VIDEO_MB, MAX_VIDEO_SECONDS, publishPost, publishTextPost, resizePhoto,
+  updatePost, updateTextPost, type Post,
+} from '../lib/community'
+import { useSettings } from '../lib/hooks'
 
+// Mit :id in der Adresse (/community/beitrag/<id>/bearbeiten) wird ein eigener Beitrag bearbeitet:
+// dasselbe Formular, schon ausgefüllt. Video und Foto bleiben, Likes und Kommentare auch.
 // Beitrag veröffentlichen: entweder Kochvideo mit Rezept oder Text mit optionalem Foto (wie bei Twitter).
 // Kochvideo mit Rezept veröffentlichen: Video, Name, Beschreibung, Zutaten, Schritte, Zeit, Portionen.
 // Danach erscheint der Beitrag im Feed und auf dem eigenen Profil.
@@ -15,6 +21,10 @@ type Mode = 'video' | 'text'
 export default function NewPost() {
   const navigate = useNavigate()
   const toast = useToast()
+  const { id: editId } = useParams()
+  const settings = useSettings()
+  const [editing, setEditing] = useState<Post | null>(null)
+  const [loadError, setLoadError] = useState('')
   const fileRef = useRef<HTMLInputElement>(null)
   const photoRef = useRef<HTMLInputElement>(null)
   const [mode, setMode] = useState<Mode>('video')
@@ -34,6 +44,26 @@ export default function NewPost() {
   const photoUrl = useMemo(() => (photo ? URL.createObjectURL(photo) : undefined), [photo])
   useEffect(() => () => { if (photoUrl) URL.revokeObjectURL(photoUrl) }, [photoUrl])
 
+  // Bearbeiten: Beitrag laden und das Formular füllen
+  useEffect(() => {
+    if (!editId) return
+    let alive = true
+    fetchPost(editId).then((p) => {
+      if (!alive) return
+      if (!p) return setLoadError('Dieser Beitrag wurde nicht gefunden.')
+      setEditing(p)
+      setMode(p.kind)
+      if (p.kind === 'text') setText(p.description)
+      else {
+        setTitle(p.title); setDescription(p.description)
+        setIngredients(p.ingredients.map(ingredientLine).join('\n')); setSteps(p.steps.join('\n'))
+        setTime(p.time_min ? String(p.time_min) : ''); setServings(p.servings ? String(p.servings) : '')
+      }
+    }).catch((e) => alive && setLoadError((e as Error).message))
+    return () => { alive = false }
+  }, [editId])
+  const notMine = !!editing && !!settings && settings.accountUserId !== editing.user_id
+
   const pickPhoto = async (file?: File) => {
     if (!file) return
     setError('')
@@ -48,11 +78,11 @@ export default function NewPost() {
 
   const submitText = async () => {
     setError('')
-    if (!text.trim() && !photo) return setError('Bitte schreibe einen Text oder wähle ein Foto.')
+    if (!editing && !text.trim() && !photo) return setError('Bitte schreibe einen Text oder wähle ein Foto.')
     setBusy(true)
     try {
-      const post = await publishTextPost(text, photo)
-      toast('Beitrag veröffentlicht!')
+      const post = editing ? await updateTextPost(editing, text) : await publishTextPost(text, photo)
+      toast(editing ? 'Änderungen gespeichert' : 'Beitrag veröffentlicht!')
       navigate(`/community/beitrag/${post.id}`, { replace: true })
     } catch (e) {
       setError((e as Error).message)
@@ -79,7 +109,7 @@ export default function NewPost() {
 
   const submit = async () => {
     setError('')
-    if (!video) return setError('Bitte wähle zuerst ein Video aus.')
+    if (!editing && !video) return setError('Bitte wähle zuerst ein Video aus.')
     if (title.trim().length < 2) return setError('Bitte gib dem Rezept einen Namen.')
     if (!ingredientLines.length) return setError('Bitte trage mindestens eine Zutat ein (eine pro Zeile).')
     if (!stepLines.length) return setError('Bitte beschreibe mindestens einen Zubereitungsschritt.')
@@ -89,8 +119,9 @@ export default function NewPost() {
     if (portions !== undefined && (!Number.isFinite(portions) || portions < 1 || portions > 50)) return setError('Die Portionen passen nicht (1 bis 50).')
     setBusy(true)
     try {
-      const post = await publishPost({ title, description, ingredients: ingredientLines, steps: stepLines, timeMin: minutes, servings: portions }, video)
-      toast('Beitrag veröffentlicht!')
+      const input = { title, description, ingredients: ingredientLines, steps: stepLines, timeMin: minutes, servings: portions }
+      const post = editing ? await updatePost(editing.id, input) : await publishPost(input, video!)
+      toast(editing ? 'Änderungen gespeichert' : 'Beitrag veröffentlicht!')
       navigate(`/community/beitrag/${post.id}`, { replace: true })
     } catch (e) {
       setError((e as Error).message)
@@ -105,11 +136,16 @@ export default function NewPost() {
           <ChevronLeft size={28} strokeWidth={2.2} /> Zurück
         </button>
       </div>
-      <h1 className="px-4 pb-4 text-[34px] font-bold leading-tight tracking-tight">Beitrag erstellen</h1>
+      <h1 className="px-4 pb-4 text-[34px] font-bold leading-tight tracking-tight">{editId ? 'Beitrag bearbeiten' : 'Beitrag erstellen'}</h1>
 
+      {(loadError || notMine || (editId && !editing)) ? (
+        <p className="px-4 text-[17px] text-muted">
+          {loadError || (notMine ? 'Diesen Beitrag kannst du nicht bearbeiten.' : <Loader2 className="animate-spin" />)}
+        </p>
+      ) : (
       <div className="space-y-5 px-4">
-        <Segmented<Mode> value={mode} onChange={(m) => { setMode(m); setError('') }}
-          options={[{ value: 'video', label: 'Kochvideo' }, { value: 'text', label: 'Foto & Text' }]} />
+        {!editId && <Segmented<Mode> value={mode} onChange={(m) => { setMode(m); setError('') }}
+          options={[{ value: 'video', label: 'Kochvideo' }, { value: 'text', label: 'Foto & Text' }]} />}
 
         {mode === 'text' && (
           <>
@@ -118,7 +154,7 @@ export default function NewPost() {
                 placeholder="Was gibt’s Neues in deiner Küche?" className={fieldBox} />
               <p className="px-4 pb-2 text-right text-[13px] tabular-nums text-muted">{text.length} / {MAX_POST_TEXT}</p>
             </Group>
-            {photo ? (
+            {editing ? (editing.image_path && <p className="px-1 text-[13px] text-muted">Das Foto bleibt. Um es zu ändern, lösche den Beitrag und lege ihn neu an.</p>) : photo ? (
               <div className="relative overflow-hidden rounded-[20px] bg-black">
                 <img src={photoUrl} alt="Vorschau" className="mx-auto max-h-[360px] w-full object-contain" />
                 <button type="button" onClick={() => setPhoto(null)} aria-label="Foto entfernen"
@@ -138,15 +174,15 @@ export default function NewPost() {
               onChange={(e) => void pickPhoto(e.target.files?.[0])} />
             {error && <p className="px-1 text-[15px] text-red">{error}</p>}
             <Button className="w-full" onClick={submitText} disabled={busy}>
-              {busy ? <><Loader2 size={20} className="animate-spin" /> Wird hochgeladen …</> : 'Veröffentlichen'}
+              {busy ? <><Loader2 size={20} className="animate-spin" /> {editing ? 'Wird gespeichert …' : 'Wird hochgeladen …'}</> : editing ? 'Speichern' : 'Veröffentlichen'}
             </Button>
-            <p className="px-1 text-center text-[13px] text-muted">Mit dem Veröffentlichen ist dein Beitrag für alle sichtbar, auch für Besucher mit dem Link.</p>
+            {!editing && <p className="px-1 text-center text-[13px] text-muted">Mit dem Veröffentlichen ist dein Beitrag für alle sichtbar, auch für Besucher mit dem Link.</p>}
           </>
         )}
 
         {mode === 'video' && <>
-        {/* 1. Video */}
-        <div>
+        {/* 1. Video (beim Bearbeiten bleibt das Video, wie es ist) */}
+        {!editing && <div>
           {video ? (
             <div className="overflow-hidden rounded-[20px] bg-black">
               <video src={previewUrl} controls playsInline muted className="mx-auto aspect-[9/16] max-h-[420px] w-full object-contain" />
@@ -165,7 +201,8 @@ export default function NewPost() {
           )}
           <input ref={fileRef} type="file" accept="video/mp4,video/quicktime,video/webm" className="hidden"
             onChange={(e) => void pick(e.target.files?.[0])} />
-        </div>
+        </div>}
+        {editing && <p className="px-1 text-[13px] text-muted">Das Video bleibt. Um es zu ändern, lösche den Beitrag und lege ihn neu an.</p>}
 
         {/* 2.–3. Name und Beschreibung */}
         <Group>
@@ -212,12 +249,14 @@ export default function NewPost() {
 
         {/* 8. Veröffentlichen */}
         <Button className="w-full" onClick={submit} disabled={busy}>
-          {busy ? <><Loader2 size={20} className="animate-spin" /> Wird hochgeladen …</> : 'Veröffentlichen'}
+          {busy ? <><Loader2 size={20} className="animate-spin" /> {editing ? 'Wird gespeichert …' : 'Wird hochgeladen …'}</> : editing ? 'Speichern' : 'Veröffentlichen'}
         </Button>
-        {busy && <p className="px-1 text-center text-[13px] text-muted">Das Video wird hochgeladen. Das kann je nach Verbindung etwas dauern, bitte diese Seite offen lassen.</p>}
-        <p className="px-1 text-center text-[13px] text-muted">Mit dem Veröffentlichen ist dein Beitrag für alle sichtbar, auch für Besucher mit dem Link.</p>
+        {busy && !editing && <p className="px-1 text-center text-[13px] text-muted">Das Video wird hochgeladen. Das kann je nach Verbindung etwas dauern, bitte diese Seite offen lassen.</p>}
+        {!editing && <p className="px-1 text-center text-[13px] text-muted">Mit dem Veröffentlichen ist dein Beitrag für alle sichtbar, auch für Besucher mit dem Link.</p>}
+        {editing && <p className="px-1 text-center text-[13px] text-muted">Rezepte, die andere schon zu ihren Rezepten hinzugefügt haben, bleiben so, wie sie waren.</p>}
         </>}
       </div>
+      )}
     </div>
   )
 }

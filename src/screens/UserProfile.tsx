@@ -144,6 +144,7 @@ export default function UserProfile() {
 /** Kachel im Raster: Videobild erst laden, wenn sie im Bild ist (spart Datenvolumen) */
 function PostTile({ post, onOpen, onDelete }: { post: Post; onOpen: () => void; onDelete?: () => void }) {
   const toast = useToast()
+  const navigate = useNavigate()
   const ref = useRef<HTMLButtonElement>(null)
   const [visible, setVisible] = useState(false)
   useEffect(() => {
@@ -169,6 +170,12 @@ function PostTile({ post, onOpen, onDelete }: { post: Post; onOpen: () => void; 
         </p>
       </div>
     </button>
+    {onDelete && (
+      <button type="button" aria-label="Beitrag bearbeiten" onClick={() => navigate(`/community/beitrag/${post.id}/bearbeiten`)}
+        className="absolute left-1 top-1 grid h-9 w-9 place-items-center rounded-full bg-black/50 text-white backdrop-blur-sm active:bg-black/70">
+        <Pencil size={17} />
+      </button>
+    )}
     {onDelete && (
       <button type="button" aria-label={post.kind === 'video' ? `Video „${post.title}“ löschen` : 'Beitrag löschen'} onClick={() => void removePost(post, toast, onDelete)}
         className="absolute right-1 top-1 grid h-9 w-9 place-items-center rounded-full bg-black/50 text-white backdrop-blur-sm active:bg-black/70">
