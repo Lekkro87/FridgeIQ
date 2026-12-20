@@ -31,6 +31,12 @@ assert.match(t, /og:url" content="https:\/\/app\.test\/community\/beitrag\//)
 assert.equal(t.includes('content="alt"'), false)
 assert.equal(t.includes('<b>'), false) // nichts Ungemaskiertes
 
+// Video mit Standbild: das Standbild als Bild
+row = { kind: 'video', title: 'Suppe', description: '', image_path: null, thumb_path: 'u1/t.jpg', author: { username: 'a' } }
+t = await (await call(ID)).text()
+assert.match(t, /og:image" content="https:\/\/x\.supabase\.co\/storage\/v1\/object\/public\/community-images\/u1\/t\.jpg"/)
+assert.match(t, /twitter:card" content="summary"/)
+
 // Foto-Beitrag: Foto als Bild, große Karte
 row = { kind: 'text', title: '', description: 'Mein Wochenvorrat', image_path: 'u1/a b.jpg', author: [{ username: 'marlene' }] }
 t = await (await call(ID)).text()

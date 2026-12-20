@@ -6,8 +6,8 @@
 // Schutz:
 // - Liest nur öffentliche Daten (Beiträge sind für alle lesbar), nur mit dem Publishable Key.
 // - Die ID muss eine UUID sein, alles aus der Datenbank wird für HTML maskiert.
-// - Bild nur von der eigenen Supabase-Adresse (Foto-Beiträge), sonst das App-Logo. Bei Videos gibt es
-//   kein Standbild (dafür bräuchte es eine Umrechnung auf dem Server).
+// - Bild nur von der eigenen Supabase-Adresse: Foto bzw. Standbild des Videos (das macht die App beim
+//   Hochladen), sonst das App-Logo (alte Videos).
 // - Geht etwas schief, kommt trotzdem die normale App (ohne Vorschau), nie eine Fehlerseite.
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -34,6 +34,7 @@ interface Row {
   title: string
   description: string
   image_path?: string | null
+  thumb_path?: string | null
   author: { username: string } | { username: string }[] | null
 }
 
@@ -87,9 +88,11 @@ async function loadPost(id: string): Promise<Row | null> {
     return res.ok ? ((await res.json()) as Row[])[0] ?? null : undefined
   }
   const author = 'author:community_profiles(username)'
-  const full = await get(`kind,title,description,image_path,${author}`)
+  const full = await get(`kind,title,description,image_path,thumb_path,${author}`)
   if (full !== undefined) return full
-  // Spalten kind/image_path fehlen noch (community-fotos.sql nicht ausgeführt): alte Form
+  // Spalten fehlen noch (community-melden.sql bzw. community-fotos.sql nicht ausgeführt): ältere Formen
+  const noThumb = await get(`kind,title,description,image_path,${author}`)
+  if (noThumb !== undefined) return noThumb
   return (await get(`title,description,${author}`)) ?? null
 }
 
@@ -103,10 +106,11 @@ function buildTags(post: Row, origin: string, pageUrl: string): { title: string;
     ? body || FALLBACK_DESCRIPTION
     : body ? `Kochvideo von ${byline} – ${body}` : `Kochvideo mit Rezept von ${byline}`
 
-  // Foto-Beitrag: das Foto, sonst das App-Logo
   const base = (process.env.VITE_SUPABASE_URL ?? '').replace(/\/+$/, '')
-  const photo = isText && post.image_path && base
-    ? `${base}/storage/v1/object/public/community-images/${post.image_path.split('/').map(encodeURIComponent).join('/')}`
+  // Foto-Beitrag: das Foto, Kochvideo: das Standbild (alte Videos haben keins)
+  const file = isText ? post.image_path : post.thumb_path
+  const photo = file && base
+    ? `${base}/storage/v1/object/public/community-images/${file.split('/').map(encodeURIComponent).join('/')}`
     : ''
   const image = photo || `${origin}/icons/icon-512-v2.png`
 
@@ -119,7 +123,7 @@ function buildTags(post: Row, origin: string, pageUrl: string): { title: string;
     t('og:description', description),
     t('og:url', pageUrl),
     t('og:image', image),
-    t('twitter:card', photo ? 'summary_large_image' : 'summary'),
+    t('twitter:card', isText && photo ? 'summary_large_image' : 'summary'),
     t('twitter:title', title),
     t('twitter:description', description),
     t('twitter:image', image),

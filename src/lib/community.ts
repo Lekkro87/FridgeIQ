@@ -230,28 +230,33 @@ export interface Post {
   servings: number | null
   video_path: string | null
   image_path: string | null
+  /** Standbild eines Kochvideos (fehlt bei alten Videos) */
+  thumb_path: string | null
   like_count: number
   comment_count: number
   created_at: string
   author: PublicProfile
 }
 
-const POST_COLUMNS = 'id, user_id, kind, title, description, ingredients, steps, time_min, servings, video_path, image_path, like_count, comment_count, created_at, author:community_profiles(user_id, username, avatar, avatar_path)'
+const POST_COLUMNS = 'id, user_id, kind, title, description, ingredients, steps, time_min, servings, video_path, image_path, thumb_path, like_count, comment_count, created_at, author:community_profiles(user_id, username, avatar, avatar_path)'
 export const FEED_PAGE = 8
 
 export const postUrl = (id: string) => `${appBaseUrl()}/community/beitrag/${id}`
 
-/** Spalten ohne die neuen Felder: gilt, solange supabase/community-fotos.sql noch nicht ausgeführt ist */
-const LEGACY_COLUMNS = POST_COLUMNS.replace(' kind,', '').replace(' image_path,', '')
+/** Ohne Standbild: gilt, solange supabase/community-melden.sql noch nicht ausgeführt ist */
+const NO_THUMB_COLUMNS = POST_COLUMNS.replace(' thumb_path,', '')
+/** Ohne die Foto-Felder: gilt, solange supabase/community-fotos.sql noch nicht ausgeführt ist */
+const LEGACY_COLUMNS = NO_THUMB_COLUMNS.replace(' kind,', '').replace(' image_path,', '')
 
 /** Beiträge laden; fehlen die neuen Spalten noch, mit den alten Spalten wiederholen (alles sind dann Videos) */
 async function selectPosts(build: (columns: string) => PromiseLike<{ data: unknown; error: { code?: string } | null }>): Promise<Post[]> {
   let res = await build(POST_COLUMNS)
-  let legacy = false
-  if (res.error?.code === '42703') { res = await build(LEGACY_COLUMNS); legacy = true }
+  let level = 0 // 0 = alles, 1 = ohne Standbild, 2 = auch ohne Foto-Felder
+  if (res.error?.code === '42703') { res = await build(NO_THUMB_COLUMNS); level = 1 }
+  if (res.error?.code === '42703') { res = await build(LEGACY_COLUMNS); level = 2 }
   if (res.error) throw feedError(res.error)
   const rows = (res.data ?? []) as unknown as Post[]
-  return legacy ? rows.map((p) => ({ ...p, kind: 'video' as const, image_path: null })) : rows
+  return level === 0 ? rows : rows.map((p) => ({ ...p, thumb_path: null, ...(level === 2 ? { kind: 'video' as const, image_path: null } : {}) }))
 }
 
 /** Neueste Beiträge zuerst. Mit `before` (created_at des letzten) folgt die nächste Seite. */
@@ -310,6 +315,36 @@ export interface PostInput {
   servings?: number
 }
 
+/** Ein Bild aus dem Video (Mitte, höchstens 720 px) als JPEG; null, wenn der Browser das Video nicht lesen kann */
+export async function videoThumbnail(file: File): Promise<Blob | null> {
+  const url = URL.createObjectURL(file)
+  try {
+    const v = document.createElement('video')
+    v.muted = true
+    v.playsInline = true
+    v.preload = 'auto'
+    const seeked = new Promise<boolean>((resolve) => {
+      const done = (ok: boolean) => { clearTimeout(timer); resolve(ok) }
+      const timer = setTimeout(() => done(false), 8000)
+      v.onerror = () => done(false)
+      v.onloadedmetadata = () => { v.currentTime = Math.min(1, (v.duration || 2) / 2) }
+      v.onseeked = () => done(true)
+    })
+    v.src = url
+    if (!(await seeked) || !v.videoWidth) return null
+    const scale = Math.min(1, 720 / Math.max(v.videoWidth, v.videoHeight))
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.round(v.videoWidth * scale)
+    canvas.height = Math.round(v.videoHeight * scale)
+    canvas.getContext('2d')!.drawImage(v, 0, 0, canvas.width, canvas.height)
+    return await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.8))
+  } catch {
+    return null
+  } finally {
+    URL.revokeObjectURL(url)
+  }
+}
+
 /** Video hochladen und Beitrag anlegen. Klappt das Anlegen nicht, wird das Video wieder entfernt. */
 export async function publishPost(input: PostInput, video: File): Promise<Post> {
   const userId = await currentUserId()
@@ -317,14 +352,24 @@ export async function publishPost(input: PostInput, video: File): Promise<Post> 
   const path = `${userId}/${newId()}.${ext}`
   const up = await supabase!.storage.from('community-videos').upload(path, video, { contentType: video.type, cacheControl: '31536000' })
   if (up.error) throw new Error(/size|too large|exceed/i.test(up.error.message) ? `Das Video ist zu groß (höchstens ${MAX_VIDEO_MB} MB).` : 'Das Video konnte nicht hochgeladen werden. Bist du online?')
+  // Standbild für Link-Vorschau und Raster: nur ein Bonus, ohne klappt alles andere trotzdem
+  let thumb: string | null = null
+  const frame = await videoThumbnail(video)
+  if (frame) {
+    const tp = `${userId}/${newId()}.jpg`
+    const tu = await supabase!.storage.from('community-images').upload(tp, frame, { contentType: 'image/jpeg', cacheControl: '31536000' })
+    if (!tu.error) thumb = tp
+  }
   const ingredients = input.ingredients.map((l) => l.trim()).filter(Boolean).map(parseIngredient).filter((i) => i.name)
   const { data, error } = await supabase!.from('community_posts').insert({
     title: input.title.trim(), description: input.description.trim(), ingredients,
     steps: input.steps.map((s) => s.trim()).filter(Boolean),
     time_min: Math.max(0, Math.round(input.timeMin) || 0), servings: input.servings ?? null, video_path: path,
+    ...(thumb ? { thumb_path: thumb } : {}),
   }).select(POST_COLUMNS).single()
   if (error) {
     await supabase!.storage.from('community-videos').remove([path])
+    if (thumb) await supabase!.storage.from('community-images').remove([thumb])
     throw new Error(error.code === 'P0001' ? 'Du hast heute schon viele Beiträge veröffentlicht. Versuch es morgen wieder.'
       : error.code === '42P01' || error.code === 'PGRST205' ? 'Die Community ist noch nicht eingerichtet (supabase/community.sql fehlt).'
       : 'Der Beitrag konnte nicht veröffentlicht werden.')
@@ -423,7 +468,30 @@ export async function deletePost(post: Post) {
   const { error } = await supabase!.from('community_posts').delete().eq('id', post.id)
   if (error) throw new Error('Der Beitrag konnte nicht gelöscht werden.')
   if (post.video_path) void supabase!.storage.from('community-videos').remove([post.video_path]).catch(() => {})
-  if (post.image_path) void supabase!.storage.from('community-images').remove([post.image_path]).catch(() => {})
+  const images = [post.image_path, post.thumb_path].filter((p): p is string => !!p)
+  if (images.length) void supabase!.storage.from('community-images').remove(images).catch(() => {})
+}
+
+// ---------- Melden ----------
+
+export const REPORT_REASONS = [
+  { value: 'spam', label: 'Spam oder Werbung' },
+  { value: 'unangemessen', label: 'Unangemessener Inhalt' },
+  { value: 'urheberrecht', label: 'Fremdes Video oder Foto (Urheberrecht)' },
+  { value: 'sonstiges', label: 'Etwas anderes' },
+] as const
+export type ReportReason = (typeof REPORT_REASONS)[number]['value']
+
+/** Beitrag melden. Du siehst die Meldungen im Supabase-Dashboard (Tabelle post_reports). */
+export async function reportPost(postId: string, reason: ReportReason) {
+  const userId = await currentUserId()
+  const { error } = await supabase!.from('post_reports').insert({ post_id: postId, user_id: userId, reason })
+  if (!error) return
+  if (error.code === '23505') throw new Error('Du hast diesen Beitrag schon gemeldet.')
+  if (error.code === 'P0001') throw new Error('Du hast gerade sehr viele Meldungen geschickt. Versuch es später nochmal.')
+  if (error.code === '42501') throw new Error('Das ist dein eigener Beitrag, oder Melden ist noch nicht eingerichtet (supabase/community-melden.sql).')
+  if (error.code === '42P01' || error.code === 'PGRST205') throw new Error('Melden ist noch nicht eingerichtet (supabase/community-melden.sql fehlt).')
+  throw new Error('Die Meldung konnte nicht gesendet werden. Bist du online?')
 }
 
 // ---------- Likes ----------

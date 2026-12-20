@@ -158,7 +158,8 @@ function PostTile({ post, onOpen, onDelete }: { post: Post; onOpen: () => void; 
     <div className="relative">
     <button ref={ref} type="button" onClick={onOpen} aria-label={post.title || post.description.slice(0, 40) || 'Beitrag'}
       className="relative block aspect-[9/16] w-full overflow-hidden rounded-[10px] bg-gradient-to-b from-brand to-brand-dark text-left text-white active:opacity-80">
-      {visible && post.video_path && <video src={`${videoUrl(post.video_path)}#t=0.1`} preload="metadata" muted playsInline className="absolute inset-0 h-full w-full object-cover" />}
+      {visible && post.video_path && post.thumb_path && <img src={imageUrl(post.thumb_path)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />}
+      {visible && post.video_path && !post.thumb_path && <video src={`${videoUrl(post.video_path)}#t=0.1`} preload="metadata" muted playsInline className="absolute inset-0 h-full w-full object-cover" />}
       {visible && post.image_path && <img src={imageUrl(post.image_path)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />}
       {post.kind === 'text' && !post.image_path && <p className="absolute inset-x-0 top-0 line-clamp-6 p-2 text-[12px] leading-snug">{post.description}</p>}
       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-1.5 pb-1.5 pt-6">

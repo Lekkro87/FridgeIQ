@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Check, Clock, Copy, Heart, Loader2, MessageCircle, Pause, Pencil, Plus, Send, Share2, Trash2, Users, Volume2, VolumeX } from 'lucide-react'
+import { Check, Clock, Copy, Flag, Heart, Loader2, MessageCircle, Pause, Pencil, Plus, Send, Share2, Trash2, Users, Volume2, VolumeX } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Avatar } from './Avatar'
@@ -7,7 +7,7 @@ import { Button, Group, Row, Sheet, useToast } from './ui'
 import { db } from '../db/db'
 import {
   addComment, addPostToRecipes, deleteComment, deletePost, fetchComments, postUrl, savedRecipeId, setLike,
-  imageUrl, shortCount, timeAgo, videoUrl, type Post, type PostComment,
+  imageUrl, REPORT_REASONS, reportPost, shortCount, timeAgo, videoUrl, type Post, type PostComment, type ReportReason,
 } from '../lib/community'
 import { plural } from '../lib/date'
 import { useSettings } from '../lib/hooks'
@@ -46,6 +46,7 @@ export function PostSlide({ post, active, near, liked, muted, signedIn, onToggle
   const [progress, setProgress] = useState(0)
   const [commentsOpen, setCommentsOpen] = useState(false)
   const [shareOpen, setShareOpen] = useState(false)
+  const [reportOpen, setReportOpen] = useState(false)
   const [recipeOpen, setRecipeOpen] = useState(false)
   const [adding, setAdding] = useState(false)
   const saved = useLiveQuery(async () => !!(await db.recipes.get(savedRecipeId(post.id))), [post.id])
@@ -98,7 +99,7 @@ export function PostSlide({ post, active, near, liked, muted, signedIn, onToggle
         <img src={imageUrl(post.image_path)} alt="" className="absolute inset-0 h-full w-full object-contain" />
       )}
       {!isText && near && !failed && post.video_path && (
-        <video ref={videoRef} src={videoUrl(post.video_path)} playsInline loop muted={muted} preload={active ? 'auto' : 'metadata'}
+        <video ref={videoRef} src={videoUrl(post.video_path)} poster={post.thumb_path ? imageUrl(post.thumb_path) : undefined} playsInline loop muted={muted} preload={active ? 'auto' : 'metadata'}
           onClick={() => setPaused((p) => !p)}
           onLoadedData={() => setReady(true)}
           onLoadedMetadata={(e) => setContain(e.currentTarget.videoWidth > e.currentTarget.videoHeight)}
@@ -128,6 +129,11 @@ export function PostSlide({ post, active, near, liked, muted, signedIn, onToggle
         <Action label="Teilen" onClick={() => setShareOpen(true)}>
           <Share2 size={26} strokeWidth={2} />
         </Action>
+        {!mine && (
+          <Action label="Beitrag melden" onClick={requireLogin(() => setReportOpen(true))}>
+            <Flag size={22} strokeWidth={2} />
+          </Action>
+        )}
         {mine && (
           <Action label="Beitrag bearbeiten" onClick={() => navigate(`/community/beitrag/${post.id}/bearbeiten`)}>
             <Pencil size={22} strokeWidth={2} />
@@ -188,6 +194,7 @@ export function PostSlide({ post, active, near, liked, muted, signedIn, onToggle
       <CommentsSheet post={post} open={commentsOpen} onClose={() => setCommentsOpen(false)} signedIn={signedIn}
         myId={settings?.accountUserId} onLoginNeeded={onLoginNeeded} onCount={onCommentCount} />
       <ShareSheet post={post} open={shareOpen} onClose={() => setShareOpen(false)} />
+      <ReportSheet post={post} open={reportOpen} onClose={() => setReportOpen(false)} />
       <RecipeSheet post={post} open={recipeOpen} onClose={() => setRecipeOpen(false)} saved={!!saved} adding={adding} onAdd={() => { setRecipeOpen(false); void add() }}
         mine={settings?.accountUserId === post.user_id} onDeleted={() => { setRecipeOpen(false); onDeleted() }} />
       </div>
@@ -313,6 +320,35 @@ export function ShareSheet({ post, open, onClose }: { post: Post; open: boolean;
         {canShare && <Row onClick={share} leading={<Share2 size={22} className="text-brand" />} title="Teilen über …" subtitle="Nachrichten, WhatsApp und andere Apps" />}
       </Group>
       <p className="mt-2 px-1 text-[13px] text-muted">Wer den Link öffnet, sieht den Beitrag auch ohne Konto. Liken und kommentieren geht nur mit Anmeldung.</p>
+    </Sheet>
+  )
+}
+
+// ---------- Melden ----------
+
+function ReportSheet({ post, open, onClose }: { post: Post; open: boolean; onClose: () => void }) {
+  const toast = useToast()
+  const [busy, setBusy] = useState(false)
+  const send = async (reason: ReportReason) => {
+    setBusy(true)
+    try {
+      await reportPost(post.id, reason)
+      toast('Danke, wir schauen uns den Beitrag an.')
+      onClose()
+    } catch (e) {
+      toast((e as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <Sheet open={open} onClose={onClose} title="Beitrag melden">
+      <p className="mb-3 px-1 text-[14px] text-muted">Was ist das Problem? Deine Meldung ist anonym, der Ersteller erfährt nichts davon.</p>
+      <Group>
+        {REPORT_REASONS.map((r) => (
+          <Row key={r.value} title={r.label} chevron onClick={busy ? undefined : () => void send(r.value)} />
+        ))}
+      </Group>
     </Sheet>
   )
 }
