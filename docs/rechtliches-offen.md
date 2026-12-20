@@ -15,5 +15,5 @@ Alle Texte (`src/screens/Legal.tsx`) sind **Entwürfe** und von keinem Anwalt ge
 
 ## Offen
 - Impressum: PLZ, Ort und Land sind eingetragen.
-- Widerrufsbelehrung, sobald echte Zahlungen kommen.
+- Widerrufsbelehrung: Entwurf steht unter `/widerruf` (FAGG, 14 Tage, Muster-Formular). Vor echten Zahlungen noch nötig: Häkchen beim Kauf „Leistung sofort beginnen, Widerrufsrecht erlischt bei voller Erfüllung“, Bestätigungs-Mail mit der Belehrung, Preis inkl. USt., Button „zahlungspflichtig bestellen“, Kündigung leicht auffindbar; Text prüfen lassen.
 - Rechtliche Prüfung der Texte; ggf. Auftragsverarbeitung mit Supabase/Vercel/Anthropic prüfen.

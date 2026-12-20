@@ -14,6 +14,7 @@ const STAND = '20.12.2026'
 export const LEGAL_LINKS = [
   { to: '/datenschutz', label: 'Datenschutz' },
   { to: '/nutzung', label: 'Nutzungsbedingungen' },
+  { to: '/widerruf', label: 'Widerruf' },
   { to: '/impressum', label: 'Impressum' },
   { to: '/bildnachweise', label: 'Bildnachweise' },
 ] as const
@@ -119,6 +120,32 @@ export function Nutzung() {
       <p>FridgeIQ wird ohne Gewähr bereitgestellt. Für leichte Fahrlässigkeit wird, soweit gesetzlich zulässig, nicht gehaftet. Die App kann sich jederzeit ändern oder eingestellt werden.</p>
       <h2>Kontakt</h2>
       <p><a href={`mailto:${MAIL}`}>{MAIL}</a></p>
+    </Page>
+  )
+}
+
+export function Widerruf() {
+  return (
+    <Page title="Widerrufsbelehrung">
+      <p className="rounded-[20px] bg-amber-soft p-3.5">Entwurf für kostenpflichtige Abos (nach österreichischem Fern- und Auswärtsgeschäfte-Gesetz, FAGG). Er gilt erst, wenn FridgeIQ echte Zahlungen anbietet. Derzeit wird nichts bezahlt.</p>
+      <h2>Widerrufsrecht</h2>
+      <p>Du hast das Recht, binnen 14 Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen. Die Widerrufsfrist beträgt 14 Tage ab dem Tag des Vertragsabschlusses.</p>
+      <p>Um dein Widerrufsrecht auszuüben, musst du uns ({OWNER}, {STREET}, {CITY}, E-Mail: <a href={`mailto:${MAIL}`}>{MAIL}</a>) mittels einer eindeutigen Erklärung (z. B. E-Mail) über deinen Entschluss, diesen Vertrag zu widerrufen, informieren. Du kannst dafür das untenstehende Muster-Widerrufsformular verwenden, das aber nicht vorgeschrieben ist. Zur Wahrung der Frist reicht es, die Mitteilung vor Ablauf der Frist abzusenden.</p>
+      <h2>Folgen des Widerrufs</h2>
+      <p>Wenn du den Vertrag widerrufst, zahlen wir dir alle Zahlungen, die wir von dir erhalten haben, unverzüglich und spätestens binnen 14 Tagen ab dem Tag zurück, an dem uns deine Mitteilung über den Widerruf erreicht hat. Dafür verwenden wir dasselbe Zahlungsmittel wie bei der ursprünglichen Zahlung.</p>
+      <p>Hast du verlangt, dass die Leistung (das Abo) schon während der Widerrufsfrist beginnen soll, zahlst du uns einen angemessenen Betrag, der dem Anteil der bis zum Widerruf bereits erbrachten Leistung im Vergleich zum Gesamtumfang entspricht.</p>
+      <h2>Vorzeitiges Ende des Widerrufsrechts</h2>
+      <p>Das Widerrufsrecht erlischt bei einem Abo, wenn wir die Leistung vollständig erbracht haben und erst begonnen haben, nachdem du ausdrücklich zugestimmt und bestätigt hast, dass du dein Widerrufsrecht mit vollständiger Vertragserfüllung verlierst. Diese Zustimmung holen wir vor dem Kauf mit einem eigenen Häkchen ein.</p>
+      <h2>Muster-Widerrufsformular</h2>
+      <p>Wenn du den Vertrag widerrufen willst, kannst du dieses Formular ausfüllen und an uns senden:</p>
+      <ul>
+        <li>An {OWNER}, {STREET}, {CITY}, {MAIL}:</li>
+        <li>Hiermit widerrufe(n) ich/wir den von mir/uns abgeschlossenen Vertrag über den Kauf der folgenden Leistung: (Abo-Name)</li>
+        <li>Bestellt am / erhalten am:</li>
+        <li>Name des/der Verbraucher(s):</li>
+        <li>Anschrift des/der Verbraucher(s):</li>
+        <li>Datum (und Unterschrift, nur bei Mitteilung auf Papier):</li>
+      </ul>
     </Page>
   )
 }

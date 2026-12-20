@@ -16,7 +16,7 @@ import Diary from './screens/Diary'
 import { Offers, Order } from './screens/DemoScreens'
 import Fridge from './screens/Fridge'
 import Home from './screens/Home'
-import { Bildnachweise, Datenschutz, Impressum, Nutzung } from './screens/Legal'
+import { Bildnachweise, Datenschutz, Impressum, Nutzung, Widerruf } from './screens/Legal'
 import Invite from './screens/Invite'
 import Login from './screens/Login'
 import NewPost from './screens/NewPost'
@@ -68,6 +68,7 @@ const LEGAL_ROUTES = [
   <Route key="i" path="/impressum" element={<Impressum />} />,
   <Route key="d" path="/datenschutz" element={<Datenschutz />} />,
   <Route key="n" path="/nutzung" element={<Nutzung />} />,
+  <Route key="w" path="/widerruf" element={<Widerruf />} />,
   <Route key="b" path="/bildnachweise" element={<Bildnachweise />} />,
 ]
 
@@ -100,7 +101,7 @@ function AppContent() {
       )
     }
     // Rechtstexte müssen auch ohne Anmeldung lesbar sein
-    if (/^\/(impressum|datenschutz|nutzung|bildnachweise)$/.test(pathname)) {
+    if (/^\/(impressum|datenschutz|nutzung|widerruf|bildnachweise)$/.test(pathname)) {
       return <Routes>{LEGAL_ROUTES}</Routes>
     }
     return <Login />
@@ -142,6 +143,7 @@ function AppContent() {
           <Route path="/impressum" element={<Impressum />} />
           <Route path="/datenschutz" element={<Datenschutz />} />
           <Route path="/nutzung" element={<Nutzung />} />
+          <Route path="/widerruf" element={<Widerruf />} />
           <Route path="/bildnachweise" element={<Bildnachweise />} />
           <Route path="/rundgang" element={<TourPage />} />
           {communityEnabled && (
