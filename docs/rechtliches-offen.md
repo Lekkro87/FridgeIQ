@@ -11,7 +11,7 @@ Alle Texte (`src/screens/Legal.tsx`) sind **Entwürfe** und von keinem Anwalt ge
 - Barrierefreiheit: Fokusrahmen, Escape im Fenster, Tastatur für Löschen-Symbol, Alt-Texte für Inhaltsbilder, Plakette „Beliebt“ entfernt.
 
 ## Offen
-- **PLZ und Ort** im Impressum ergänzen (`CITY` in `Legal.tsx`) und Land/Datenschutzbehörde prüfen.
+- Impressum: PLZ, Ort und Land sind eingetragen.
 - Kontrast der Farben (muted, amber, red) mit Prüfwerkzeug messen.
 - Alternative zum Wischen für Tastatur/Bedienhilfen.
 - Widerrufsbelehrung, sobald echte Zahlungen kommen.

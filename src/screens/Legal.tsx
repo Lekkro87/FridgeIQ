@@ -7,7 +7,7 @@ import recipes from '../data/recipes.json'
 // Kontaktdaten stehen nur hier oben, damit man sie an einer Stelle ändert.
 const OWNER = 'Leon Schachinger'
 const STREET = 'Gärtnerstraße 4'
-const CITY = '[PLZ und Ort bitte ergänzen]'
+const CITY = '4020 Linz, Österreich'
 const MAIL = 'fridgeiq.business@gmail.com'
 const STAND = '20.12.2026'
 
