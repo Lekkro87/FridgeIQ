@@ -39,6 +39,8 @@ export default function RecipeDetail() {
   const recipe = builtIn ?? stored ?? undefined
   const [chosenServings, setServings] = useState<number>()
   const [cookedOpen, setCookedOpen] = useState(false)
+  // Vom Wochenplan: wie viele Portionen man selbst gegessen hat (kommt ins Tagebuch)
+  const [eaten, setEaten] = useState(1)
   const [editOpen, setEditOpen] = useState(false)
   const [imageBroken, setImageBroken] = useState(false)
   // „Gekocht!“: verwendete Produkte, wie viel davon und ob abgezogen werden soll
@@ -102,6 +104,7 @@ export default function RecipeDetail() {
     // Mit bekannter Menge vorgewählt (nur die Rezeptmenge wird abgezogen).
     // Ohne umrechenbare Menge nicht gewählt: abhaken heißt dann „ganz aufgebraucht“.
     setUses(list.map((u) => ({ ...u, on: (u.take ?? 0) > 0 })))
+    setEaten(Math.min(1, servings))
     setCookedOpen(true)
   }
   const remove = async () => {
@@ -117,18 +120,18 @@ export default function RecipeDetail() {
     for (const u of chosen) if (await takeFromStock(u.item.id!, u.take)) closed++
     // Nur vom Wochenplan aus und nur mit bekannten Nährwerten: Portionen ins Tagebuch
     let logged = false
-    if (planMeal && planDay && recipe.kcal > 0) {
+    if (planMeal && planDay && recipe.kcal > 0 && eaten > 0) {
       // Mahlzeit aus dem Plan, eingetragen wird auf heute
       // 1 „Portion“ = 100 g, dann sind die Werte pro 100 g genau die Werte pro Portion
       await addDiaryEntry({
         date: todayISO(), meal: planMeal, name: recipe.title, emoji: recipe.emoji,
-        amount: servings, unit: 'portion', grams: servings * 100,
+        amount: eaten, unit: 'portion', grams: eaten * 100,
         per100: { kcal: recipe.kcal, protein: recipe.protein, carbs: recipe.carbs, fat: recipe.fat },
         base: 'g', piece: { label: 'Portion', grams: 100 }, source: 'eigen', recipeId: recipe.id,
-        kcal: Math.round(recipe.kcal * servings),
-        protein: Math.round(recipe.protein * servings * 10) / 10,
-        carbs: Math.round(recipe.carbs * servings * 10) / 10,
-        fat: Math.round(recipe.fat * servings * 10) / 10,
+        kcal: Math.round(recipe.kcal * eaten),
+        protein: Math.round(recipe.protein * eaten * 10) / 10,
+        carbs: Math.round(recipe.carbs * eaten * 10) / 10,
+        fat: Math.round(recipe.fat * eaten * 10) / 10,
         createdAt: new Date().toISOString(),
       })
       logged = true
@@ -302,6 +305,19 @@ export default function RecipeDetail() {
               Abgehakt wird die Rezeptmenge vom Vorrat abgezogen. Wo sich die Menge nicht umrechnen lässt, heißt abhaken: ganz aufgebraucht.
             </p>
           </>
+        )}
+        {planMeal && recipe.kcal > 0 && (
+          <div className="mt-4">
+            <Group>
+              <Field label="Davon hast du gegessen" last>
+                <Stepper value={eaten} onChange={setEaten} min={0} max={servings} step={0.5}
+                  format={(v) => `${String(v).replace('.', ',')} ${v === 1 ? 'Portion' : 'Portionen'}`} />
+              </Field>
+            </Group>
+            <p className="mt-1.5 px-4 text-[13px] text-muted">
+              {eaten > 0 ? `${formatNumber(Math.round(recipe.kcal * eaten))} kcal kommen heute ins Tagebuch.` : 'Nichts kommt ins Tagebuch.'}
+            </p>
+          </div>
         )}
         <Button icon={Check} className="mt-5 w-full" onClick={confirmCooked}>Fertig</Button>
       </Sheet>
