@@ -140,7 +140,7 @@ export default function MealPlan() {
       <Sheet open={!!chosen && !!chosenRecipe} onClose={() => setOpenSlot(undefined)} title={chosenRecipe?.title}>
         {openSlot && chosen && chosenRecipe && (
           <Group>
-            <Row onClick={() => navigate(`/rezepte/${chosenRecipe.id}`)}
+            <Row onClick={() => navigate(`/rezepte/${chosenRecipe.id}?mahlzeit=${openSlot.meal}&tag=${openSlot.date}`)}
               leading={<span className="grid w-9 place-items-center text-brand"><ChefHat size={22} /></span>}
               title="Rezept ansehen" chevron />
             <Row onClick={async () => { await pickNew(openSlot.date, openSlot.meal); setOpenSlot(undefined) }}

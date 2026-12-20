@@ -145,7 +145,7 @@ export default function Login() {
         )}
         {mode === 'signup' && (
           <label className="mt-3 flex items-start gap-3 px-1 text-[14px]">
-            <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[#0F5C3A]" />
+            <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-brand" />
             <span>Ich bin mindestens 14 Jahre alt und habe den <Link to="/datenschutz" className="text-brand underline">Datenschutz</Link> und die <Link to="/nutzung" className="text-brand underline">Nutzungsbedingungen</Link> gelesen.</span>
           </label>
         )}

@@ -135,6 +135,8 @@ export interface DiaryEntry {
   createdAt: string
   /** aus dem Vorrat gewählt (fehlt = nicht aus dem Vorrat) */
   stock?: StockLink
+  /** als „Gekocht!“ vom Wochenplan eingetragen: ID des Rezepts (1 Portion = Werte pro Portion, Gewicht unbekannt) */
+  recipeId?: string
 }
 
 /** Eine Position, wie Claude sie vom Beleg gelesen hat (api/receipt.ts) */

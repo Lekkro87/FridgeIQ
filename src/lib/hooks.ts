@@ -41,17 +41,6 @@ export function ownerName(ownerId: string | null | undefined, members: Member[])
   return members.find((m) => m.id === ownerId)?.name ?? 'ehem. Mitbewohner'
 }
 
-/** Farbe der Statusleiste (iPhone/Safari) für diese Seite setzen, beim Verlassen zurück */
-export function useThemeColor(color: string) {
-  useEffect(() => {
-    const meta = document.querySelector('meta[name="theme-color"]')
-    if (!meta) return
-    const before = meta.getAttribute('content')
-    meta.setAttribute('content', color)
-    return () => { if (before) meta.setAttribute('content', before) }
-  }, [color])
-}
-
 /** Wochenplan ab einem Tag (heutige und kommende Gerichte) */
 export function usePlan(from: string): PlanEntry[] {
   return useLiveQuery(() => db.mealplan.where('date').aboveOrEqual(from).toArray(), [from]) ?? []

@@ -213,7 +213,7 @@ function Questions({ settings, goalOnly }: { settings: Settings; goalOnly: boole
               {accountsEnabled ? 'Wird in deinem Konto gespeichert. Nur du siehst diese Angaben.' : 'Bleibt nur auf diesem Gerät.'}
             </p>
             <label className="mt-3 flex items-start gap-3 px-1 text-[15px]">
-              <input type="checkbox" checked={healthOk} onChange={(e) => setHealthOk(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-[#0F5C3A]" />
+              <input type="checkbox" checked={healthOk} onChange={(e) => setHealthOk(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-brand" />
               <span>Ich willige ein, dass FridgeIQ diese Gesundheitsangaben (Alter, Größe, Gewicht, Bewegung) verarbeitet, um mein Kalorienziel zu berechnen. Ich kann das jederzeit widerrufen. Mehr dazu im <Link to="/datenschutz" className="text-brand underline">Datenschutz</Link>.</span>
             </label>
           </>

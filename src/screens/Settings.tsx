@@ -12,6 +12,7 @@ import { accountsEnabled, changePassword, deleteAccount, MIN_PASSWORD, saveProfi
 import { communityEnabled } from '../lib/community'
 import { loadDemoData } from '../lib/demo'
 import { useSettings } from '../lib/hooks'
+import { useThemeMode, type ThemeMode } from '../lib/theme'
 import { bmi, formatNumber, WEIGHT_GOALS } from '../lib/nutritionGoal'
 import { LEGAL_LINKS } from './Legal'
 import { PLANS } from '../data/plans'
@@ -25,6 +26,7 @@ export default function Settings() {
   const [pwOpen, setPwOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
   const [delOpen, setDelOpen] = useState(false)
+  const [theme, setTheme] = useThemeMode()
   if (!settings) return null
 
   const onImport = async (file?: File) => {
@@ -117,6 +119,11 @@ export default function Settings() {
           <PasswordSheet open={pwOpen} email={settings.accountEmail} onClose={() => setPwOpen(false)}
             onDone={() => { setPwOpen(false); toast('Passwort geändert') }} />
         )}
+
+        <Block title="Darstellung" note="„System“ folgt der Einstellung deines Handys. Logo-Animation und Rundgang bleiben bunt.">
+          <Segmented<ThemeMode> value={theme} onChange={setTheme}
+            options={[{ value: 'system', label: 'System' }, { value: 'hell', label: 'Hell' }, { value: 'dunkel', label: 'Dunkel' }]} />
+        </Block>
 
         <Block title="Abo" note="Demo zur Vorschau, ohne Zahlung.">
           <Group>

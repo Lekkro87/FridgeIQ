@@ -422,7 +422,7 @@ export function Chip({ active, onClick, children }: { active: boolean; onClick: 
   return (
     <button type="button"
       onClick={onClick}
-      className={`shrink-0 rounded-full px-3.5 py-[7px] text-[15px] font-medium transition-colors ${active ? 'bg-ink text-white' : 'bg-card text-ink active:bg-fill'}`}
+      className={`shrink-0 rounded-full px-3.5 py-[7px] text-[15px] font-medium transition-colors ${active ? 'bg-ink text-bg' : 'bg-card text-ink active:bg-fill'}`}
     >
       {children}
     </button>
@@ -438,7 +438,7 @@ export function Segmented<T extends string>({ value, onChange, options }: {
       {options.map((o) => (
         <button key={o.value} type="button" onClick={() => onChange(o.value)}
           className={`flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[8px] px-1 py-[7px] text-[14px] font-medium transition
-            ${value === o.value ? 'bg-white font-semibold text-ink shadow-[0_1px_3px_rgb(0_0_0/0.12)]' : 'text-ink/70'}`}>
+            ${value === o.value ? 'bg-seg font-semibold text-ink shadow-[0_1px_3px_rgb(0_0_0/0.12)]' : 'text-ink/70'}`}>
           {o.icon && <o.icon size={15} strokeWidth={2.2} className="shrink-0" />}
           <span className="truncate">{o.label}</span>
         </button>
@@ -562,10 +562,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       {toast && (
         <div className="pointer-events-none fixed inset-x-0 bottom-28 z-[60] flex justify-center px-4">
-          <div key={toast.id} className="animate-rise pointer-events-auto flex max-w-md items-center gap-3 rounded-full bg-ink/95 py-2 pl-5 pr-2 text-white shadow-float">
+          <div key={toast.id} className="animate-rise pointer-events-auto flex max-w-md items-center gap-3 rounded-full bg-ink/95 py-2 pl-5 pr-2 text-bg shadow-float">
             <span className="py-1 text-[15px]">{toast.text}</span>
             {toast.action ? (
-              <button type="button" className="shrink-0 rounded-full bg-white/15 px-3.5 py-1.5 text-[15px] font-semibold"
+              <button type="button" className="shrink-0 rounded-full bg-bg/20 px-3.5 py-1.5 text-[15px] font-semibold"
                 onClick={() => { toast.action!.onClick(); setToast(null) }}>
                 {toast.action.label}
               </button>

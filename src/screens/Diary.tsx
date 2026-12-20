@@ -126,6 +126,7 @@ export default function Diary() {
 /** „150 g“ bzw. „2 Stk (240 g)“ */
 function amountText(e: DiaryEntry) {
   const n = (v: number) => formatNumber(v, v % 1 ? 1 : 0)
+  if (e.recipeId) return `${n(e.amount)} ${e.amount === 1 ? 'Portion' : 'Portionen'}`
   if (e.unit === 'portion') return `${n(e.amount)} ${e.piece?.label ?? 'Portion'} (${n(e.grams)} ${e.base})`
   return `${n(e.amount)} ${e.unit}`
 }

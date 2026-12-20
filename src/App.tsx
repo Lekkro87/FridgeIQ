@@ -5,6 +5,7 @@ import { BottomNav } from './components/BottomNav'
 import { InstallHint } from './components/InstallHint'
 import { PageTransition } from './components/PageTransition'
 import { LogoSplash } from './components/LogoSplash'
+import { useThemeMode } from './lib/theme'
 import { ToastProvider } from './components/ui'
 import { saveSettings } from './db/db'
 import { useAuthStatus } from './lib/account'
@@ -50,6 +51,8 @@ function TourPage() {
 }
 
 export default function App() {
+  // Hell/Dunkel: bei „System“ dem Handy folgen (der Schalter selbst liegt in den Einstellungen)
+  useThemeMode()
   // Logo-Animation bei jedem Öffnen der App, liegt über allen Seiten
   const [splash, setSplash] = useState(true)
   const endSplash = useCallback(() => setSplash(false), [])

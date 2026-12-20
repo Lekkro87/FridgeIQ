@@ -356,7 +356,7 @@ function AmountStep({ food, entry, date, meal: startMeal, onDone }: {
         <div className="mt-2 flex flex-wrap gap-1.5">
           {quick.map((q) => (
             <button key={q} type="button" onClick={() => setText(q)}
-              className={`rounded-full px-3 py-1.5 text-[15px] font-medium ${text === q ? 'bg-ink text-white' : 'bg-fill'}`}>
+              className={`rounded-full px-3 py-1.5 text-[15px] font-medium ${text === q ? 'bg-ink text-bg' : 'bg-fill'}`}>
               {q}{unit === 'portion' ? '' : ` ${food.base}`}
             </button>
           ))}

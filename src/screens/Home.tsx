@@ -9,7 +9,7 @@ import { ExpiryPill, FoodIcon, Group, LinkCard, QuickRow, Row, Section } from '.
 import { db } from '../db/db'
 import { macroGoals, sumEntries } from '../lib/diary'
 import { formatEuro, todayISO } from '../lib/date'
-import { ownerName, useActiveItems, useAllItems, useMembers, useOwnRecipes, useSettings, useThemeColor } from '../lib/hooks'
+import { ownerName, useActiveItems, useAllItems, useMembers, useOwnRecipes, useSettings } from '../lib/hooks'
 import { urgentItems, weekStats } from '../lib/items'
 import { impact } from '../lib/savings'
 import type { Item } from '../types'
@@ -19,7 +19,6 @@ import { recipeAllowed } from '../data/plans'
 import { RecipeCard } from './Recipes'
 
 // Farbe des grünen Kopfbereichs (= brand, Waldgrün), auch für die Statusleiste am iPhone
-const HEADER_GREEN = '#0F5C3A'
 
 function greeting(name?: string) {
   const h = new Date().getHours()
@@ -36,7 +35,6 @@ export default function Home() {
   const members = useMembers()
   const navigate = useNavigate()
   const [selectedId, setSelectedId] = useState<number>()
-  useThemeColor(HEADER_GREEN)
 
   const urgent = urgentItems(items).slice(0, 5)
   const stats = weekStats(all)

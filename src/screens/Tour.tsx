@@ -239,7 +239,7 @@ export default function Tour({ onClose }: { onClose: () => void }) {
   const Icon = step.icon
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto transition-colors duration-500" style={{ background: step.tint }}>
+    <div className="theme-light fixed inset-0 z-50 overflow-y-auto transition-colors duration-500" style={{ background: step.tint }}>
       <div className="pt-safe pb-safe mx-auto flex min-h-dvh max-w-lg flex-col px-5">
         <div className="flex h-11 items-center justify-end">
           {!last && (

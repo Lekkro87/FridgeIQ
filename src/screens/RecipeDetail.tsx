@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Check, ChefHat, ChevronLeft, Clapperboard, Crown, ExternalLink, Pencil, Play, ShoppingBasket, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { Avatar } from '../components/Avatar'
 import { Field } from '../components/ItemDetailSheet'
 import { formatQty } from '../components/ItemRow'
@@ -18,13 +18,17 @@ import { fitsGoal, formatNumber, hasKcalGoal } from '../lib/nutritionGoal'
 import { takeFromStock } from '../lib/items'
 import { planStock } from '../lib/pantryDiary'
 import { cookUses, type CookUse } from '../lib/recipeStock'
-import { deleteRecipe, insertShopping } from '../lib/store'
+import { addDiaryEntry, deleteRecipe, insertShopping } from '../lib/store'
 import { scaleAmount } from '../lib/portions'
 import { matchRecipe, normalize, RECIPES, sizedImage } from '../lib/recipeMatch'
 
 export default function RecipeDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const [params] = useSearchParams()
+  // Kommt man aus dem Wochenplan, steht Mahlzeit und Tag im Link: dann trägt „Gekocht!“ ins Tagebuch ein
+  const planMeal = (['fruehstueck', 'mittag', 'abend'] as const).find((x) => x === params.get('mahlzeit'))
+  const planDay = /^\d{4}-\d{2}-\d{2}$/.test(params.get('tag') ?? '') ? params.get('tag')! : undefined
   const toast = useToast()
   const items = useActiveItems() ?? []
   const settings = useSettings()
@@ -111,8 +115,26 @@ export default function RecipeDetail() {
     let closed = 0
     const chosen = uses.filter((u) => u.on)
     for (const u of chosen) if (await takeFromStock(u.item.id!, u.take)) closed++
+    // Nur vom Wochenplan aus und nur mit bekannten Nährwerten: Portionen ins Tagebuch
+    let logged = false
+    if (planMeal && planDay && recipe.kcal > 0) {
+      // 1 „Portion“ = 100 g, dann sind die Werte pro 100 g genau die Werte pro Portion
+      await addDiaryEntry({
+        date: planDay, meal: planMeal, name: recipe.title, emoji: recipe.emoji,
+        amount: servings, unit: 'portion', grams: servings * 100,
+        per100: { kcal: recipe.kcal, protein: recipe.protein, carbs: recipe.carbs, fat: recipe.fat },
+        base: 'g', piece: { label: 'Portion', grams: 100 }, source: 'eigen', recipeId: recipe.id,
+        kcal: Math.round(recipe.kcal * servings),
+        protein: Math.round(recipe.protein * servings * 10) / 10,
+        carbs: Math.round(recipe.carbs * servings * 10) / 10,
+        fat: Math.round(recipe.fat * servings * 10) / 10,
+        createdAt: new Date().toISOString(),
+      })
+      logged = true
+    }
     setCookedOpen(false)
-    toast(closed ? `Gekocht! ${plural(closed, 'Produkt', 'Produkte')} aufgebraucht`
+    toast(logged ? 'Gekocht! Im Tagebuch eingetragen'
+      : closed ? `Gekocht! ${plural(closed, 'Produkt', 'Produkte')} aufgebraucht`
       : chosen.length ? 'Gekocht! Vorrat angepasst' : 'Guten Appetit!')
     navigate('/')
   }

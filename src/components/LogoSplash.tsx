@@ -24,7 +24,7 @@ export function LogoSplash({ onDone }: { onDone: () => void }) {
   return (
     <div
       aria-hidden="true"
-      className={`splash-bg fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden transition-opacity duration-300 ${leaving ? 'opacity-0' : 'opacity-100'}`}
+      className={`theme-light splash-bg fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden transition-opacity duration-300 ${leaving ? 'opacity-0' : 'opacity-100'}`}
     >
       {/* Leuchtende Ringe hinter dem Logo */}
       <span className="splash-ring" style={{ animationDelay: '1.0s' }} />

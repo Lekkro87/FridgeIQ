@@ -30,6 +30,88 @@
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
   --shadow-float: 0 8px 30px -10px rgb(28 27 25 / 0.35);
+
+  --color-seg: #FFFFFF;      /* gewählter Abschnitt im Umschalter */
+}
+
+/* Schriftfarben, die im Dunkelmodus heller sein müssen als die gleichnamige Fläche
+   (Waldgrün und Rot sind als Fläche mit weißem Text dunkel genug, als Text auf Dunkel zu dunkel) */
+:root, .theme-light {
+  --fg-brand: #0F5C3A;
+  --fg-red: #C0302A;
+  --fg-lime: #2F5A0C;
+  --bar: #0F5C3A;            /* Statusleiste am iPhone */
+}
+
+/* Dunkelmodus (Klasse `dark` am <html>, gesetzt von lib/theme.ts). Kontrast: Text mind. 4,5:1,
+   z. B. Haupttext 15:1, Nebentext 7:1, Platzhalter 5:1 auf der Kartenfarbe. */
+:root.dark {
+  color-scheme: dark;
+  --color-bg: #0E1310;
+  --color-card: #1A211C;
+  --color-ink: #EDF1EE;
+  --color-muted: #A6B0A9;
+  --color-faint: #98A29A;
+  --color-line: #2B352E;
+  --color-fill: #27302A;
+  --color-seg: #3C4840;
+  --color-brand: #17694A;
+  --color-brand-dark: #0F4C34;
+  --color-brand-soft: #1B3326;
+  --color-lime-soft: #28381A;
+  --color-protein: #7FA6F0;
+  --color-carbs: #F0BB3A;
+  --color-fat: #E88AAB;
+  --color-red: #C93A31;
+  --color-red-soft: #3A1D1B;
+  --color-amber: #F0B24D;
+  --color-amber-soft: #3A2B12;
+  --shadow-float: 0 8px 30px -10px rgb(0 0 0 / 0.7);
+  --fg-brand: #7BDCA6;
+  --fg-red: #FF948B;
+  --fg-lime: #C5EA8A;
+  --bar: #17694A;
+}
+.dark .text-brand { color: var(--fg-brand); }
+.dark .text-red { color: var(--fg-red); }
+.dark .text-lime-ink:not(.bg-lime) { color: var(--fg-lime); }
+
+/* Bereiche, die immer hell/bunt bleiben (Logo-Animation, Rundgang): setzen die hellen Werte zurück */
+.theme-light {
+  color-scheme: light;
+  --color-bg: #F6F5F1;
+  --color-card: #FFFFFF;
+  --color-ink: #17211B;
+  --color-muted: #5B665F;
+  --color-faint: #6A726C;
+  --color-line: #E7E4DE;
+  --color-fill: #ECEAE5;
+  --color-seg: #FFFFFF;
+  --color-brand: #0F5C3A;
+  --color-brand-dark: #0A4329;
+  --color-brand-soft: #E3EFE7;
+  --color-lime-soft: #EDF7DC;
+  --color-protein: #3B6FD8;
+  --color-carbs: #E0A100;
+  --color-fat: #C8507A;
+  --color-red: #C0302A;
+  --color-red-soft: #FBE5E2;
+  --color-amber: #9A5A00;
+  --color-amber-soft: #FCEFD8;
+  --shadow-float: 0 8px 30px -10px rgb(28 27 25 / 0.35);
+  color: var(--color-ink);
+}
+
+/* iPhone-App (black-translucent): die Statusleiste ist durchsichtig, darum ein grüner Streifen
+   über der Sicherheitszone oben. Im normalen Browser ist sie 0 hoch, dort gilt theme-color. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: env(safe-area-inset-top);
+  background: var(--bar);
+  z-index: 9999;
+  pointer-events: none;
 }
 
 html,
@@ -46,7 +128,7 @@ body {
 @layer base {
   /* Sichtbarer Fokusrahmen für die Bedienung per Tastatur */
   :focus-visible {
-    outline: 2px solid #0F5C3A;
+    outline: 2px solid var(--fg-brand);
     outline-offset: 2px;
   }
   input,
