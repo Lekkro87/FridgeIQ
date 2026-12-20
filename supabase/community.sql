@@ -109,6 +109,13 @@ create table if not exists public.community_posts (
   comment_count int not null default 0,
   created_at timestamptz not null default now()
 );
+-- Prüfungen zusätzlich einzeln setzen, damit sie auch bei einer schon vorhandenen Tabelle gelten
+alter table public.community_posts drop constraint if exists community_posts_ingredients_valid;
+alter table public.community_posts add constraint community_posts_ingredients_valid
+  check (jsonb_typeof(ingredients) = 'array' and private.valid_ingredients(ingredients)) not valid;
+alter table public.community_posts drop constraint if exists community_posts_steps_valid;
+alter table public.community_posts add constraint community_posts_steps_valid
+  check (jsonb_typeof(steps) = 'array' and private.valid_steps(steps)) not valid;
 create index if not exists community_posts_created_idx on public.community_posts (created_at desc);
 create index if not exists community_posts_user_idx on public.community_posts (user_id, created_at desc);
 
