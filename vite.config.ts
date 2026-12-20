@@ -32,6 +32,7 @@ function apiDev(): Plugin {
           res.end(await response.text())
         })
       route('/api/import', '/api/import.ts', 'GET')
+      route('/api/post', '/api/post.ts', 'GET')
       route('/api/receipt', '/api/receipt.ts', 'POST')
       route('/api/fridge', '/api/fridge.ts', 'POST')
       route('/api/recipe', '/api/recipe.ts', 'POST')
