@@ -127,3 +127,19 @@ Stil wie eine echte iPhone-App (Apple-Listen), bewusst **nicht** verspielt: kein
 - **Konto-Ausbau**: Vorrat, Liste und eigene Rezepte auf mehreren Geräten desselben Kontos ✅ (siehe „Mehrere Geräte“). „Passwort vergessen“ ✅ und echte E-Mail-Bestätigung ✅ (Gmail-SMTP in Supabase).
 - **Phase 3 (nur nach Rückfrage)**: KI-Kühlschrankfoto ✅ & KI-Rezepte ✅ (Code, beide brauchen ihr SQL) (Vercel Function + Claude API, Key nur als Env-Variable), Push-Benachrichtigungen, Demo-Screens (Bestellen, Rabatte).
 - **Logo-Animation und Rundgang ✅**: `components/LogoSplash.tsx` (grüner Verlauf, Scan-Rahmen zeichnet sich, Tomate fällt hinein und federt, Scan-Strahl, Funken, Name + Slogan, ca. 2,6 s, Logo bis 320 px, bei **jedem** Öffnen der App; liegt in `App.tsx` über allen Seiten; Keyframes `splash-*` in `index.css`, bei `prefers-reduced-motion` ohne Bewegung). `screens/Tour.tsx` (8 Schritte: Scannen, Vorrat mit Ampel, Rezepte, Community (`CommunityScene`: Videokarte, Like, Kommentar, „Zu meinen Rezepten“, Violett), Einkaufsliste, Tagebuch, Wochenplan, Statistik; jeder Schritt hat eine eigene Farbe (Hintergrund, Knopf, Punkte) und eine kleine animierte Szene aus HTML/CSS (`ScanScene`, `FridgeScene` …), Klassen `fx-*` in `index.css`: Grundzustand = Endzustand, Animation läuft nur dorthin, bei `prefers-reduced-motion` aus; „Überspringen“ bis zum letzten Schritt): läuft **nur einmal** nach den ersten Startfragen (`settings.tourPending`, gesetzt in `Onboarding.finish` außer bei `goalOnly`, beendet über `saveSettings({ tourPending: false })`). Wiederholen: Einstellungen → „Hilfe“ → „Rundgang ansehen“ (`/rundgang`). Alte Konten und Anmeldung mit vorhandenem Profil auf neuem Gerät sehen ihn nicht. Der Installationshinweis wird auf `/rundgang` ausgeblendet. Die bunten Farben sind hier bewusst gewünscht (Ausnahme zur Regel „nicht verspielt“).
+
+<!-- posthog:setup:start -->
+## PostHog
+
+This folder sends data to PostHog project 409758 on https://eu.posthog.com, set in `posthog.json`. Start PostHog tasks with these commands:
+
+- Debugging errors (error tracking): `hog skills read instrument-error-tracking`
+- Adding tracking for a new feature: `hog skills read instrument-product-analytics`
+- Feature flags and experiments: `hog skills read instrument-feature-flags`, `hog skills read instrument-experiments`
+- Logs, metrics, and tracing (APM): `hog skills read instrument-logs`, `hog skills search metrics`, `hog skills read instrument-tracing`
+- Querying data from other tools (data warehouse): `hog skills read instrument-data-warehouse`
+- Tracking how agents use an MCP server (MCP analytics): `hog skills read instrument-mcp-analytics`
+- Checking metrics or answering product questions: `hog query run "<HogQL>"` (see `hog skills search query data` for how to write HogQL)
+- Sending PostHog's browser requests through the app's own domain (reverse proxy): `hog skills read instrument-reverse-proxy`
+- Anything else: `hog skills search <keywords>`
+<!-- posthog:setup:end -->
