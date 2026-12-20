@@ -1,7 +1,7 @@
-import { Lightbulb, Plus, Refrigerator, Tag, X } from 'lucide-react'
+import { Check, Lightbulb, Plus, Refrigerator, Tag, Trash2, X } from 'lucide-react'
 import { useState } from 'react'
 import { formatQty } from '../components/ItemRow'
-import { Button, CheckCircle, EmptyState, Group, PageHeader, Row, Sheet, useToast } from '../components/ui'
+import { Button, CheckCircle, EmptyState, Group, PageHeader, Row, Sheet, SwipeRow, useToast } from '../components/ui'
 import { CATEGORIES, CATEGORY_KEYS, categoryFromTags, LOCATIONS } from '../data/categories'
 import { findFreshFood } from '../data/freshFoods'
 import { addDays, daysUntil, formatShort, plural, todayISO } from '../lib/date'
@@ -59,7 +59,11 @@ export default function Shopping() {
   }
 
   const toggle = (e: ShoppingEntry) => updateShopping(e.id!, { checked: !e.checked })
-  const remove = (e: ShoppingEntry) => deleteShopping([e.id!])
+  const remove = async (e: ShoppingEntry) => {
+    await deleteShopping([e.id!])
+    const { id: _id, ...rest } = e
+    toast(`${e.name} gelöscht`, { label: 'Rückgängig', onClick: () => insertShopping([rest]) })
+  }
 
   const checked = entries.filter((e) => e.checked)
   const open = entries.filter((e) => !e.checked)
@@ -188,6 +192,10 @@ export default function Shopping() {
 function EntryRow({ e, deals, onToggle, onRemove }: { e: ShoppingEntry; deals: Deal[]; onToggle: (e: ShoppingEntry) => void; onRemove: (e: ShoppingEntry) => void }) {
   const note = [e.amount, e.source === 'rezept' ? 'aus Rezept' : e.source === 'nachkaufen' ? 'nachkaufen' : ''].filter(Boolean).join(' · ')
   return (
+    // Nach rechts wischen = abhaken, nach links = löschen
+    <SwipeRow
+      right={{ label: e.checked ? 'Zurück' : 'Im Wagen', icon: Check, color: 'bg-brand', stay: true, run: () => onToggle(e) }}
+      left={{ label: 'Löschen', icon: Trash2, color: 'bg-red', run: () => onRemove(e) }}>
     <Row
       onClick={() => onToggle(e)}
       leading={<CheckCircle checked={e.checked} />}
@@ -210,5 +218,6 @@ function EntryRow({ e, deals, onToggle, onRemove }: { e: ShoppingEntry; deals: D
         </span>
       }
     />
+    </SwipeRow>
   )
 }

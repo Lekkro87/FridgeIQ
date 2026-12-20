@@ -110,7 +110,7 @@ export function Row({ leading, title, subtitle, trailing, onClick, chevron, clas
   return (
     <Tag onClick={onClick} className={`group/row flex w-full items-center gap-3 pl-4 text-left ${onClick ? 'active:bg-fill/60' : ''} ${className}`}>
       {leading}
-      <div className="flex min-h-[56px] min-w-0 flex-1 items-center gap-3 border-b border-line py-2.5 pr-4 group-last/row:border-b-0">
+      <div className="flex min-h-[56px] min-w-0 flex-1 items-center gap-3 border-b border-line py-2.5 pr-4 group-last/row:border-b-0 group-last/swipe:border-b-0">
         <div className="min-w-0 flex-1">
           <div className="truncate text-[17px] leading-snug">{title}</div>
           {subtitle && <div className="truncate text-[14px] leading-snug text-muted">{subtitle}</div>}
@@ -119,6 +119,99 @@ export function Row({ leading, title, subtitle, trailing, onClick, chevron, clas
         {chevron && <ChevronRight size={18} className="shrink-0 text-faint" />}
       </div>
     </Tag>
+  )
+}
+
+/** Feder von x nach target (Antwortzeit ca. 0,3 s). Gibt eine Funktion zum Abbrechen zurück. */
+function springAnim(x0: number, target: number, v0: number, damping: number, onUpdate: (x: number) => void, done?: () => void) {
+  const w = (2 * Math.PI) / 0.3, k = w * w, c = 2 * damping * w
+  let x = x0, v = v0, last = performance.now(), id = 0
+  const step = (now: number) => {
+    const dt = Math.min((now - last) / 1000, 1 / 30); last = now
+    v += (-k * (x - target) - c * v) * dt
+    x += v * dt
+    if (Math.abs(x - target) < 0.5 && Math.abs(v) < 10) { onUpdate(target); done?.(); return }
+    onUpdate(x)
+    id = requestAnimationFrame(step)
+  }
+  id = requestAnimationFrame(step)
+  return () => cancelAnimationFrame(id)
+}
+
+export interface SwipeAction { label: string; icon: LucideIcon; color: string; run: () => void; stay?: boolean }
+
+/**
+ * Zeile mit Wisch-Aktionen wie in iOS: nach rechts wischen = `right`, nach links = `left`.
+ * Zeile klebt am Finger, weit genug oder schnell genug = Aktion, sonst federt sie zurück.
+ * `stay`: Zeile bleibt in der Liste (federt nach der Aktion zurück), sonst fliegt sie hinaus.
+ */
+export function SwipeRow({ left, right, children }: { left?: SwipeAction; right?: SwipeAction; children: ReactNode }) {
+  const rowRef = useRef<HTMLDivElement>(null)
+  const x = useRef(0)
+  const cancel = useRef<() => void>(() => {})
+  const st = useRef<{ x0: number; y0: number; off: number; mode: 'wait' | 'h' | 'v'; moved: boolean; samples: { t: number; x: number }[] } | null>(null)
+  const [dir, setDir] = useState<'left' | 'right' | null>(null)
+  const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  const apply = (v: number) => { x.current = v; if (rowRef.current) rowRef.current.style.transform = `translateX(${v}px)` }
+  const go = (target: number, v: number, damping: number, done?: () => void) => {
+    cancel.current()
+    if (reduced()) { apply(target); done?.(); return }
+    cancel.current = springAnim(x.current, target, v, damping, apply, done)
+  }
+
+  const down = (e: React.PointerEvent) => {
+    cancel.current()                                   // mitten in der Animation greifen
+    st.current = { x0: e.clientX, y0: e.clientY, off: x.current, mode: 'wait', moved: false, samples: [{ t: e.timeStamp, x: e.clientX }] }
+  }
+  const move = (e: React.PointerEvent) => {
+    const d = st.current
+    if (!d || d.mode === 'v') return
+    const dx = e.clientX - d.x0, dy = e.clientY - d.y0
+    if (d.mode === 'wait') {
+      if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return          // erst ab ~10 px entscheiden: waagrecht oder senkrecht
+      if (Math.abs(dy) > Math.abs(dx)) { d.mode = 'v'; return }
+      d.mode = 'h'; d.moved = true
+      e.currentTarget.setPointerCapture(e.pointerId)
+    }
+    d.samples.push({ t: e.timeStamp, x: e.clientX }); if (d.samples.length > 6) d.samples.shift()
+    let v = d.off + dx
+    // Ohne Aktion in diese Richtung: nur ein bisschen nachgeben (Gummiband)
+    if ((v > 0 && !right) || (v < 0 && !left)) v = (v * 60 * 0.55) / (60 + 0.55 * Math.abs(v))
+    apply(v)
+    setDir(v > 0 ? 'right' : v < 0 ? 'left' : null)
+  }
+  const up = () => {
+    const d = st.current; st.current = null
+    const el = rowRef.current
+    if (!d || d.mode !== 'h' || !el) return
+    const w = el.offsetWidth
+    const f = d.samples[0], l = d.samples[d.samples.length - 1]
+    const v = l.t > f.t ? ((l.x - f.x) / (l.t - f.t)) * 1000 : 0
+    const end = x.current + (v / 1000) * 0.99 / 0.01                 // wohin der Schwung führt
+    const act = end > w * 0.4 ? right : end < -w * 0.4 ? left : undefined
+    const side = end > 0 ? 1 : -1
+    if (!act) { go(0, v, 0.8, () => setDir(null)); return }
+    if (act.stay) { act.run(); go(0, v, 0.8, () => setDir(null)); return }
+    go(side * w, v, 1, () => act.run())                              // hinausfliegen, dann ausführen
+  }
+  // Nach einem Wisch soll kein Klick auf die Zeile durchgehen
+  const swallow = (e: React.MouseEvent) => { if (st.current?.moved || Math.abs(x.current) > 2) { e.stopPropagation(); e.preventDefault() } }
+
+  const a = dir === 'right' ? right : dir === 'left' ? left : undefined
+  return (
+    <div className="group/swipe relative overflow-hidden">
+      {a && (
+        <div className={`absolute inset-0 flex items-center px-5 text-white ${a.color} ${dir === 'right' ? 'justify-start' : 'justify-end'}`}>
+          <span className="flex items-center gap-1.5 text-[15px] font-semibold"><a.icon size={20} strokeWidth={2.4} />{a.label}</span>
+        </div>
+      )}
+      <div ref={rowRef} className="relative bg-card" style={{ touchAction: 'pan-y' }}
+        onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClickCapture={swallow}>
+        {children}
+        <span className="hidden" />
+      </div>
+    </div>
   )
 }
 

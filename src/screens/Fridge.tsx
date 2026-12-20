@@ -2,12 +2,13 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { ItemDetailSheet } from '../components/ItemDetailSheet'
 import { ItemRow } from '../components/ItemRow'
-import { Plus, ShoppingBasket } from 'lucide-react'
-import { Button, EmptyState, Group, IconButton, PageHeader, SearchField, Segmented, StatStrip } from '../components/ui'
+import { Check, Plus, ShoppingBasket, Trash2 } from 'lucide-react'
+import { Button, EmptyState, Group, IconButton, PageHeader, SearchField, Segmented, StatStrip, SwipeRow, useToast } from '../components/ui'
 import { LOCATIONS } from '../data/categories'
 import { daysUntil, plural } from '../lib/date'
 import { ampel, type Ampel } from '../lib/expiry'
 import { isInWg } from '../db/db'
+import { markConsumed, markDiscarded, undoClose } from '../lib/items'
 import { ownerName, useActiveItems, useMembers, useSettings } from '../lib/hooks'
 import type { Location } from '../types'
 
@@ -25,6 +26,7 @@ const groupOf = (expiryDate: string): GroupKey => (daysUntil(expiryDate) < 0 ? '
 export default function Fridge() {
   const items = useActiveItems()
   const navigate = useNavigate()
+  const toast = useToast()
   const settings = useSettings()
   const members = useMembers()
   const [filter, setFilter] = useState<Location | 'alle'>('alle')
@@ -94,8 +96,15 @@ export default function Fridge() {
                 {g.hint && <p className="mb-1.5 px-1 text-[13px] text-muted">{g.hint}</p>}
                 <Group>
                   {list.map((i) => (
-                    <ItemRow key={i.id} item={i} showLocation={filter === 'alle'} onClick={() => setSelectedId(i.id)}
-                      owner={whose === 'alle' ? ownerName(i.ownerId, members) : undefined} />
+                    // Nach rechts wischen = verbraucht, nach links = weggeworfen (beides mit „Rückgängig“)
+                    <SwipeRow key={i.id}
+                      right={{ label: 'Verbraucht', icon: Check, color: 'bg-brand', run: async () => {
+                        await markConsumed(i.id!); toast(`${i.name} verbraucht`, { label: 'Rückgängig', onClick: () => undoClose(i.id!) }) } }}
+                      left={{ label: 'Weggeworfen', icon: Trash2, color: 'bg-red', run: async () => {
+                        await markDiscarded(i.id!); toast(`${i.name} weggeworfen`, { label: 'Rückgängig', onClick: () => undoClose(i.id!) }) } }}>
+                      <ItemRow item={i} showLocation={filter === 'alle'} onClick={() => setSelectedId(i.id)}
+                        owner={whose === 'alle' ? ownerName(i.ownerId, members) : undefined} />
+                    </SwipeRow>
                   ))}
                 </Group>
               </section>
