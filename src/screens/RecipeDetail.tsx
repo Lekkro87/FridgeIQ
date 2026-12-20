@@ -11,7 +11,7 @@ import { categoryFromTags } from '../data/categories'
 import { recipeAllowed } from '../data/plans'
 import { findFreshFood } from '../data/freshFoods'
 import { db } from '../db/db'
-import { plural } from '../lib/date'
+import { plural, todayISO } from '../lib/date'
 import { expiryText } from '../lib/expiry'
 import { useActiveItems, useMembers, useSettings } from '../lib/hooks'
 import { fitsGoal, formatNumber, hasKcalGoal } from '../lib/nutritionGoal'
@@ -118,9 +118,10 @@ export default function RecipeDetail() {
     // Nur vom Wochenplan aus und nur mit bekannten Nährwerten: Portionen ins Tagebuch
     let logged = false
     if (planMeal && planDay && recipe.kcal > 0) {
+      // Mahlzeit aus dem Plan, eingetragen wird auf heute
       // 1 „Portion“ = 100 g, dann sind die Werte pro 100 g genau die Werte pro Portion
       await addDiaryEntry({
-        date: planDay, meal: planMeal, name: recipe.title, emoji: recipe.emoji,
+        date: todayISO(), meal: planMeal, name: recipe.title, emoji: recipe.emoji,
         amount: servings, unit: 'portion', grams: servings * 100,
         per100: { kcal: recipe.kcal, protein: recipe.protein, carbs: recipe.carbs, fat: recipe.fat },
         base: 'g', piece: { label: 'Portion', grams: 100 }, source: 'eigen', recipeId: recipe.id,
