@@ -15,8 +15,6 @@ const left: Tab[] = [
 const right: Tab[] = [
   { to: '/tagebuch', label: 'Tagebuch', icon: NotebookPen },
   { to: '/rezepte', label: 'Rezepte', icon: ChefHat },
-  // Community gibt es nur mit Konto (Supabase)
-  ...(communityEnabled ? [{ to: '/community', label: 'Community', icon: Clapperboard }] : []),
 ]
 type Tab = { to: string; label: string; icon: LucideIcon }
 
@@ -54,7 +52,10 @@ export function BottomNav() {
 
   const tab = ({ to, label, icon: Icon }: Tab) => (
     <NavLink key={to} to={to} end={to === '/'} className="relative flex flex-1 flex-col items-center gap-[3px] pb-1">
-      {({ isActive }) => (
+      {({ isActive: linkActive }) => {
+        // Die Community gehört zu „Rezepte“
+        const isActive = linkActive || (to === '/rezepte' && pathname.startsWith('/community'))
+        return (
         <>
           <Icon size={25} strokeWidth={isActive ? 2.3 : 1.8} className={`h-[30px] ${isActive ? 'text-brand' : 'text-muted'}`} />
           <span className={`text-[10.5px] font-medium ${isActive ? 'text-brand' : 'text-muted'}`}>{label}</span>
@@ -64,7 +65,8 @@ export function BottomNav() {
             </span>
           )}
         </>
-      )}
+        )
+      }}
     </NavLink>
   )
 

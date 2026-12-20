@@ -2,7 +2,8 @@ import { ChevronRight, Crown, Plus, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { RecipeImportSheet } from '../components/RecipeImportSheet'
-import { Button, Chip, EmptyState, FoodIcon, Group, IconButton, PageHeader, Row, SearchField } from '../components/ui'
+import { Button, Chip, EmptyState, FoodIcon, Group, IconButton, PageHeader, Row, SearchField, Segmented } from '../components/ui'
+import { communityEnabled } from '../lib/community'
 import { addDays, todayISO } from '../lib/date'
 import { expiryText } from '../lib/expiry'
 import { isInWg } from '../db/db'
@@ -57,6 +58,12 @@ export default function Recipes() {
       <PageHeader title="Rezepte" subtitle="Passend zu deinem Vorrat"
         right={<IconButton icon={Plus} label="Rezept hinzufügen" onClick={() => setImportOpen(true)} />} />
 
+      {communityEnabled && (
+        <div className="px-4 pb-3">
+          <Segmented<'rezepte' | 'community'> value="rezepte" onChange={(v) => { if (v === 'community') navigate('/community') }}
+            options={[{ value: 'rezepte', label: 'Rezepte' }, { value: 'community', label: 'Community' }]} />
+        </div>
+      )}
       <div className="px-4">
         {rescueItem ? (
           <Group className="mb-1">

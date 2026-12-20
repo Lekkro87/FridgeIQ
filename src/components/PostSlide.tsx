@@ -86,6 +86,7 @@ export function PostSlide({ post, active, near, liked, muted, signedIn, onToggle
       setAdding(false)
     }
   }
+  const mine = !!settings?.accountUserId && settings.accountUserId === post.user_id
   const requireLogin = (fn: () => void) => () => (signedIn ? fn() : onLoginNeeded())
 
   return (
@@ -121,6 +122,11 @@ export function PostSlide({ post, active, near, liked, muted, signedIn, onToggle
         <Action label="Teilen" onClick={() => setShareOpen(true)}>
           <Share2 size={26} strokeWidth={2} />
         </Action>
+        {mine && (
+          <Action label="Video löschen" onClick={() => void removePost(post, toast, onDeleted)}>
+            <Trash2 size={24} strokeWidth={2} />
+          </Action>
+        )}
       </div>
 
       {/* Text links unten */}
@@ -181,6 +187,20 @@ function Action({ children, label, count, onClick }: { children: React.ReactNode
   )
 }
 
+/** Eigenen Beitrag nach Rückfrage löschen (Video, Likes und Kommentare gehen mit). true = gelöscht */
+export async function removePost(post: Post, toast: (m: string) => void, onDeleted: () => void): Promise<boolean> {
+  if (!window.confirm(`Video „${post.title}“ wirklich löschen? Likes und Kommentare sind dann auch weg.`)) return false
+  try {
+    await deletePost(post)
+    toast('Video gelöscht')
+    onDeleted()
+    return true
+  } catch (e) {
+    toast((e as Error).message)
+    return false
+  }
+}
+
 // ---------- Rezept ansehen ----------
 
 function RecipeSheet({ post, open, onClose, saved, adding, onAdd, mine, onDeleted }: {
@@ -189,16 +209,8 @@ function RecipeSheet({ post, open, onClose, saved, adding, onAdd, mine, onDelete
   const toast = useToast()
   const [deleting, setDeleting] = useState(false)
   const remove = async () => {
-    if (!window.confirm(`Beitrag „${post.title}“ wirklich löschen? Video, Likes und Kommentare sind dann weg.`)) return
     setDeleting(true)
-    try {
-      await deletePost(post)
-      toast('Beitrag gelöscht')
-      onDeleted()
-    } catch (e) {
-      toast((e as Error).message)
-      setDeleting(false)
-    }
+    if (!(await removePost(post, toast, onDeleted))) setDeleting(false)
   }
   return (
     <Sheet open={open} onClose={onClose} title={post.title}>
@@ -235,7 +247,7 @@ function RecipeSheet({ post, open, onClose, saved, adding, onAdd, mine, onDelete
       </Button>
       {mine && (
         <Button variant="destructive" icon={Trash2} className="mt-2 w-full" onClick={remove} disabled={deleting}>
-          {deleting ? 'Wird gelöscht …' : 'Beitrag löschen'}
+          {deleting ? 'Wird gelöscht …' : 'Video löschen'}
         </Button>
       )}
     </Sheet>

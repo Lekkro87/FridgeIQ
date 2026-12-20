@@ -37,6 +37,17 @@ function FeedFrame({ top, children }: { top: ReactNode; children: ReactNode }) {
   )
 }
 
+/** Umschalter Rezepte | Community (die Community liegt unter „Rezepte“) */
+function FeedSwitch() {
+  const navigate = useNavigate()
+  return (
+    <div className="pointer-events-auto flex rounded-full bg-black/35 p-[3px] backdrop-blur-md">
+      <button type="button" onClick={() => navigate('/rezepte')} className="min-h-[34px] rounded-full px-4 text-[15px] font-medium text-white/80 active:opacity-70">Rezepte</button>
+      <button type="button" aria-current="page" className="min-h-[34px] rounded-full bg-white px-4 text-[15px] font-semibold text-black">Community</button>
+    </div>
+  )
+}
+
 const circle = 'pointer-events-auto grid h-10 w-10 place-items-center rounded-full bg-black/35 backdrop-blur-md active:bg-black/50'
 
 export default function Community() {
@@ -90,7 +101,7 @@ export default function Community() {
 
   const top = (
     <>
-      <h1 className="text-[22px] font-bold drop-shadow">Community</h1>
+      <FeedSwitch />
       <div className="flex items-center gap-2.5">
         <button type="button" className={circle} onClick={() => navigate('/community/neu')} aria-label="Video veröffentlichen"><SquarePlus size={22} /></button>
         <button type="button" className="pointer-events-auto rounded-full ring-2 ring-white" onClick={() => navigate('/profil')} aria-label="Mein Profil">

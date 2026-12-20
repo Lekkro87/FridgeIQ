@@ -1,9 +1,10 @@
-import { ChevronLeft, Clapperboard, Heart, Loader2, MessageCircle, Pencil, Settings as SettingsIcon, SquarePlus } from 'lucide-react'
+import { ChevronLeft, Clapperboard, Heart, Loader2, MessageCircle, Pencil, Settings as SettingsIcon, SquarePlus, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { Avatar } from '../components/Avatar'
 import { EditProfileSheet } from '../components/EditProfileSheet'
-import { Button, EmptyState, FoodIcon, Group, Row, Segmented, StatStrip } from '../components/ui'
+import { removePost } from '../components/PostSlide'
+import { Button, EmptyState, FoodIcon, Group, Row, Segmented, StatStrip, useToast } from '../components/ui'
 import { fetchProfileByUsername, fetchUserPosts, shortCount, videoUrl, type Post, type PublicProfile } from '../lib/community'
 import { plural } from '../lib/date'
 import { useOwnRecipes, useSettings } from '../lib/hooks'
@@ -99,7 +100,8 @@ export default function UserProfile() {
               </EmptyState>
             ) : (
               <div className="grid grid-cols-3 gap-1">
-                {posts.map((p) => <PostTile key={p.id} post={p} onOpen={() => navigate(`/community/beitrag/${p.id}`)} />)}
+                {posts.map((p) => <PostTile key={p.id} post={p} onOpen={() => navigate(`/community/beitrag/${p.id}`)}
+                  onDelete={mine ? () => setPosts((list) => list?.filter((x) => x.id !== p.id)) : undefined} />)}
               </div>
             )
           )}
@@ -140,7 +142,8 @@ export default function UserProfile() {
 }
 
 /** Kachel im Raster: Videobild erst laden, wenn sie im Bild ist (spart Datenvolumen) */
-function PostTile({ post, onOpen }: { post: Post; onOpen: () => void }) {
+function PostTile({ post, onOpen, onDelete }: { post: Post; onOpen: () => void; onDelete?: () => void }) {
+  const toast = useToast()
   const ref = useRef<HTMLButtonElement>(null)
   const [visible, setVisible] = useState(false)
   useEffect(() => {
@@ -151,8 +154,9 @@ function PostTile({ post, onOpen }: { post: Post; onOpen: () => void }) {
     return () => io.disconnect()
   }, [])
   return (
+    <div className="relative">
     <button ref={ref} type="button" onClick={onOpen} aria-label={post.title}
-      className="relative aspect-[9/16] overflow-hidden rounded-[10px] bg-gradient-to-b from-brand to-brand-dark text-left text-white active:opacity-80">
+      className="relative block aspect-[9/16] w-full overflow-hidden rounded-[10px] bg-gradient-to-b from-brand to-brand-dark text-left text-white active:opacity-80">
       {visible && <video src={`${videoUrl(post.video_path)}#t=0.1`} preload="metadata" muted playsInline className="absolute inset-0 h-full w-full object-cover" />}
       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-1.5 pb-1.5 pt-6">
         <p className="line-clamp-2 text-[12px] font-semibold leading-tight">{post.title}</p>
@@ -162,5 +166,12 @@ function PostTile({ post, onOpen }: { post: Post; onOpen: () => void }) {
         </p>
       </div>
     </button>
+    {onDelete && (
+      <button type="button" aria-label={`Video „${post.title}“ löschen`} onClick={() => void removePost(post, toast, onDelete)}
+        className="absolute right-1 top-1 grid h-9 w-9 place-items-center rounded-full bg-black/50 text-white backdrop-blur-sm active:bg-black/70">
+        <Trash2 size={17} />
+      </button>
+    )}
+    </div>
   )
 }
