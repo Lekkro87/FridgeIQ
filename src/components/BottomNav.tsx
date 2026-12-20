@@ -1,4 +1,4 @@
-import { Camera, Carrot, ChefHat, Clapperboard, House, NotebookPen, Plus, ReceiptText, Refrigerator, ScanBarcode, Search, Utensils, type LucideIcon } from 'lucide-react'
+import { Camera, Carrot, ChefHat, ChevronLeft, Clapperboard, House, NotebookPen, Plus, ReceiptText, Refrigerator, ScanBarcode, Search, Utensils, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router'
 import { communityEnabled } from '../lib/community'
@@ -18,16 +18,26 @@ const right: Tab[] = [
 ]
 type Tab = { to: string; label: string; icon: LucideIcon }
 
-/** Einträge im „+“-Menü */
-const ADD_ACTIONS: { to: string; title: string; subtitle: string; icon: LucideIcon }[] = [
+type Action = { to: string; title: string; subtitle: string; icon: LucideIcon }
+
+/** Hauptauswahl im „+“-Menü: nur das Wichtigste */
+const MAIN_ACTIONS: Action[] = [
   { to: '/tagebuch?neu=1', title: 'Essen eintragen', subtitle: 'Ins Kalorien-Tagebuch', icon: Utensils },
+  ...(communityEnabled ? [{ to: '/community/neu', title: 'Kochvideo teilen', subtitle: 'Video mit Rezept in der Community', icon: Clapperboard }] : []),
+]
+
+/** Unterauswahl: erscheint nach Tippen auf „Zum Vorrat hinzufügen“ */
+const STOCK_ACTIONS: Action[] = [
   { to: '/scan', title: 'Barcode scannen', subtitle: 'Verpacktes Produkt mit der Kamera', icon: ScanBarcode },
   { to: '/scan?modus=frisch', title: 'Frisches hinzufügen', subtitle: 'Obst, Gemüse, Fleisch und mehr', icon: Carrot },
   { to: '/scan?modus=suche', title: 'Suchen oder von Hand', subtitle: 'Produkt suchen oder eintragen', icon: Search },
-  ...(communityEnabled ? [{ to: '/community/neu', title: 'Kochvideo teilen', subtitle: 'Video mit Rezept in der Community', icon: Clapperboard }] : []),
   { to: '/rechnung', title: 'Rechnung scannen', subtitle: 'Einkauf auf einmal in den Vorrat', icon: ReceiptText },
   { to: '/kuehlschrankfoto', title: 'Kühlschrankfoto', subtitle: 'KI erkennt, was drin ist', icon: Camera },
 ]
+
+const icon = (Icon: LucideIcon) => (
+  <span className="grid h-10 w-10 place-items-center rounded-[12px] bg-brand-soft text-brand"><Icon size={22} strokeWidth={2.2} /></span>
+)
 
 export function BottomNav() {
   const active = useActiveItems() ?? []
@@ -35,6 +45,8 @@ export function BottomNav() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const [addOpen, setAddOpen] = useState(false)
+  const [stockStep, setStockStep] = useState(false) // zweite Stufe: Vorrat hinzufügen
+  const closeAdd = () => { setAddOpen(false); setStockStep(false) }
   const hidden = pathname === '/ziel'
   // Höhe der Leiste als CSS-Variable (der Community-Feed füllt den Platz darüber)
   const navRef = useRef<HTMLElement>(null)
@@ -86,11 +98,23 @@ export function BottomNav() {
         </div>
       </nav>
 
-      <Sheet open={addOpen} onClose={() => setAddOpen(false)} title="Hinzufügen">
+      <Sheet open={addOpen} onClose={closeAdd} title={stockStep ? 'Zum Vorrat hinzufügen' : 'Hinzufügen'}>
+        {stockStep && (
+          <button type="button" onClick={() => setStockStep(false)}
+            className="mb-3 flex min-h-[44px] items-center gap-1 text-[15px] font-medium text-brand">
+            <ChevronLeft size={20} /> Zurück
+          </button>
+        )}
         <Group>
-          {ADD_ACTIONS.map(({ to, title, subtitle, icon: Icon }) => (
-            <Row key={to} onClick={() => { setAddOpen(false); navigate(to) }}
-              leading={<span className="grid h-10 w-10 place-items-center rounded-[12px] bg-brand-soft text-brand"><Icon size={22} strokeWidth={2.2} /></span>}
+          {!stockStep && (
+            <Row onClick={() => setStockStep(true)}
+              leading={icon(Refrigerator)}
+              title={<span className="font-semibold">Zum Vorrat hinzufügen</span>}
+              subtitle="Scannen, Frisches, Rechnung, Foto" chevron />
+          )}
+          {(stockStep ? STOCK_ACTIONS : MAIN_ACTIONS).map(({ to, title, subtitle, icon: Icon }) => (
+            <Row key={to} onClick={() => { closeAdd(); navigate(to) }}
+              leading={icon(Icon)}
               title={<span className="font-semibold">{title}</span>} subtitle={subtitle} chevron />
           ))}
         </Group>
