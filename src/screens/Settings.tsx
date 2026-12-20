@@ -1,12 +1,15 @@
-import { ChevronLeft, Compass, Crown, Download, KeyRound, LogOut, Mail, Percent, Sparkles, Target, Trash2, Truck, Upload } from 'lucide-react'
+import { ChevronLeft, Compass, Crown, Download, KeyRound, LogOut, Mail, Percent, Sparkles, Target, Trash2, Truck, Upload, UserRound } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { InstallSteps, isStandalone } from '../components/InstallHint'
+import { Avatar } from '../components/Avatar'
+import { EditProfileSheet } from '../components/EditProfileSheet'
 import { WgSection } from '../components/WgSection'
 import { Badge, Button, Group, Row, Segmented, Sheet, useToast } from '../components/ui'
 import { deleteAllData, exportBackup, importBackup } from '../db/backup'
 import { db, saveSettings } from '../db/db'
 import { accountsEnabled, changePassword, MIN_PASSWORD, saveProfile, signOut } from '../lib/account'
+import { communityEnabled } from '../lib/community'
 import { loadDemoData } from '../lib/demo'
 import { useSettings } from '../lib/hooks'
 import { bmi, formatNumber, WEIGHT_GOALS } from '../lib/nutritionGoal'
@@ -19,6 +22,7 @@ export default function Settings() {
   const navigate = useNavigate()
   const fileRef = useRef<HTMLInputElement>(null)
   const [pwOpen, setPwOpen] = useState(false)
+  const [profileOpen, setProfileOpen] = useState(false)
   if (!settings) return null
 
   const onImport = async (file?: File) => {
@@ -47,6 +51,13 @@ export default function Settings() {
         {accountsEnabled && settings.accountEmail && (
           <Block title="Konto">
             <Group>
+              {communityEnabled && settings.username && (
+                <>
+                  <Row onClick={() => navigate('/profil')} leading={<Avatar avatar={settings.avatar} path={settings.avatarPath} size={30} />}
+                    title={`@${settings.username}`} subtitle="Profil ansehen" chevron />
+                  <Row onClick={() => setProfileOpen(true)} leading={<Badge icon={UserRound} color="bg-lime-ink" />} title="Benutzername und Bild ändern" chevron />
+                </>
+              )}
               <Row leading={<Badge icon={Mail} color="bg-brand" />} title={settings.accountEmail} subtitle="Angemeldet" />
               <Row onClick={() => setPwOpen(true)} leading={<Badge icon={KeyRound} color="bg-[#3B7DD8]" />} title="Passwort ändern" chevron />
               <Row
@@ -95,6 +106,7 @@ export default function Settings() {
 
         <WgSection />
 
+        {communityEnabled && <EditProfileSheet open={profileOpen} onClose={() => setProfileOpen(false)} />}
         {settings.accountEmail && (
           <PasswordSheet open={pwOpen} email={settings.accountEmail} onClose={() => setPwOpen(false)}
             onDone={() => { setPwOpen(false); toast('Passwort geändert') }} />

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Route, Routes, useLocation, useNavigate } from 'react-router'
+import { communityEnabled } from './lib/community'
 import { BottomNav } from './components/BottomNav'
 import { InstallHint } from './components/InstallHint'
 import { LogoSplash } from './components/LogoSplash'
@@ -8,14 +9,17 @@ import { saveSettings } from './db/db'
 import { useAuthStatus } from './lib/account'
 import { useSettings } from './lib/hooks'
 import { startSync } from './lib/sync'
+import Community, { PostPage } from './screens/Community'
 import Diary from './screens/Diary'
 import { Offers, Order, Pro } from './screens/DemoScreens'
 import Fridge from './screens/Fridge'
 import Home from './screens/Home'
 import Invite from './screens/Invite'
 import Login from './screens/Login'
+import NewPost from './screens/NewPost'
 import Onboarding from './screens/Onboarding'
 import Plans from './screens/Plans'
+import ProfileSetup from './screens/ProfileSetup'
 import RecipeDetail from './screens/RecipeDetail'
 import Receipt from './screens/Receipt'
 import Recipes from './screens/Recipes'
@@ -26,6 +30,7 @@ import Shopping from './screens/Shopping'
 import MealPlan from './screens/MealPlan'
 import Stats from './screens/Stats'
 import Tour from './screens/Tour'
+import UserProfile from './screens/UserProfile'
 
 /** Bei jedem Seitenwechsel nach oben scrollen */
 function ScrollToTop() {
@@ -64,6 +69,7 @@ function AppContent() {
   }, [])
 
   const auth = useAuthStatus()
+  const [loginOpen, setLoginOpen] = useState(false)
 
   // Datenbank oder Anmeldung lädt noch
   if (!settings || auth === 'loading') return <div className="min-h-dvh bg-bg" />
@@ -71,8 +77,21 @@ function AppContent() {
   // Link „Passwort vergessen“ aus der Mail geöffnet
   if (auth === 'recovery') return <ResetPassword />
 
-  // Ohne Konto geht es nicht weiter (außer Supabase ist gar nicht eingerichtet)
-  if (auth === 'signedOut') return <Login />
+  // Ohne Konto geht es nicht weiter (außer Supabase ist gar nicht eingerichtet).
+  // Ausnahme: ein geteilter Community-Beitrag lässt sich ohne Anmeldung ansehen.
+  if (auth === 'signedOut') {
+    if (!loginOpen && communityEnabled && /^\/community\/beitrag\/[0-9a-f-]{36}$/i.test(pathname)) {
+      return (
+        <ToastProvider>
+          <Routes><Route path="/community/beitrag/:id" element={<PostPage signedIn={false} onLoginNeeded={() => setLoginOpen(true)} />} /></Routes>
+        </ToastProvider>
+      )
+    }
+    return <Login />
+  }
+
+  // Ältere Konten ohne Benutzernamen: erst Name und Profilbild wählen
+  if (communityEnabled && settings.communityMissing && !settings.username) return <ProfileSetup />
 
   // Nach der ersten Anmeldung: Startfragen
   if (!settings.profileDone) return <Onboarding />
@@ -106,6 +125,15 @@ function AppContent() {
           <Route path="/rabatte" element={<Offers />} />
           <Route path="/pro" element={<Pro />} />
           <Route path="/rundgang" element={<TourPage />} />
+          {communityEnabled && (
+            <>
+              <Route path="/community" element={<Community />} />
+              <Route path="/community/neu" element={<NewPost />} />
+              <Route path="/community/beitrag/:id" element={<PostPage />} />
+              <Route path="/profil" element={<UserProfile />} />
+              <Route path="/profil/:username" element={<UserProfile />} />
+            </>
+          )}
           <Route path="*" element={<Home />} />
         </Routes>
       </main>

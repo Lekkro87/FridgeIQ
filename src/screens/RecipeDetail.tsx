@@ -1,7 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Check, ChefHat, ChevronLeft, Crown, ExternalLink, Pencil, Play, ShoppingBasket, Trash2 } from 'lucide-react'
+import { Check, ChefHat, ChevronLeft, Clapperboard, Crown, ExternalLink, Pencil, Play, ShoppingBasket, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
+import { Avatar } from '../components/Avatar'
 import { Field } from '../components/ItemDetailSheet'
 import { formatQty } from '../components/ItemRow'
 import { RecipeImportSheet } from '../components/RecipeImportSheet'
@@ -64,7 +65,7 @@ export default function RecipeDetail() {
   const sharedBy = byOther ? members.find((mb) => mb.id === recipe.createdBy)?.name : undefined
   const meta = [
     recipe.time > 0 && `${recipe.time} Min.`, recipe.difficulty, recipe.tags.join(', '),
-    recipe.own && (sourceHost ? `von ${sourceHost}` : !byOther && 'Eigenes Rezept'),
+    recipe.own && (recipe.community ? `von @${recipe.community.authorName}` : sourceHost ? `von ${sourceHost}` : !byOther && 'Eigenes Rezept'),
     sharedBy && `geteilt von ${sharedBy}`,
   ].filter(Boolean).join(' · ')
   const m = matchRecipe(recipe, items)
@@ -143,6 +144,7 @@ export default function RecipeDetail() {
         )}
         <h1 className="mt-3 text-[30px] font-bold leading-tight tracking-tight">{recipe.title}</h1>
         {meta && <p className="mt-1 text-[15px] text-muted">{meta}</p>}
+        {recipe.description && <p className="mt-2 text-[16px] leading-relaxed">{recipe.description}</p>}
       </div>
 
       <div className="space-y-6">
@@ -215,6 +217,14 @@ export default function RecipeDetail() {
 
         <div className="space-y-2.5 px-4">
           <Group>
+            {recipe.community && (
+              <>
+                <Row onClick={() => navigate(`/community/beitrag/${recipe.community!.postId}`)}
+                  leading={<Clapperboard size={20} className="text-brand" />} title="Kochvideo ansehen" subtitle="In der Community" chevron />
+                <Row onClick={() => navigate(`/profil/${recipe.community!.authorName}`)}
+                  leading={<Avatar size={24} />} title={`@${recipe.community.authorName}`} subtitle="Ersteller" chevron />
+              </>
+            )}
             {sourceUrl && (
               <Row onClick={() => window.open(sourceUrl, '_blank', 'noopener')}
                 leading={<ExternalLink size={20} className="text-brand" />}

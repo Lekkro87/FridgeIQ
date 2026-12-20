@@ -1,7 +1,10 @@
 import { BellRing, ChefHat, Eye, EyeOff, ScanLine, type LucideIcon } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
+import { AvatarPicker } from '../components/Avatar'
 import { Button, Group, Segmented } from '../components/ui'
+import { UsernameField, useUsernameCheck } from '../components/UsernameField'
 import { linkErrorCode } from '../lib/supabase'
+import { communityEnabled, isUsernameFree } from '../lib/community'
 import { isValidEmail, MIN_PASSWORD, requestPasswordReset, signIn, signUp } from '../lib/account'
 
 // Anmelden oder Konto erstellen mit E-Mail und Passwort.
@@ -24,6 +27,12 @@ export default function Login() {
   const [error, setError] = useState(
     linkErrorCode ? 'Der Link ist abgelaufen oder wurde schon benutzt. Fordere unter „Passwort vergessen?“ einen neuen an.' : '')
   const [info, setInfo] = useState('')
+  // Nur bei „Konto erstellen“: Benutzername und Profilbild (Pflicht: Benutzername)
+  const [username, setUsername] = useState('')
+  const [avatar, setAvatar] = useState('preset:1')
+  const [avatarBlob, setAvatarBlob] = useState<Blob | null>(null)
+  const check = useUsernameCheck(username)
+  const needsName = mode === 'signup' && communityEnabled
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
@@ -47,10 +56,16 @@ export default function Login() {
       return setError(`Das Passwort braucht mindestens ${MIN_PASSWORD} Zeichen.`)
     }
     if (!password) return setError('Bitte dein Passwort eingeben.')
+    if (needsName) {
+      if (check.state === 'empty' || check.state === 'invalid') return setError(check.message || 'Bitte einen Benutzernamen wählen.')
+      if (check.state === 'taken') return setError(check.message)
+    }
     setBusy(true)
     try {
       if (mode === 'login') await signIn(address, password)
-      else if ((await signUp(address, password)) === 'confirm') {
+      else if (needsName && (await isUsernameFree(check.name).catch(() => null)) === false) {
+        return setError('Dieser Benutzername ist schon vergeben.')
+      } else if ((await signUp(address, password, needsName ? { username: check.name, avatar, avatarBlob } : undefined)) === 'confirm') {
         setInfo('Fast geschafft: Bestätige deine E-Mail-Adresse über den Link in der Mail, dann kannst du dich anmelden.')
       }
     } catch (err) {
@@ -113,6 +128,17 @@ export default function Login() {
             </button>
           </label>}
         </Group>
+        {needsName && (
+          <div className="mt-3">
+            <Group>
+              <UsernameField value={username} onChange={setUsername} check={check} />
+            </Group>
+            <p className="mt-1 px-1 text-[13px] text-muted">So siehst du in der Community aus. Name und Bild kannst du später ändern.</p>
+            <div className="mt-3 rounded-[20px] bg-card px-4 py-4">
+              <AvatarPicker value={avatar} onChange={setAvatar} blob={avatarBlob} onBlob={setAvatarBlob} />
+            </div>
+          </div>
+        )}
         {error && <p className="mt-2 px-1 text-[15px] text-red">{error}</p>}
         {info && <p className="mt-2 px-1 text-[15px] text-brand">{info}</p>}
         <Button type="submit" className="mt-3 w-full" disabled={busy}>

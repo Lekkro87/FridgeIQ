@@ -1,6 +1,7 @@
-import { Camera, Carrot, ChefHat, House, NotebookPen, Plus, ReceiptText, Refrigerator, ScanBarcode, Search, Utensils, type LucideIcon } from 'lucide-react'
-import { useState } from 'react'
+import { Camera, Carrot, ChefHat, Clapperboard, House, NotebookPen, Plus, ReceiptText, Refrigerator, ScanBarcode, Search, Utensils, type LucideIcon } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router'
+import { communityEnabled } from '../lib/community'
 import { useActiveItems } from '../lib/hooks'
 import { isOverdueOrToday } from '../lib/items'
 import { Group, Row, Sheet } from './ui'
@@ -14,6 +15,8 @@ const left: Tab[] = [
 const right: Tab[] = [
   { to: '/tagebuch', label: 'Tagebuch', icon: NotebookPen },
   { to: '/rezepte', label: 'Rezepte', icon: ChefHat },
+  // Community gibt es nur mit Konto (Supabase)
+  ...(communityEnabled ? [{ to: '/community', label: 'Community', icon: Clapperboard }] : []),
 ]
 type Tab = { to: string; label: string; icon: LucideIcon }
 
@@ -23,6 +26,7 @@ const ADD_ACTIONS: { to: string; title: string; subtitle: string; icon: LucideIc
   { to: '/scan', title: 'Barcode scannen', subtitle: 'Verpacktes Produkt mit der Kamera', icon: ScanBarcode },
   { to: '/scan?modus=frisch', title: 'Frisches hinzufügen', subtitle: 'Obst, Gemüse, Fleisch und mehr', icon: Carrot },
   { to: '/scan?modus=suche', title: 'Suchen oder von Hand', subtitle: 'Produkt suchen oder eintragen', icon: Search },
+  ...(communityEnabled ? [{ to: '/community/neu', title: 'Kochvideo teilen', subtitle: 'Video mit Rezept in der Community', icon: Clapperboard }] : []),
   { to: '/rechnung', title: 'Rechnung scannen', subtitle: 'Einkauf auf einmal in den Vorrat', icon: ReceiptText },
   { to: '/kuehlschrankfoto', title: 'Kühlschrankfoto', subtitle: 'KI erkennt, was drin ist', icon: Camera },
 ]
@@ -33,8 +37,20 @@ export function BottomNav() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const [addOpen, setAddOpen] = useState(false)
+  const hidden = pathname === '/ziel'
+  // Höhe der Leiste als CSS-Variable (der Community-Feed füllt den Platz darüber)
+  const navRef = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const el = navRef.current
+    if (!el) return
+    const set = () => document.documentElement.style.setProperty('--nav-h', `${el.offsetHeight}px`)
+    set()
+    const ro = new ResizeObserver(set)
+    ro.observe(el)
+    return () => { ro.disconnect(); document.documentElement.style.removeProperty('--nav-h') }
+  }, [hidden])
   // Beim Ändern des Ernährungsziels (eigener Ablauf mit Knöpfen unten) ausblenden
-  if (pathname === '/ziel') return null
+  if (hidden) return null
 
   const tab = ({ to, label, icon: Icon }: Tab) => (
     <NavLink key={to} to={to} end={to === '/'} className="relative flex flex-1 flex-col items-center gap-[3px] pb-1">
@@ -54,7 +70,7 @@ export function BottomNav() {
 
   return (
     <>
-      <nav className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-bg/90 backdrop-blur-xl">
+      <nav ref={navRef} className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-bg/90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-lg items-stretch justify-around px-1 pt-1.5">
           {left.map(tab)}
           <div className="flex flex-1 justify-center">

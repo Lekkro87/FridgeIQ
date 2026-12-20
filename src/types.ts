@@ -223,6 +223,11 @@ export interface Settings {
   profile?: Profile
   profileDone?: boolean // Startfragen beantwortet
   profileSynced?: boolean // Profil ist im Konto gespeichert
+  // Community-Profil (Kopie aus dem Konto, damit es auch offline angezeigt wird)
+  username?: string
+  avatar?: string // 'preset:1' … 'preset:5' oder 'upload'
+  avatarPath?: string
+  communityMissing?: boolean // Konto hat noch keinen Benutzernamen (ältere Konten): erst einen wählen
   tourPending?: boolean // Rundgang steht noch aus (nur nach den ersten Startfragen)
   plan?: Plan // gewähltes Demo-Abo, leer = noch keins gewählt (alles frei)
   planPeriod?: PlanPeriod // monatlich oder jährlich (leer = monatlich)
@@ -280,6 +285,10 @@ export interface Recipe {
   /** Fotograf des Rezeptfotos (Unsplash verlangt die Namensnennung) */
   imageCredit?: { name: string; url: string }
   createdAt?: string
+  /** Kurze Beschreibung (z. B. aus einem Community-Beitrag) */
+  description?: string
   /** In der WG: wer das Rezept hinzugefügt hat (Mitglieds-ID) */
   createdBy?: string
+  /** Aus der Community übernommen: Beitrag und Ersteller bleiben erhalten */
+  community?: { postId: string; authorId: string; authorName: string }
 }

@@ -2,6 +2,7 @@ import type { AuthError, Session } from '@supabase/supabase-js'
 import { useEffect, useState } from 'react'
 import { DEFAULT_SETTINGS, db, getSettings, saveSettings } from '../db/db'
 import type { Profile, Settings } from '../types'
+import { createMyProfile, rememberPendingAvatar, syncCommunityProfile, type ProfileInput } from './community'
 import { resetForOtherAccount, startSync, stopSync } from './sync'
 import { openedRecoveryLink, supabase } from './supabase'
 
@@ -60,6 +61,8 @@ async function handleSession(session: Session | null): Promise<AuthStatus> {
     if (s.accountEmail !== user.email) await saveSettings({ accountEmail: user.email })
     if (s.profileDone && !s.profileSynced) void uploadProfile()
   }
+  // Benutzername und Profilbild der Community (bei älteren Konten fehlt der Name noch)
+  await syncCommunityProfile(user.id, user.email).catch((e) => console.warn('Community-Profil nicht geladen', e))
   void startSync()
   return 'signedIn'
 }
@@ -76,6 +79,7 @@ async function resetPersonalSettings() {
     name: DEFAULT_SETTINGS.name, household: DEFAULT_SETTINGS.household, goal: undefined,
     profile: undefined, profileDone: false, profileSynced: false, onboardingDone: false,
     plan: undefined, planPeriod: undefined, tourPending: false,
+    username: undefined, avatar: undefined, avatarPath: undefined, communityMissing: false,
   })
 }
 
@@ -131,7 +135,7 @@ function requireSupabase() {
  * Passwort dazu, damit die WG-Mitgliedschaft bleibt.
  * 'confirm' heißt: Supabase verlangt noch eine Bestätigung per E-Mail („Confirm email“ ist an).
  */
-export async function signUp(email: string, password: string): Promise<'signedIn' | 'confirm'> {
+export async function signUp(email: string, password: string, community?: ProfileInput): Promise<'signedIn' | 'confirm'> {
   const sb = requireSupabase()
   const { data: { session } } = await sb.auth.getSession()
   if (session?.user.is_anonymous) {
@@ -141,9 +145,16 @@ export async function signUp(email: string, password: string): Promise<'signedIn
     const { error } = await sb.auth.updateUser({ password })
     if (error) throw new Error(friendly(error))
     await sb.auth.refreshSession() // damit das Konto nicht mehr als Gast gilt
+    if (community) await createMyProfile(community).catch((e) => console.warn('Community-Profil nicht angelegt', e))
     return 'signedIn'
   }
-  const { data, error } = await sb.auth.signUp({ email, password })
+  // Benutzername und Bild gehen mit: Der Server legt das Profil gleich an und reserviert den Namen
+  const preset = community && community.avatar !== 'upload' ? community.avatar : 'preset:1'
+  // Eigenes Bild kann erst hochgeladen werden, wenn man angemeldet ist: bis dahin auf dem Gerät merken
+  if (community?.avatar === 'upload' && community.avatarBlob) await rememberPendingAvatar(email, community.avatarBlob)
+  const { data, error } = await sb.auth.signUp({
+    email, password, options: community ? { data: { username: community.username, avatar: preset } } : undefined,
+  })
   if (error) throw new Error(friendly(error))
   return data.session ? 'signedIn' : 'confirm'
 }
@@ -169,12 +180,13 @@ export async function changePassword(email: string, current: string, next: strin
 // Öffentliche Adresse der App. Andere Vercel-Adressen des Projekts (z. B. fridgeiq-fridge-iq.vercel.app)
 // sind durch eine Vercel-Anmeldung geschützt, der Mail-Link muss also immer hierher zeigen.
 const PUBLIC_URL = 'https://fridgeiq-inky.vercel.app'
-const mailLinkTarget = () => (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? location.origin : PUBLIC_URL)
+/** Öffentliche Adresse der App (für Links zum Teilen und in Mails) */
+export const appBaseUrl = () => (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? location.origin : PUBLIC_URL)
 
 /** Mail mit Link zum Zurücksetzen schicken. Aus Datenschutz-Gründen sagt die App nie, ob es das Konto gibt. */
 export async function requestPasswordReset(email: string) {
   const sb = requireSupabase()
-  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: mailLinkTarget() })
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: appBaseUrl() })
   if (error) throw new Error(friendly(error))
 }
 
