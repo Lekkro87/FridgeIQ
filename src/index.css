@@ -98,9 +98,18 @@ button:not(:disabled):active, a[href]:active, [role="button"]:active {
   -webkit-backdrop-filter: blur(24px) saturate(180%);
 }
 
+/* Seitenwechsel: schiebt mit `left` statt `transform`, damit fixierte Elemente (Fenster, Leiste) nicht verrutschen */
+@keyframes page-push { from { opacity: 0; left: 32px; } to { opacity: 1; left: 0; } }
+@keyframes page-back { from { opacity: 0; left: -24px; } to { opacity: 1; left: 0; } }
+@keyframes page-fade { from { opacity: 0; } to { opacity: 1; } }
+.page-push { animation: page-push 0.32s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.page-back { animation: page-back 0.28s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.page-fade { animation: page-fade 0.18s ease-out; }
+
 /* Bewegung reduzieren: sanft überblenden statt Wischen und Federn */
 @media (prefers-reduced-motion: reduce) {
   .animate-sheet { animation: fade-in 0.2s ease-out; }
+  .page-push, .page-back { animation: page-fade 0.18s ease-out; }
   button:not(:disabled):active, a[href]:active, [role="button"]:active { transform: none; }
 }
 /* Transparenz reduzieren / mehr Kontrast: Glas wird fest */

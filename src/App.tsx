@@ -3,6 +3,7 @@ import { Route, Routes, useLocation, useNavigate } from 'react-router'
 import { communityEnabled } from './lib/community'
 import { BottomNav } from './components/BottomNav'
 import { InstallHint } from './components/InstallHint'
+import { PageTransition } from './components/PageTransition'
 import { LogoSplash } from './components/LogoSplash'
 import { ToastProvider } from './components/ui'
 import { saveSettings } from './db/db'
@@ -105,7 +106,7 @@ function AppContent() {
     <ToastProvider>
       <ScrollToTop />
       <main className="mx-auto min-h-dvh max-w-lg pb-28">
-        <Routes>
+        <PageTransition><Routes>
           <Route path="/" element={<Home />} />
           <Route path="/kuehlschrank" element={<Fridge />} />
           <Route path="/scan" element={<Scan />} />
@@ -136,7 +137,7 @@ function AppContent() {
             </>
           )}
           <Route path="*" element={<Home />} />
-        </Routes>
+        </Routes></PageTransition>
       </main>
       <BottomNav />
       {/* Nicht über den Rundgang legen */}

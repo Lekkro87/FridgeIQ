@@ -123,7 +123,7 @@ export function Row({ leading, title, subtitle, trailing, onClick, chevron, clas
 }
 
 /** Feder von x nach target (Antwortzeit ca. 0,3 s). Gibt eine Funktion zum Abbrechen zurück. */
-function springAnim(x0: number, target: number, v0: number, damping: number, onUpdate: (x: number) => void, done?: () => void) {
+export function springAnim(x0: number, target: number, v0: number, damping: number, onUpdate: (x: number) => void, done?: () => void) {
   const w = (2 * Math.PI) / 0.3, k = w * w, c = 2 * damping * w
   let x = x0, v = v0, last = performance.now(), id = 0
   const step = (now: number) => {
