@@ -84,6 +84,18 @@ export default function Recipes() {
           <SearchField value={query} onChange={setQuery} placeholder="Rezept oder Zutat suchen" />
         )}
       </div>
+      {/* KI-Rezept gut sichtbar oben: eine Karte in Markenfarbe */}
+      <div className="px-4 pt-3">
+        <button type="button" onClick={() => { setAiStart(true); setImportOpen(true) }}
+          className="flex w-full items-center gap-3 rounded-[20px] bg-brand px-4 py-3.5 text-left text-white active:bg-brand-dark">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[12px] bg-white/15"><Sparkles size={24} /></span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[17px] font-bold">KI-Rezept aus deinem Vorrat</span>
+            <span className="block text-[14px] text-white/80">Ein Gericht mit dem, was bald abläuft.</span>
+          </span>
+          <ChevronRight size={20} className="shrink-0 text-white/70" />
+        </button>
+      </div>
       <div className="flex gap-2 overflow-x-auto px-4 py-3">
         {FILTERS.filter((f) => (f.key !== 'eigene' || own.length > 0) && (f.key !== 'ziel' || withGoal)).map((f) => (
           <Chip key={f.key} active={filter === f.key} onClick={() => setFilter(f.key)}>
@@ -119,9 +131,6 @@ export default function Recipes() {
 
       {!rescueItem && (
         <div className="space-y-1 px-4 pt-6 pb-2">
-          <Button variant="plain" icon={Sparkles} className="w-full" onClick={() => { setAiStart(true); setImportOpen(true) }}>
-            KI-Rezept aus meinem Vorrat
-          </Button>
           <Button variant="plain" icon={Plus} className="w-full" onClick={() => { setAiStart(false); setImportOpen(true) }}>
             Eigenes Rezept hinzufügen
           </Button>
