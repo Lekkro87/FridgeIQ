@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { CalendarDays, Carrot, ChefHat, ChevronRight, Leaf, NotebookPen, ScanBarcode, Settings, ShoppingBasket } from 'lucide-react'
+import { CalendarDays, Carrot, ChefHat, ChevronRight, Euro, Leaf, Package, Percent, NotebookPen, ScanBarcode, Settings, ShoppingBasket } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ItemDetailSheet } from '../components/ItemDetailSheet'
@@ -40,6 +40,8 @@ export default function Home() {
   const stats = weekStats(all)
   // Rettungsquote: Anteil der verbrauchten an allen erledigten Produkten dieser Woche
   const closed = stats.rescuedCount + stats.wastedCount
+  const ratio = closed ? stats.rescuedCount / closed : 0
+  const soonCount = urgentItems(items).length
   const quote = closed ? `${Math.round((stats.rescuedCount / closed) * 100)} %` : '–'
   const ownRecipes = useOwnRecipes()
   const suggestions = suggestRecipes(items, ownRecipes).filter((m) => recipeAllowed(m.recipe, settings?.plan))
@@ -52,7 +54,8 @@ export default function Home() {
   return (
     <div>
       {/* Grüner Kopfbereich: Begrüßung und Wochenbilanz */}
-      <header className="pt-safe bg-brand px-5 pb-14 text-white">
+      <header className="pt-safe px-5 pb-14 text-white"
+        style={{ backgroundImage: 'radial-gradient(circle at 100% 0%, color-mix(in oklab, var(--color-lime) 28%, transparent), transparent 55%), linear-gradient(165deg, var(--color-brand), color-mix(in oklab, var(--color-brand) 78%, var(--color-lime)))' }}>
         <div className="flex items-center justify-between gap-3 pt-2">
           <div className="flex min-w-0 items-center gap-2.5">
             <img src="/icons/logo-v2.svg" alt="" className="h-8 w-8 shrink-0 rounded-[9px] ring-1 ring-white/20" />
@@ -63,19 +66,35 @@ export default function Home() {
             <Settings size={19} strokeWidth={2.2} />
           </Link>
         </div>
-        <h1 className="mt-3 text-[30px] font-bold leading-tight tracking-tight [overflow-wrap:anywhere]">{greeting(settings?.name)}</h1>
+        <h1 className="mt-3 text-[26px] font-bold leading-tight tracking-tight [overflow-wrap:anywhere]">{greeting(settings?.name)}</h1>
+        <p className="mt-0.5 text-[15px] text-white/75">
+          {soonCount === 0 ? 'Nichts läuft in den nächsten Tagen ab.' : soonCount === 1 ? '1 Produkt läuft bald ab.' : `${soonCount} Produkte laufen bald ab.`}
+        </p>
 
-        <Link to="/statistik" className="mt-6 flex items-center gap-1.5 text-[15px] font-medium text-white/75 active:opacity-60">
+        <Link to="/statistik" className="mt-5 flex items-center gap-1.5 text-[15px] font-medium text-white/75 active:opacity-60">
           <Leaf size={16} strokeWidth={2.4} className="text-lime" /> Diese Woche · Statistik <ChevronRight size={16} />
         </Link>
-        <p className="mt-2 flex items-baseline gap-2.5">
-          <span className="text-[84px] font-bold leading-[0.9] tracking-tighter tabular-nums">{stats.rescuedCount}</span>
-          <span className="text-[22px] font-semibold text-white/80">gerettet</span>
-        </p>
+        {/* Ring = Rettungsquote, in der Mitte die Zahl der geretteten Produkte */}
+        <div className="mt-3 flex items-center gap-5">
+          <div className="relative h-[116px] w-[116px] shrink-0" role="img" aria-label={`${stats.rescuedCount} gerettet, Rettungsquote ${quote}`}>
+            <svg viewBox="0 0 116 116" className="h-full w-full -rotate-90">
+              <circle cx="58" cy="58" r="50" fill="none" stroke="rgb(255 255 255 / 0.18)" strokeWidth="10" />
+              <circle cx="58" cy="58" r="50" fill="none" stroke="var(--color-lime)" strokeWidth="10" strokeLinecap="round"
+                strokeDasharray={2 * Math.PI * 50} strokeDashoffset={2 * Math.PI * 50 * (1 - ratio)} />
+            </svg>
+            <div className="absolute inset-0 grid place-content-center text-center">
+              <span className="text-[38px] font-bold leading-none tabular-nums">{stats.rescuedCount}</span>
+              <span className="mt-0.5 text-[13px] font-medium text-white/80">gerettet</span>
+            </div>
+          </div>
+          <div className="min-w-0 text-[15px] leading-snug text-white/80">
+            {closed ? <>Du hast <b className="text-white">{quote}</b> der Produkte vor dem Müll bewahrt.</> : 'Sobald du etwas verbrauchst, füllt sich der Ring.'}
+          </div>
+        </div>
         <div className="mt-5 grid grid-cols-3 gap-2">
-          <HeaderStat value={formatEuro(stats.rescuedValue)} label="gespart" />
-          <HeaderStat value={String(items.length)} label="im Vorrat" />
-          <HeaderStat value={quote} label="Rettungsquote" />
+          <HeaderStat icon={<Euro size={15} strokeWidth={2.4} />} value={formatEuro(stats.rescuedValue)} label="gespart" />
+          <HeaderStat icon={<Package size={15} strokeWidth={2.4} />} value={String(items.length)} label="im Vorrat" />
+          <HeaderStat icon={<Percent size={15} strokeWidth={2.4} />} value={quote} label="Rettungsquote" />
         </div>
       </header>
 
@@ -224,10 +243,11 @@ function StatsCard({ all }: { all: Item[] }) {
   )
 }
 
-function HeaderStat({ value, label }: { value: string; label: string }) {
+function HeaderStat({ icon, value, label }: { icon: React.ReactNode; value: string; label: string }) {
   return (
     <div className="rounded-[16px] bg-white/12 px-3 py-2.5">
-      <p className="truncate text-[18px] font-bold leading-tight tabular-nums">{value}</p>
+      <span className="text-lime">{icon}</span>
+      <p className="mt-1 truncate text-[20px] font-bold leading-tight tabular-nums">{value}</p>
       <p className="truncate text-[12px] font-medium text-white/70">{label}</p>
     </div>
   )
