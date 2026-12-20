@@ -84,7 +84,7 @@ export function BottomNav() {
 
   return (
     <>
-      <nav ref={navRef} className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-bg/90 backdrop-blur-xl">
+      <nav ref={navRef} className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line/60 glass">
         <div className="mx-auto flex max-w-lg items-stretch justify-around px-1 pt-1.5">
           {left.map(tab)}
           <div className="flex flex-1 justify-center">

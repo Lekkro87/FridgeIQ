@@ -1,5 +1,5 @@
 import { Check, ChevronRight, Minus, Plus, Search, X, type LucideIcon } from 'lucide-react'
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ampel, AMPEL_STYLES, expiryShort } from '../lib/expiry'
 import type { Nutrition } from '../types'
 
@@ -11,7 +11,7 @@ export function PageHeader({ title, subtitle, right }: { title: string; subtitle
   return (
     <header className="pt-safe flex items-end justify-between gap-3 px-4 pb-3">
       <div className="min-w-0 pt-3">
-        <h1 className="truncate text-[38px] font-bold leading-[1.05] tracking-tight">{title}</h1>
+        <h1 className="truncate text-[38px] font-bold leading-[1.05] tracking-[-0.022em]">{title}</h1>
         {subtitle && <p className="text-[15px] text-muted">{subtitle}</p>}
       </div>
       {right && <div className="pb-1.5">{right}</div>}
@@ -192,29 +192,102 @@ export function IconButton({ icon: Icon, onClick, label, className = '' }: {
 export function Sheet({ open, onClose, title, children }: {
   open: boolean; onClose: () => void; title?: string; children: ReactNode
 }) {
+  const sheetRef = useRef<HTMLDivElement>(null)
+  const scrimRef = useRef<HTMLDivElement>(null)
+  const y = useRef(0)                 // aktuelle Verschiebung nach unten (px)
+  const raf = useRef(0)               // laufende Feder-Animation
+  const drag = useRef<{ startY: number; startOffset: number; samples: { t: number; y: number }[] } | null>(null)
+
   useEffect(() => {
     if (!open) return
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    return () => { document.body.style.overflow = prev }
+    y.current = 0
+    return () => { document.body.style.overflow = prev; cancelAnimationFrame(raf.current) }
   }, [open])
+
+  // Position setzen: Fenster verschieben, Hintergrund wird mit dem Fenster heller/dunkler
+  const apply = (v: number) => {
+    y.current = v
+    const el = sheetRef.current
+    if (!el) return
+    el.style.transform = `translateY(${v}px)`
+    if (scrimRef.current) scrimRef.current.style.opacity = String(Math.max(0, 1 - Math.max(v, 0) / el.offsetHeight))
+  }
+
+  // Feder (Wert, Tempo → Ziel). Startet immer vom aktuellen Wert und Tempo, darum jederzeit unterbrechbar.
+  const springTo = (target: number, velocity: number, damping: number, done?: () => void) => {
+    cancelAnimationFrame(raf.current)
+    const w = (2 * Math.PI) / 0.3          // Antwortzeit ca. 0,3 s
+    const k = w * w, c = 2 * damping * w
+    let v = velocity, last = performance.now()
+    const step = (now: number) => {
+      const dt = Math.min((now - last) / 1000, 1 / 30); last = now
+      v += (-k * (y.current - target) - c * v) * dt
+      apply(y.current + v * dt)
+      if (Math.abs(y.current - target) < 0.5 && Math.abs(v) < 10) { apply(target); done?.(); return }
+      raf.current = requestAnimationFrame(step)
+    }
+    raf.current = requestAnimationFrame(step)
+  }
+
+  const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  // Schließen: nach unten wegfedern, dann erst onClose (bei „Bewegung reduzieren“ sofort)
+  const close = (velocity = 0) => {
+    const el = sheetRef.current
+    if (!el || reduced()) { onClose(); return }
+    springTo(el.offsetHeight, velocity, 1, onClose)
+  }
+
+  const onDown = (e: React.PointerEvent) => {
+    if ((e.target as HTMLElement).closest('button')) return   // Schließen-Knopf nicht ziehen
+    e.currentTarget.setPointerCapture(e.pointerId)
+    cancelAnimationFrame(raf.current)                          // mitten in der Animation greifen
+    drag.current = { startY: e.clientY, startOffset: y.current, samples: [{ t: e.timeStamp, y: e.clientY }] }
+  }
+  const onMove = (e: React.PointerEvent) => {
+    const d = drag.current, el = sheetRef.current
+    if (!d || !el) return
+    d.samples.push({ t: e.timeStamp, y: e.clientY })
+    if (d.samples.length > 6) d.samples.shift()
+    const raw = d.startOffset + e.clientY - d.startY
+    // Nach oben: Gummiband (je weiter, desto zäher), nach unten: 1:1 mit dem Finger
+    apply(raw >= 0 ? raw : -((-raw * 120 * 0.55) / (120 + 0.55 * -raw)))
+  }
+  const onUp = () => {
+    const d = drag.current, el = sheetRef.current
+    drag.current = null
+    if (!d || !el) return
+    const first = d.samples[0], last = d.samples[d.samples.length - 1]
+    const v = last.t > first.t ? ((last.y - first.y) / (last.t - first.t)) * 1000 : 0   // px/s
+    const projected = y.current + (v / 1000) * 0.99 / (1 - 0.99)                 // wohin der Schwung führt
+    if (projected > el.offsetHeight * 0.5) close(v)
+    else springTo(0, v, 0.8)                                                              // zurück, mit leichtem Nachfedern
+  }
+
   if (!open) return null
   return (
-    <div className="animate-fade fixed inset-0 z-50 flex items-end justify-center bg-black/35" onClick={onClose}>
+    <div className="animate-fade fixed inset-0 z-50 flex items-end justify-center">
+      <div ref={scrimRef} className="absolute inset-0 bg-black/35" onClick={() => close()} />
       <div
-        className="animate-sheet pb-safe max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-[22px] bg-bg px-4 pt-2"
-        onClick={(e) => e.stopPropagation()}
+        ref={sheetRef}
+        className="animate-sheet pb-safe relative flex max-h-[92dvh] w-full max-w-lg flex-col rounded-t-[22px] bg-bg will-change-transform"
       >
-        <div className="mx-auto h-[5px] w-9 rounded-full bg-faint/60" />
-        <div className="relative flex min-h-12 items-center justify-center py-2">
-          {title && <h2 className="max-w-[75%] truncate text-[17px] font-semibold">{title}</h2>}
-          <button type="button" onClick={onClose} aria-label="Schließen"
-            className="absolute right-0 grid h-[30px] w-[30px] place-items-center rounded-full bg-fill text-muted">
-            <X size={16} strokeWidth={2.8} />
-          </button>
+        {/* Griff + Titel: hier lässt sich das Fenster nach unten ziehen */}
+        <div className="touch-none px-4 pt-2" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
+          <div className="mx-auto h-[5px] w-9 rounded-full bg-faint/60" />
+          <div className="relative flex min-h-12 items-center justify-center py-2">
+            {title && <h2 className="max-w-[75%] truncate text-[17px] font-semibold">{title}</h2>}
+            <button type="button" onClick={() => close()} aria-label="Schließen"
+              className="absolute right-0 grid h-[30px] w-[30px] place-items-center rounded-full bg-fill text-muted">
+              <X size={16} strokeWidth={2.8} />
+            </button>
+          </div>
         </div>
-        {children}
-        <div className="h-3" />
+        <div className="overscroll-contain overflow-y-auto px-4">
+          {children}
+          <div className="h-3" />
+        </div>
       </div>
     </div>
   )
