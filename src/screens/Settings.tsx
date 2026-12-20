@@ -147,7 +147,6 @@ export default function Settings() {
           <Group>
             <Row onClick={() => navigate('/bestellen')} leading={<Badge icon={Truck} color="bg-[#3B7DD8]" />} title="Bestellen" chevron />
             <Row onClick={() => navigate('/rabatte')} leading={<Badge icon={Percent} color="bg-red" />} title="Rabatte" chevron />
-            <Row onClick={() => navigate('/pro')} leading={<Badge icon={Sparkles} color="bg-brand" />} title="FridgeIQ Pro" chevron />
           </Group>
         </Block>
 

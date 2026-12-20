@@ -1,13 +1,12 @@
-import { Check, ChevronLeft, Clock, Info, Truck, type LucideIcon } from 'lucide-react'
+import { ChevronLeft, Clock, Info, Truck } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { Button, Group, Row, useToast } from '../components/ui'
 import { CATEGORIES } from '../data/categories'
-import { PLANS } from '../data/plans'
 import { formatEuro } from '../lib/date'
 import { useShopping } from '../lib/hooks'
 
-// Demo-Screens (Phase 3): Bestellen, Rabatte, FridgeIQ Pro.
+// Demo-Screens (Phase 3): Bestellen, Rabatte.
 // Reine Vorschau: erfundene Händler und Preise, es wird nichts bestellt oder bezahlt.
 
 /** Kopf mit Zurück-Knopf, Titel und Demo-Hinweis */
@@ -117,36 +116,6 @@ export function Offers() {
       <p className="px-1 text-[13px] text-muted">
         Die echten Aktionen aus der App findest du direkt in der Einkaufsliste unter den Einträgen.
       </p>
-    </DemoPage>
-  )
-}
-
-// ---------- FridgeIQ Pro ----------
-
-const PRO_FEATURES: { icon: LucideIcon; title: string; text: string }[] = [
-  { icon: Truck, title: 'Bestellen', text: 'Einkaufsliste mit einem Tippen beim Händler bestellen' },
-  { icon: Check, title: 'Beste Preise', text: 'Automatischer Preisvergleich und passende Rabatte' },
-  { icon: Clock, title: 'Erinnerungen', text: 'Push-Hinweis, bevor etwas abläuft' },
-]
-
-export function Pro() {
-  const toast = useToast()
-  const navigate = useNavigate()
-  return (
-    <DemoPage title="FridgeIQ Pro" subtitle="Die nächste Stufe gegen Lebensmittelverschwendung.">
-      <Group>
-        {PRO_FEATURES.map((f) => (
-          <Row key={f.title} leading={<span className="grid w-9 place-items-center text-brand"><f.icon size={22} /></span>}
-            title={f.title} subtitle={f.text} />
-        ))}
-      </Group>
-      <Group className="p-5">
-        <p className="text-[13px] text-muted">Alles aus {PLANS.premium.name} und zusätzlich:</p>
-        <p className="mt-1 text-[22px] font-bold tracking-tight">Preis noch offen</p>
-        <p className="text-[13px] text-muted">Pro ist in dieser Demo nur eine Vorschau.</p>
-        <Button className="mt-4 w-full" onClick={() => toast('Auf die Warteliste gesetzt (Demo)')}>Auf die Warteliste</Button>
-      </Group>
-      <button onClick={() => navigate('/abo')} className="h-11 w-full text-[17px] text-brand active:opacity-60">Aktuelle Abos ansehen</button>
     </DemoPage>
   )
 }

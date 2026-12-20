@@ -13,7 +13,7 @@ import { useSettings } from './lib/hooks'
 import { startSync } from './lib/sync'
 import Community, { PostPage } from './screens/Community'
 import Diary from './screens/Diary'
-import { Offers, Order, Pro } from './screens/DemoScreens'
+import { Offers, Order } from './screens/DemoScreens'
 import Fridge from './screens/Fridge'
 import Home from './screens/Home'
 import { Bildnachweise, Datenschutz, Impressum, Nutzung } from './screens/Legal'
@@ -139,7 +139,6 @@ function AppContent() {
           <Route path="/wochenplan" element={<MealPlan />} />
           <Route path="/bestellen" element={<Order />} />
           <Route path="/rabatte" element={<Offers />} />
-          <Route path="/pro" element={<Pro />} />
           <Route path="/impressum" element={<Impressum />} />
           <Route path="/datenschutz" element={<Datenschutz />} />
           <Route path="/nutzung" element={<Nutzung />} />
