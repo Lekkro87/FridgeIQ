@@ -2,6 +2,7 @@ import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import posthog from '@posthog/rollup-plugin'
 
 // Beim Entwickeln (npm run dev) die Vercel-Funktionen unter /api direkt hier ausführen,
 // online übernimmt das Vercel.
@@ -49,6 +50,14 @@ export default defineConfig({
     react(),
     tailwindcss(),
     apiDev(),
+    // Quellcode-Zuordnung für lesbare Fehler in PostHog: nur beim Bauen mit Schlüssel (bei Vercel),
+    // lokal ohne Schlüssel passiert nichts. Die Maps werden nach dem Hochladen gelöscht (nicht öffentlich).
+    ...(process.env.POSTHOG_API_KEY ? [posthog({
+      personalApiKey: process.env.POSTHOG_API_KEY,
+      projectId: process.env.POSTHOG_PROJECT_ID ?? '409758',
+      host: process.env.POSTHOG_HOST ?? 'https://eu.i.posthog.com',
+      sourcemaps: { enabled: true, deleteAfterUpload: true, failOnError: false },
+    })] : []),
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'icons/*'],
