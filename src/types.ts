@@ -228,6 +228,7 @@ export interface Settings {
   avatar?: string // 'preset:1' … 'preset:5' oder 'upload'
   avatarPath?: string
   communityMissing?: boolean // Konto hat noch keinen Benutzernamen (ältere Konten): erst einen wählen
+  aiConsent?: boolean // Einwilligung: Daten an die KI (Anthropic, USA) senden
   tourPending?: boolean // Rundgang steht noch aus (nur nach den ersten Startfragen)
   plan?: Plan // gewähltes Demo-Abo, leer = noch keins gewählt (alles frei)
   planPeriod?: PlanPeriod // monatlich oder jährlich (leer = monatlich)

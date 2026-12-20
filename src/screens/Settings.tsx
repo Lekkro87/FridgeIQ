@@ -13,6 +13,7 @@ import { communityEnabled } from '../lib/community'
 import { loadDemoData } from '../lib/demo'
 import { useSettings } from '../lib/hooks'
 import { bmi, formatNumber, WEIGHT_GOALS } from '../lib/nutritionGoal'
+import { LEGAL_LINKS } from './Legal'
 import { PLANS } from '../data/plans'
 import type { Household } from '../types'
 
@@ -146,6 +147,12 @@ export default function Settings() {
         <Block title="Hilfe">
           <Group>
             <Row onClick={() => navigate('/rundgang')} leading={<Badge icon={Compass} color="bg-[#3B7DD8]" />} title="Rundgang ansehen" chevron />
+          </Group>
+        </Block>
+
+        <Block title="Rechtliches">
+          <Group>
+            {LEGAL_LINKS.map((l) => <Row key={l.to} onClick={() => navigate(l.to)} title={l.label} chevron />)}
           </Group>
         </Block>
 

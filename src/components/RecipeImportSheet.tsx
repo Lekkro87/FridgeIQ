@@ -1,3 +1,4 @@
+import { askAiConsent } from '../lib/consent'
 import { FileText, Link2, Lock, Sparkles } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
@@ -93,6 +94,7 @@ export function RecipeImportSheet({ open, onClose, initial, startMode }: { open:
   }
 
   const askAi = async () => {
+    if (!(await askAiConsent('Name, Menge und Resttage deines Vorrats sowie deinen Wunsch'))) return
     setLoading(true)
     setError('')
     try {

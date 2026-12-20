@@ -1,6 +1,6 @@
 import { ChevronLeft } from 'lucide-react'
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useNavigate, Link } from 'react-router'
 import { Button, CheckCircle, Group, InputRow, Row, Segmented } from '../components/ui'
 import { accountsEnabled, saveProfile } from '../lib/account'
 import { loadDemoData } from '../lib/demo'
@@ -79,16 +79,17 @@ function Questions({ settings, goalOnly }: { settings: Settings; goalOnly: boole
   const loseOk = body ? canLose(body) : true
   const goal = target === 'abnehmen' && !loseOk ? undefined : target
 
+  const [healthOk, setHealthOk] = useState(false) // Einwilligung für Gesundheitsdaten
   const canContinue = {
     name: name.trim().length > 0,
     reasons: true,
     referral: true,
     goal: hasGoal !== undefined,
-    body: !!sex && age !== '' && height !== '' && weight !== '',
+    body: !!sex && age !== '' && height !== '' && weight !== '' && healthOk,
     activity: !!activity,
     target: !!goal,
     result: true,
-    plan: !!plan,
+    plan: true, // Abo-Wahl ist freiwillig (ohne Auswahl ist alles frei)
   }[step]
 
   const next = () => {
@@ -211,6 +212,10 @@ function Questions({ settings, goalOnly }: { settings: Settings; goalOnly: boole
             <p className="mt-2 px-1 text-[13px] text-muted">
               {accountsEnabled ? 'Wird in deinem Konto gespeichert. Nur du siehst diese Angaben.' : 'Bleibt nur auf diesem Gerät.'}
             </p>
+            <label className="mt-3 flex items-start gap-3 px-1 text-[15px]">
+              <input type="checkbox" checked={healthOk} onChange={(e) => setHealthOk(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-[#0F5C3A]" />
+              <span>Ich willige ein, dass FridgeIQ diese Gesundheitsangaben (Alter, Größe, Gewicht, Bewegung) verarbeitet, um mein Kalorienziel zu berechnen. Ich kann das jederzeit widerrufen. Mehr dazu im <Link to="/datenschutz" className="text-brand underline">Datenschutz</Link>.</span>
+            </label>
           </>
         )}
 
@@ -254,7 +259,7 @@ function Questions({ settings, goalOnly }: { settings: Settings; goalOnly: boole
         {step === 'plan' && (
           <>
             <Title>Wähle dein Abo</Title>
-            <Hint>Demo zur Vorschau: Es wird nichts bezahlt. Ändern kannst du es später in den Einstellungen.</Hint>
+            <Hint>Demo zur Vorschau: Es wird nichts bezahlt und nichts abgebucht. Preise inkl. USt. Die Wahl ist freiwillig, du kannst auch ohne Auswahl weitermachen und sie später in den Einstellungen ändern.</Hint>
             <div className="mt-5"><PeriodPicker value={period} onChange={setPeriod} /></div>
             <div className="mt-4 space-y-3">
               {(Object.keys(PLANS) as Plan[]).map((key) => (

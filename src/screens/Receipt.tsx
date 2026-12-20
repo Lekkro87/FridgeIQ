@@ -1,3 +1,4 @@
+import { askAiConsent } from '../lib/consent'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { AlertTriangle, Camera, ChevronLeft, FileUp, Info, Loader2, Lock } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -47,6 +48,7 @@ export default function Receipt({ fridge = false }: { fridge?: boolean }) {
 
   const onFile = async (file: File | undefined) => {
     if (!file) return
+    if (!(await askAiConsent(fridge ? 'dein Foto' : 'dein Foto bzw. PDF (auf Bons können persönliche Angaben stehen)'))) return
     setError('')
     setPhase('lesen')
     try {

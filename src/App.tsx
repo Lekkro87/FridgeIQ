@@ -15,6 +15,7 @@ import Diary from './screens/Diary'
 import { Offers, Order, Pro } from './screens/DemoScreens'
 import Fridge from './screens/Fridge'
 import Home from './screens/Home'
+import { Bildnachweise, Datenschutz, Impressum, Nutzung } from './screens/Legal'
 import Invite from './screens/Invite'
 import Login from './screens/Login'
 import NewPost from './screens/NewPost'
@@ -60,6 +61,13 @@ export default function App() {
   )
 }
 
+const LEGAL_ROUTES = [
+  <Route key="i" path="/impressum" element={<Impressum />} />,
+  <Route key="d" path="/datenschutz" element={<Datenschutz />} />,
+  <Route key="n" path="/nutzung" element={<Nutzung />} />,
+  <Route key="b" path="/bildnachweise" element={<Bildnachweise />} />,
+]
+
 function AppContent() {
   const settings = useSettings()
   const { pathname } = useLocation()
@@ -87,6 +95,10 @@ function AppContent() {
           <Routes><Route path="/community/beitrag/:id" element={<PostPage signedIn={false} onLoginNeeded={() => setLoginOpen(true)} />} /></Routes>
         </ToastProvider>
       )
+    }
+    // Rechtstexte müssen auch ohne Anmeldung lesbar sein
+    if (/^\/(impressum|datenschutz|nutzung|bildnachweise)$/.test(pathname)) {
+      return <Routes>{LEGAL_ROUTES}</Routes>
     }
     return <Login />
   }
@@ -125,6 +137,10 @@ function AppContent() {
           <Route path="/bestellen" element={<Order />} />
           <Route path="/rabatte" element={<Offers />} />
           <Route path="/pro" element={<Pro />} />
+          <Route path="/impressum" element={<Impressum />} />
+          <Route path="/datenschutz" element={<Datenschutz />} />
+          <Route path="/nutzung" element={<Nutzung />} />
+          <Route path="/bildnachweise" element={<Bildnachweise />} />
           <Route path="/rundgang" element={<TourPage />} />
           {communityEnabled && (
             <>

@@ -3,6 +3,8 @@ import { useState, type FormEvent } from 'react'
 import { AvatarPicker } from '../components/Avatar'
 import { Button, Group, Segmented } from '../components/ui'
 import { UsernameField, useUsernameCheck } from '../components/UsernameField'
+import { Link } from 'react-router'
+import { LegalLinks } from './Legal'
 import { linkErrorCode } from '../lib/supabase'
 import { communityEnabled, isUsernameFree } from '../lib/community'
 import { isValidEmail, MIN_PASSWORD, requestPasswordReset, signIn, signUp } from '../lib/account'
@@ -31,6 +33,7 @@ export default function Login() {
   const [username, setUsername] = useState('')
   const [avatar, setAvatar] = useState('preset:1')
   const [avatarBlob, setAvatarBlob] = useState<Blob | null>(null)
+  const [agreed, setAgreed] = useState(false) // 14+ und Datenschutz/Nutzungsbedingungen
   const check = useUsernameCheck(username)
   const needsName = mode === 'signup' && communityEnabled
 
@@ -56,6 +59,7 @@ export default function Login() {
       return setError(`Das Passwort braucht mindestens ${MIN_PASSWORD} Zeichen.`)
     }
     if (!password) return setError('Bitte dein Passwort eingeben.')
+    if (mode === 'signup' && !agreed) return setError('Bitte bestätige unten, dass du mindestens 14 Jahre alt bist und die Texte gelesen hast.')
     if (needsName) {
       if (check.state === 'empty' || check.state === 'invalid') return setError(check.message || 'Bitte einen Benutzernamen wählen.')
       if (check.state === 'taken') return setError(check.message)
@@ -139,7 +143,13 @@ export default function Login() {
             </div>
           </div>
         )}
-        {error && <p className="mt-2 px-1 text-[15px] text-red">{error}</p>}
+        {mode === 'signup' && (
+          <label className="mt-3 flex items-start gap-3 px-1 text-[14px]">
+            <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[#0F5C3A]" />
+            <span>Ich bin mindestens 14 Jahre alt und habe den <Link to="/datenschutz" className="text-brand underline">Datenschutz</Link> und die <Link to="/nutzung" className="text-brand underline">Nutzungsbedingungen</Link> gelesen.</span>
+          </label>
+        )}
+        {error && <p role="alert" className="mt-2 px-1 text-[15px] text-red">{error}</p>}
         {info && <p className="mt-2 px-1 text-[15px] text-brand">{info}</p>}
         <Button type="submit" className="mt-3 w-full" disabled={busy}>
           {busy ? 'Einen Moment …' : mode === 'signup' ? 'Konto erstellen' : mode === 'login' ? 'Anmelden' : 'Link senden'}
@@ -155,6 +165,7 @@ export default function Login() {
         {mode === 'signup' && (
           <p className="mt-3 text-center text-[13px] text-muted">Passwort vergessen? Bei „Anmelden“ gibt es dafür einen Link.</p>
         )}
+        <LegalLinks className="mt-2" />
       </div>
     </form>
   )
