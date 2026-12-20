@@ -1,5 +1,5 @@
 import { Check, Star, type LucideIcon } from 'lucide-react'
-import { BarChart3, BookOpen, CalendarDays, Flame, ScanLine, ShoppingCart, Snowflake } from 'lucide-react'
+import { BarChart3, BookOpen, CalendarDays, Flame, Heart, MessageCircle, Play, Plus, ScanLine, ShoppingCart, Snowflake, Users } from 'lucide-react'
 import { useState, type CSSProperties, type ReactNode } from 'react'
 
 /** Verzögerung für die Animationen (siehe .fx in index.css) */
@@ -79,6 +79,32 @@ function RecipeScene() {
       ))}
       <div className="fx fx-pop absolute -bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-lime px-4 py-2 text-[15px] font-semibold text-lime-ink shadow-float" style={d(0.9)}>
         4 von 5 Zutaten da
+      </div>
+    </div>
+  )
+}
+
+function CommunityScene() {
+  return (
+    <div className="relative flex items-center justify-center">
+      {/* Videokarte im 9:16-Format */}
+      <div className="fx fx-pop relative flex h-[210px] w-[118px] items-center justify-center rounded-[20px] bg-gradient-to-b from-lime to-brand shadow-float">
+        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/90">
+          <Play size={22} className="ml-0.5 fill-brand text-brand" />
+        </span>
+        <span className="absolute bottom-3 left-3 h-1.5 w-14 rounded-full bg-white/70" />
+      </div>
+      {/* Like und Kommentar */}
+      <div className="ml-3 flex flex-col gap-3">
+        <span className="fx fx-pop flex h-12 w-12 items-center justify-center rounded-full bg-white shadow-float" style={d(0.5)}>
+          <Heart size={22} className="fx fx-loop fx-bob fill-red text-red" style={d(0.9)} />
+        </span>
+        <span className="fx fx-pop flex h-12 w-12 items-center justify-center rounded-full bg-white shadow-float" style={d(0.7)}>
+          <MessageCircle size={22} className="text-protein" />
+        </span>
+      </div>
+      <div className="fx fx-pop absolute -bottom-6 left-1/2 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-brand px-4 py-2 text-[15px] font-semibold text-white shadow-float" style={d(1.1)}>
+        <Plus size={16} strokeWidth={3} /> Zu meinen Rezepten
       </div>
     </div>
   )
@@ -193,6 +219,8 @@ const STEPS: Step[] = [
     text: 'Grün, gelb, rot: Du siehst sofort, was bald abläuft. Dazu Tipps, wie es länger hält.' },
   { icon: BookOpen, title: 'Rezepte', accent: '#D93B30', tint: '#FBE5E2', scene: <RecipeScene />,
     text: 'Passende Rezepte zu dem, was du zu Hause hast. Bald Ablaufendes kommt zuerst.' },
+  { icon: Users, title: 'Community', accent: '#7A4FD0', tint: '#EEE7FA', scene: <CommunityScene />,
+    text: 'Schau Kochvideos von anderen, liken und kommentieren. Das Rezept speicherst du mit einem Tipp bei deinen eigenen.' },
   { icon: ShoppingCart, title: 'Einkaufsliste', accent: '#3B6FD8', tint: '#E4ECFA', scene: <ShoppingScene />,
     text: 'Fehlende Zutaten landen mit einem Tipp auf der Liste. Beim Einkaufen hakst du ab.' },
   { icon: Flame, title: 'Kalorien-Tagebuch', accent: '#2F7A2A', tint: '#EDF7DC', scene: <DiaryScene />,
