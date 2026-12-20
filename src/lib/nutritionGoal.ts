@@ -58,15 +58,19 @@ export function tdee(b: Body): number {
   return bmr(b) * ACTIVITY[b.activity].factor
 }
 
-/** Abnehmen nur für Erwachsene und nicht unter dem Normalbereich */
+/** Unter 18: Abnehmen geht nur mit Hinweis und kleinerem Minus */
+export const isMinor = (b: Pick<Body, 'age'>): boolean => b.age < 18
+export const MINOR_LOSS_DELTA = -300
+
+/** Abnehmen nur, wenn der BMI nicht unter dem Normalbereich liegt */
 export function canLose(b: Body): boolean {
-  return b.age >= 18 && bmi(b) >= 18.5
+  return bmi(b) >= 18.5
 }
 
 /** Tagesziel in kcal, auf 10 gerundet */
 export function kcalGoal(b: Body, goal: WeightGoal): number {
   const need = tdee(b)
-  let kcal = need + WEIGHT_GOALS[goal].delta
+  let kcal = need + (goal === 'abnehmen' && isMinor(b) ? MINOR_LOSS_DELTA : WEIGHT_GOALS[goal].delta)
   if (goal === 'abnehmen') {
     if (!canLose(b)) kcal = need
     // Nie unter die Sicherheitsgrenze, aber auch nicht über den eigenen Bedarf

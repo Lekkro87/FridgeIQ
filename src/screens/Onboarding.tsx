@@ -75,7 +75,7 @@ function Questions({ settings, goalOnly }: { settings: Settings; goalOnly: boole
 
   const sizes = { age: parseNumber(age), heightCm: parseNumber(height), weightKg: parseNumber(weight) }
   const body: Body | undefined = sex && activity ? { sex, activity, ...sizes } : undefined
-  // Abnehmen ist nicht für alle möglich (unter 18, BMI unter 18,5)
+  // Abnehmen ist nicht für alle möglich (BMI unter 18,5); unter 18 nur mit Hinweis
   const loseOk = body ? canLose(body) : true
   const goal = target === 'abnehmen' && !loseOk ? undefined : target
 
@@ -232,7 +232,7 @@ function Questions({ settings, goalOnly }: { settings: Settings; goalOnly: boole
             <Group className="mt-5">
               {(Object.keys(WEIGHT_GOALS) as WeightGoal[]).map((g) => {
                 const blocked = g === 'abnehmen' && !loseOk
-                const reason = sizes.age < 18 ? 'Unter 18 rechnen wir nicht mit Abnehmen.' : 'Bei deinem BMI empfehlen wir kein Abnehmen.'
+                const reason = 'Bei deinem BMI empfehlen wir kein Abnehmen.'
                 return (
                   <Row key={g} onClick={blocked ? undefined : () => setTarget(g)}
                     title={<span className={blocked ? 'text-faint' : ''}>{WEIGHT_GOALS[g].label}</span>}
@@ -241,6 +241,11 @@ function Questions({ settings, goalOnly }: { settings: Settings; goalOnly: boole
                 )
               })}
             </Group>
+            {goal === 'abnehmen' && sizes.age < 18 && (
+              <p className="mt-4 rounded-[14px] bg-amber-soft px-4 py-3 text-[15px] text-amber">
+                Du bist unter 18 und wächst noch. Wir rechnen deshalb mit einem kleineren Minus (etwa 300 kcal). Bitte besprich das Abnehmen mit deinen Eltern oder einer Ärztin bzw. einem Arzt.
+              </p>
+            )}
           </>
         )}
 
