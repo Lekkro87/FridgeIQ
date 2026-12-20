@@ -50,8 +50,8 @@ $$;
 revoke all on function public.username_available(text) from public;
 grant execute on function public.username_available(text) to anon, authenticated;
 
--- Bei der Registrierung legt der Server das Profil aus den mitgeschickten Angaben an.
--- So ist der Name sofort reserviert, auch wenn die E-Mail erst später (oder am anderen Gerät) bestätigt wird.
+-- Der Server legt das Profil aus den bei der Registrierung mitgeschickten Angaben an, sobald die E-Mail
+-- bestätigt ist (auch am anderen Gerät). Unbestätigte Registrierungen reservieren also keinen Namen.
 -- Klappt das nicht (Name inzwischen vergeben), bleibt die Registrierung gültig; die App fragt dann nach einem neuen Namen.
 create or replace function private.handle_new_user() returns trigger
 language plpgsql security definer set search_path = '' as $$
@@ -59,10 +59,11 @@ declare
   u text := lower(coalesce(new.raw_user_meta_data ->> 'username', ''));
   a text := coalesce(new.raw_user_meta_data ->> 'avatar', 'preset:1');
 begin
-  if u ~ '^[a-z0-9_]{3,20}$' then
+  if new.email_confirmed_at is not null and u ~ '^[a-z0-9_]{3,20}$' then
     if a !~ '^preset:[1-5]$' then a := 'preset:1'; end if;
     begin
-      insert into public.community_profiles (user_id, username, avatar) values (new.id, u, a);
+      insert into public.community_profiles (user_id, username, avatar) values (new.id, u, a)
+      on conflict (user_id) do nothing;
     exception when others then
       null;
     end;
@@ -70,10 +71,27 @@ begin
   return new;
 end $$;
 drop trigger if exists on_auth_user_created_profile on auth.users;
-create trigger on_auth_user_created_profile after insert on auth.users
+create trigger on_auth_user_created_profile after insert or update of email_confirmed_at on auth.users
   for each row execute function private.handle_new_user();
 
 -- ---------- Beiträge ----------
+
+-- Zutaten müssen Objekte mit Text in name/amount/match sein, Schritte Texte (sonst könnte ein Beitrag die App beim Anzeigen zum Absturz bringen)
+create or replace function private.valid_ingredients(j jsonb) returns boolean
+language sql immutable set search_path = '' as $$
+  select jsonb_array_length(j) <= 60 and not exists (
+    select 1 from jsonb_array_elements(j) e
+    where jsonb_typeof(e) <> 'object'
+       or jsonb_typeof(e -> 'name') is distinct from 'string' or char_length(e ->> 'name') > 120
+       or jsonb_typeof(e -> 'amount') is distinct from 'string' or char_length(e ->> 'amount') > 60
+       or (e ? 'match' and (jsonb_typeof(e -> 'match') <> 'string' or char_length(e ->> 'match') > 200))
+       or (e ? 'basic' and jsonb_typeof(e -> 'basic') <> 'boolean'));
+$$;
+create or replace function private.valid_steps(j jsonb) returns boolean
+language sql immutable set search_path = '' as $$
+  select jsonb_array_length(j) <= 60 and not exists (
+    select 1 from jsonb_array_elements(j) e where jsonb_typeof(e) <> 'string' or char_length(e #>> '{}') > 1000);
+$$;
 
 create table if not exists public.community_posts (
   id uuid primary key default gen_random_uuid(),
@@ -81,8 +99,8 @@ create table if not exists public.community_posts (
   title text not null check (char_length(title) between 2 and 80),
   description text not null default '' check (char_length(description) <= 500),
   -- Zutaten als [{name, amount, match, basic}], Schritte als ["…"]
-  ingredients jsonb not null default '[]' check (jsonb_typeof(ingredients) = 'array' and pg_column_size(ingredients) < 20000),
-  steps jsonb not null default '[]' check (jsonb_typeof(steps) = 'array' and pg_column_size(steps) < 20000),
+  ingredients jsonb not null default '[]' check (jsonb_typeof(ingredients) = 'array' and pg_column_size(ingredients) < 20000 and private.valid_ingredients(ingredients)),
+  steps jsonb not null default '[]' check (jsonb_typeof(steps) = 'array' and pg_column_size(steps) < 20000 and private.valid_steps(steps)),
   time_min int not null default 0 check (time_min between 0 and 1440),
   servings int check (servings is null or servings between 1 and 50),
   video_path text not null check (char_length(video_path) < 200),
@@ -94,10 +112,14 @@ create table if not exists public.community_posts (
 create index if not exists community_posts_created_idx on public.community_posts (created_at desc);
 create index if not exists community_posts_user_idx on public.community_posts (user_id, created_at desc);
 
--- Höchstens 10 neue Beiträge pro Tag und Person
+-- Höchstens 10 neue Beiträge pro Tag und Person (und Zähler/Zeit erzwingen)
 create or replace function private.limit_posts() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
+  -- Zähler und Zeitpunkt bestimmt immer der Server, nie der Client
+  new.like_count := 0;
+  new.comment_count := 0;
+  new.created_at := now();
   if (select count(*) from public.community_posts
       where user_id = new.user_id and created_at > now() - interval '1 day') >= 10 then
     raise exception 'Zu viele Beiträge heute' using errcode = 'P0001';
@@ -174,6 +196,7 @@ create index if not exists post_comments_post_idx on public.post_comments (post_
 create or replace function private.limit_comments() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
+  new.created_at := now();
   if (select count(*) from public.post_comments
       where user_id = new.user_id and created_at > now() - interval '1 hour') >= 60 then
     raise exception 'Zu viele Kommentare' using errcode = 'P0001';
