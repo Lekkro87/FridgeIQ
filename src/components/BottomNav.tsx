@@ -23,7 +23,7 @@ type Action = { to: string; title: string; subtitle: string; icon: LucideIcon }
 /** Hauptauswahl im „+“-Menü: nur das Wichtigste */
 const MAIN_ACTIONS: Action[] = [
   { to: '/tagebuch?neu=1', title: 'Essen eintragen', subtitle: 'Ins Kalorien-Tagebuch', icon: Utensils },
-  ...(communityEnabled ? [{ to: '/community/neu', title: 'Kochvideo teilen', subtitle: 'Video mit Rezept in der Community', icon: Clapperboard }] : []),
+  ...(communityEnabled ? [{ to: '/community/neu', title: 'In der Community posten', subtitle: 'Kochvideo mit Rezept oder Foto mit Text', icon: Clapperboard }] : []),
 ]
 
 /** Unterauswahl: erscheint nach Tippen auf „Zum Vorrat hinzufügen“ */

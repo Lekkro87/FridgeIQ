@@ -7,7 +7,7 @@ import { Button, Group, Row, Sheet, useToast } from './ui'
 import { db } from '../db/db'
 import {
   addComment, addPostToRecipes, deleteComment, deletePost, fetchComments, postUrl, savedRecipeId, setLike,
-  shortCount, timeAgo, videoUrl, type Post, type PostComment,
+  imageUrl, shortCount, timeAgo, videoUrl, type Post, type PostComment,
 } from '../lib/community'
 import { plural } from '../lib/date'
 import { useSettings } from '../lib/hooks'
@@ -87,11 +87,17 @@ export function PostSlide({ post, active, near, liked, muted, signedIn, onToggle
     }
   }
   const mine = !!settings?.accountUserId && settings.accountUserId === post.user_id
+  const isText = post.kind === 'text'
   const requireLogin = (fn: () => void) => () => (signedIn ? fn() : onLoginNeeded())
 
   return (
     <section data-post={post.id} className="relative h-full w-full snap-start snap-always overflow-hidden bg-black text-white">
-      {near && !failed && (
+      {/* Text-Beitrag: Foto (falls vorhanden) auf grünem Grund */}
+      {isText && <div className="absolute inset-0 bg-gradient-to-b from-brand to-brand-dark" />}
+      {isText && post.image_path && near && (
+        <img src={imageUrl(post.image_path)} alt="" className="absolute inset-0 h-full w-full object-contain" />
+      )}
+      {!isText && near && !failed && post.video_path && (
         <video ref={videoRef} src={videoUrl(post.video_path)} playsInline loop muted={muted} preload={active ? 'auto' : 'metadata'}
           onClick={() => setPaused((p) => !p)}
           onLoadedData={() => setReady(true)}
@@ -100,8 +106,8 @@ export function PostSlide({ post, active, near, liked, muted, signedIn, onToggle
           onError={() => setFailed(true)}
           className={`absolute inset-0 h-full w-full ${contain ? 'object-contain' : 'object-cover'}`} />
       )}
-      {failed && <p className="absolute inset-x-0 top-1/3 px-10 text-center text-[15px] text-white/70">Dieses Video kann nicht abgespielt werden.</p>}
-      {near && !ready && !failed && <Loader2 className="absolute left-1/2 top-1/2 -ml-4 -mt-4 animate-spin text-white/70" />}
+      {!isText && failed && <p className="absolute inset-x-0 top-1/3 px-10 text-center text-[15px] text-white/70">Dieses Video kann nicht abgespielt werden.</p>}
+      {!isText && near && !ready && !failed && <Loader2 className="absolute left-1/2 top-1/2 -ml-4 -mt-4 animate-spin text-white/70" />}
       {paused && active && <Pause size={56} fill="currentColor" className="pointer-events-none absolute left-1/2 top-1/2 -ml-7 -mt-7 text-white/80" />}
 
       {/* Verlauf unten für lesbare Schrift */}
@@ -123,7 +129,7 @@ export function PostSlide({ post, active, near, liked, muted, signedIn, onToggle
           <Share2 size={26} strokeWidth={2} />
         </Action>
         {mine && (
-          <Action label="Video löschen" onClick={() => void removePost(post, toast, onDeleted)}>
+          <Action label={isText ? 'Beitrag löschen' : 'Video löschen'} onClick={() => void removePost(post, toast, onDeleted)}>
             <Trash2 size={24} strokeWidth={2} />
           </Action>
         )}
@@ -135,9 +141,15 @@ export function PostSlide({ post, active, near, liked, muted, signedIn, onToggle
         <button type="button" onClick={() => navigate(`/profil/${post.author.username}`)} className="block text-[16px] font-bold active:opacity-70">
           @{post.author.username}
         </button>
-        <h2 className="mt-0.5 text-[20px] font-bold leading-tight">{post.title}</h2>
-        {post.description && <p className="mt-1 line-clamp-2 text-[14px] leading-snug text-white/85">{post.description}</p>}
-        <button type="button" onClick={() => setRecipeOpen(true)}
+        {isText ? (
+          post.description && <p className="mt-1 line-clamp-6 whitespace-pre-line text-[17px] leading-snug">{post.description}</p>
+        ) : (
+          <>
+            <h2 className="mt-0.5 text-[20px] font-bold leading-tight">{post.title}</h2>
+            {post.description && <p className="mt-1 line-clamp-2 text-[14px] leading-snug text-white/85">{post.description}</p>}
+          </>
+        )}
+        {!isText && <button type="button" onClick={() => setRecipeOpen(true)}
           className="mt-2 flex max-w-full items-center gap-2 rounded-full bg-white/15 py-1.5 pl-3 pr-3 text-[13px] backdrop-blur-md active:bg-white/25">
           {post.time_min > 0 && <span className="flex shrink-0 items-center gap-1"><Clock size={14} />{post.time_min} Min.</span>}
           <span className="truncate">
@@ -145,13 +157,13 @@ export function PostSlide({ post, active, near, liked, muted, signedIn, onToggle
             {!ingredientNames.length && plural(post.ingredients.length, 'Zutat', 'Zutaten')}
           </span>
           <span className="shrink-0 font-semibold text-lime">Rezept</span>
-        </button>
+        </button>}
         </div>
-        <button type="button" onClick={add} disabled={adding}
+        {!isText && <button type="button" onClick={add} disabled={adding}
           className={`mt-2.5 flex h-[46px] w-full items-center justify-center gap-2 rounded-[14px] text-[16px] font-semibold active:opacity-80 disabled:opacity-60 ${saved ? 'bg-white/20 text-white backdrop-blur-md' : 'bg-lime text-lime-ink'}`}>
           {adding ? <Loader2 size={20} className="animate-spin" /> : saved ? <Check size={20} strokeWidth={2.6} /> : null}
           {saved ? 'In deinen Rezepten · öffnen' : '+ Zu meinen Rezepten hinzufügen'}
-        </button>
+        </button>}
       </div>
 
       {/* Fortschritt */}
@@ -189,10 +201,10 @@ function Action({ children, label, count, onClick }: { children: React.ReactNode
 
 /** Eigenen Beitrag nach Rückfrage löschen (Video, Likes und Kommentare gehen mit). true = gelöscht */
 export async function removePost(post: Post, toast: (m: string) => void, onDeleted: () => void): Promise<boolean> {
-  if (!window.confirm(`Video „${post.title}“ wirklich löschen? Likes und Kommentare sind dann auch weg.`)) return false
+  if (!window.confirm(`${post.kind === 'text' ? 'Diesen Beitrag' : `Video „${post.title}“`} wirklich löschen? Likes und Kommentare sind dann auch weg.`)) return false
   try {
     await deletePost(post)
-    toast('Video gelöscht')
+    toast(post.kind === 'text' ? 'Beitrag gelöscht' : 'Video gelöscht')
     onDeleted()
     return true
   } catch (e) {
@@ -281,7 +293,8 @@ export function ShareSheet({ post, open, onClose }: { post: Post; open: boolean;
   }
   const share = async () => {
     try {
-      await navigator.share({ title: post.title, text: `${post.title} von @${post.author.username} auf FridgeIQ`, url })
+      const what = post.title || post.description.slice(0, 60) || 'Beitrag'
+      await navigator.share({ title: what, text: `${what} von @${post.author.username} auf FridgeIQ`, url })
       onClose()
     } catch (e) {
       if ((e as Error).name !== 'AbortError') toast('Teilen hat nicht geklappt.')

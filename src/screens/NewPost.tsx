@@ -1,18 +1,25 @@
-import { ChevronLeft, Film, Loader2, RefreshCw } from 'lucide-react'
+import { ChevronLeft, Film, ImagePlus, Loader2, RefreshCw, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { Button, Group, useToast } from '../components/ui'
-import { checkVideo, MAX_VIDEO_MB, MAX_VIDEO_SECONDS, publishPost } from '../lib/community'
+import { Button, Group, Segmented, useToast } from '../components/ui'
+import { checkVideo, MAX_POST_TEXT, MAX_VIDEO_MB, MAX_VIDEO_SECONDS, publishPost, publishTextPost, resizePhoto } from '../lib/community'
 
+// Beitrag veröffentlichen: entweder Kochvideo mit Rezept oder Text mit optionalem Foto (wie bei Twitter).
 // Kochvideo mit Rezept veröffentlichen: Video, Name, Beschreibung, Zutaten, Schritte, Zeit, Portionen.
 // Danach erscheint der Beitrag im Feed und auf dem eigenen Profil.
 
 const fieldBox = 'w-full resize-none bg-transparent px-4 py-3 text-[17px] outline-none placeholder:text-faint'
 
+type Mode = 'video' | 'text'
+
 export default function NewPost() {
   const navigate = useNavigate()
   const toast = useToast()
   const fileRef = useRef<HTMLInputElement>(null)
+  const photoRef = useRef<HTMLInputElement>(null)
+  const [mode, setMode] = useState<Mode>('video')
+  const [text, setText] = useState('')
+  const [photo, setPhoto] = useState<Blob | null>(null)
   const [video, setVideo] = useState<File | null>(null)
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
@@ -24,6 +31,34 @@ export default function NewPost() {
   const [busy, setBusy] = useState(false)
   const previewUrl = useMemo(() => (video ? URL.createObjectURL(video) : undefined), [video])
   useEffect(() => () => { if (previewUrl) URL.revokeObjectURL(previewUrl) }, [previewUrl])
+  const photoUrl = useMemo(() => (photo ? URL.createObjectURL(photo) : undefined), [photo])
+  useEffect(() => () => { if (photoUrl) URL.revokeObjectURL(photoUrl) }, [photoUrl])
+
+  const pickPhoto = async (file?: File) => {
+    if (!file) return
+    setError('')
+    try {
+      setPhoto(await resizePhoto(file))
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      if (photoRef.current) photoRef.current.value = ''
+    }
+  }
+
+  const submitText = async () => {
+    setError('')
+    if (!text.trim() && !photo) return setError('Bitte schreibe einen Text oder wähle ein Foto.')
+    setBusy(true)
+    try {
+      const post = await publishTextPost(text, photo)
+      toast('Beitrag veröffentlicht!')
+      navigate(`/community/beitrag/${post.id}`, { replace: true })
+    } catch (e) {
+      setError((e as Error).message)
+      setBusy(false)
+    }
+  }
 
   const pick = async (file?: File) => {
     if (!file) return
@@ -70,9 +105,46 @@ export default function NewPost() {
           <ChevronLeft size={28} strokeWidth={2.2} /> Zurück
         </button>
       </div>
-      <h1 className="px-4 pb-4 text-[34px] font-bold leading-tight tracking-tight">Video veröffentlichen</h1>
+      <h1 className="px-4 pb-4 text-[34px] font-bold leading-tight tracking-tight">Beitrag erstellen</h1>
 
       <div className="space-y-5 px-4">
+        <Segmented<Mode> value={mode} onChange={(m) => { setMode(m); setError('') }}
+          options={[{ value: 'video', label: 'Kochvideo' }, { value: 'text', label: 'Foto & Text' }]} />
+
+        {mode === 'text' && (
+          <>
+            <Group>
+              <textarea value={text} onChange={(e) => setText(e.target.value)} maxLength={MAX_POST_TEXT} rows={5}
+                placeholder="Was gibt’s Neues in deiner Küche?" className={fieldBox} />
+              <p className="px-4 pb-2 text-right text-[13px] tabular-nums text-muted">{text.length} / {MAX_POST_TEXT}</p>
+            </Group>
+            {photo ? (
+              <div className="relative overflow-hidden rounded-[20px] bg-black">
+                <img src={photoUrl} alt="Vorschau" className="mx-auto max-h-[360px] w-full object-contain" />
+                <button type="button" onClick={() => setPhoto(null)} aria-label="Foto entfernen"
+                  className="absolute right-2 top-2 grid h-10 w-10 place-items-center rounded-full bg-black/55 text-white active:bg-black/75">
+                  <X size={20} />
+                </button>
+              </div>
+            ) : (
+              <button type="button" onClick={() => photoRef.current?.click()}
+                className="flex h-[120px] w-full flex-col items-center justify-center gap-1.5 rounded-[20px] border-[1.5px] border-dashed border-faint bg-card text-muted active:bg-fill/60">
+                <ImagePlus size={30} className="text-brand" />
+                <span className="text-[17px] font-semibold text-ink">Foto hinzufügen (optional)</span>
+                <span className="text-[13px]">JPG, PNG oder WEBP</span>
+              </button>
+            )}
+            <input ref={photoRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden"
+              onChange={(e) => void pickPhoto(e.target.files?.[0])} />
+            {error && <p className="px-1 text-[15px] text-red">{error}</p>}
+            <Button className="w-full" onClick={submitText} disabled={busy}>
+              {busy ? <><Loader2 size={20} className="animate-spin" /> Wird hochgeladen …</> : 'Veröffentlichen'}
+            </Button>
+            <p className="px-1 text-center text-[13px] text-muted">Mit dem Veröffentlichen ist dein Beitrag für alle sichtbar, auch für Besucher mit dem Link.</p>
+          </>
+        )}
+
+        {mode === 'video' && <>
         {/* 1. Video */}
         <div>
           {video ? (
@@ -144,6 +216,7 @@ export default function NewPost() {
         </Button>
         {busy && <p className="px-1 text-center text-[13px] text-muted">Das Video wird hochgeladen. Das kann je nach Verbindung etwas dauern, bitte diese Seite offen lassen.</p>}
         <p className="px-1 text-center text-[13px] text-muted">Mit dem Veröffentlichen ist dein Beitrag für alle sichtbar, auch für Besucher mit dem Link.</p>
+        </>}
       </div>
     </div>
   )

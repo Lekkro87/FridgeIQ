@@ -5,7 +5,7 @@ import { Avatar } from '../components/Avatar'
 import { EditProfileSheet } from '../components/EditProfileSheet'
 import { removePost } from '../components/PostSlide'
 import { Button, EmptyState, FoodIcon, Group, Row, Segmented, StatStrip, useToast } from '../components/ui'
-import { fetchProfileByUsername, fetchUserPosts, shortCount, videoUrl, type Post, type PublicProfile } from '../lib/community'
+import { fetchProfileByUsername, fetchUserPosts, imageUrl, shortCount, videoUrl, type Post, type PublicProfile } from '../lib/community'
 import { plural } from '../lib/date'
 import { useOwnRecipes, useSettings } from '../lib/hooks'
 
@@ -84,19 +84,19 @@ export default function UserProfile() {
           {mine && (
             <div className="flex gap-2.5">
               <Button variant="secondary" icon={Pencil} className="flex-1" onClick={() => setEditOpen(true)}>Profil bearbeiten</Button>
-              <Button icon={SquarePlus} className="flex-1" onClick={() => navigate('/community/neu')}>Video</Button>
+              <Button icon={SquarePlus} className="flex-1" onClick={() => navigate('/community/neu')}>Beitrag</Button>
             </div>
           )}
 
           <Segmented<Tab> value={tab} onChange={setTab}
-            options={[{ value: 'videos', label: 'Videos' }, { value: 'rezepte', label: 'Rezepte' }]} />
+            options={[{ value: 'videos', label: 'Beiträge' }, { value: 'rezepte', label: 'Rezepte' }]} />
 
           {tab === 'videos' && (
             !posts ? <Loader2 className="mx-auto animate-spin text-muted" /> :
             posts.length === 0 ? (
-              <EmptyState emoji="🎬" title={mine ? 'Noch kein Video geteilt' : 'Noch keine Beiträge'}
+              <EmptyState emoji="🎬" title={mine ? 'Noch nichts geteilt' : 'Noch keine Beiträge'}
                 text={mine ? 'Zeig der Community, was du kochst.' : undefined}>
-                {mine && <Button onClick={() => navigate('/community/neu')}>Video veröffentlichen</Button>}
+                {mine && <Button onClick={() => navigate('/community/neu')}>Beitrag veröffentlichen</Button>}
               </EmptyState>
             ) : (
               <div className="grid grid-cols-3 gap-1">
@@ -120,11 +120,11 @@ export default function UserProfile() {
                 ))}
               </Group>
             )
-          ) : !posts ? <Loader2 className="mx-auto animate-spin text-muted" /> : posts.length === 0 ? (
+          ) : !posts ? <Loader2 className="mx-auto animate-spin text-muted" /> : posts.filter((p) => p.kind === 'video').length === 0 ? (
             <EmptyState emoji="📖" title="Noch keine Rezepte" />
           ) : (
             <Group>
-              {posts.map((p) => (
+              {posts.filter((p) => p.kind === 'video').map((p) => (
                 <Row key={p.id} onClick={() => navigate(`/community/beitrag/${p.id}`)}
                   leading={<span className="grid h-10 w-10 place-items-center rounded-[10px] bg-brand-soft text-brand"><Clapperboard size={20} /></span>}
                   title={p.title}
@@ -155,11 +155,14 @@ function PostTile({ post, onOpen, onDelete }: { post: Post; onOpen: () => void; 
   }, [])
   return (
     <div className="relative">
-    <button ref={ref} type="button" onClick={onOpen} aria-label={post.title}
+    <button ref={ref} type="button" onClick={onOpen} aria-label={post.title || post.description.slice(0, 40) || 'Beitrag'}
       className="relative block aspect-[9/16] w-full overflow-hidden rounded-[10px] bg-gradient-to-b from-brand to-brand-dark text-left text-white active:opacity-80">
-      {visible && <video src={`${videoUrl(post.video_path)}#t=0.1`} preload="metadata" muted playsInline className="absolute inset-0 h-full w-full object-cover" />}
+      {visible && post.video_path && <video src={`${videoUrl(post.video_path)}#t=0.1`} preload="metadata" muted playsInline className="absolute inset-0 h-full w-full object-cover" />}
+      {visible && post.image_path && <img src={imageUrl(post.image_path)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />}
+      {post.kind === 'text' && !post.image_path && <p className="absolute inset-x-0 top-0 line-clamp-6 p-2 text-[12px] leading-snug">{post.description}</p>}
       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-1.5 pb-1.5 pt-6">
-        <p className="line-clamp-2 text-[12px] font-semibold leading-tight">{post.title}</p>
+        {post.kind === 'video' && <p className="line-clamp-2 text-[12px] font-semibold leading-tight">{post.title}</p>}
+        {post.kind === 'text' && post.image_path && post.description && <p className="line-clamp-2 text-[12px] leading-tight">{post.description}</p>}
         <p className="mt-0.5 flex items-center gap-2 text-[11px] text-white/85">
           <span className="flex items-center gap-0.5"><Heart size={11} />{shortCount(post.like_count)}</span>
           <span className="flex items-center gap-0.5"><MessageCircle size={11} />{shortCount(post.comment_count)}</span>
@@ -167,7 +170,7 @@ function PostTile({ post, onOpen, onDelete }: { post: Post; onOpen: () => void; 
       </div>
     </button>
     {onDelete && (
-      <button type="button" aria-label={`Video „${post.title}“ löschen`} onClick={() => void removePost(post, toast, onDelete)}
+      <button type="button" aria-label={post.kind === 'video' ? `Video „${post.title}“ löschen` : 'Beitrag löschen'} onClick={() => void removePost(post, toast, onDelete)}
         className="absolute right-1 top-1 grid h-9 w-9 place-items-center rounded-full bg-black/50 text-white backdrop-blur-sm active:bg-black/70">
         <Trash2 size={17} />
       </button>

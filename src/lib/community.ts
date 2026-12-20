@@ -61,6 +61,10 @@ export function videoUrl(path: string): string {
   return supabase!.storage.from('community-videos').getPublicUrl(path).data.publicUrl
 }
 
+export function imageUrl(path: string): string {
+  return supabase!.storage.from('community-images').getPublicUrl(path).data.publicUrl
+}
+
 /** Bild quadratisch zuschneiden und auf 512 px verkleinern (JPEG) */
 export async function squareAvatar(file: File): Promise<Blob> {
   if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
@@ -215,6 +219,8 @@ export async function fetchProfileByUsername(name: string): Promise<PublicProfil
 
 export interface Post {
   id: string
+  /** 'video' = Kochvideo mit Rezept, 'text' = Text mit optionalem Foto (Text steht in description) */
+  kind: 'video' | 'text'
   user_id: string
   title: string
   description: string
@@ -222,38 +228,48 @@ export interface Post {
   steps: string[]
   time_min: number
   servings: number | null
-  video_path: string
+  video_path: string | null
+  image_path: string | null
   like_count: number
   comment_count: number
   created_at: string
   author: PublicProfile
 }
 
-const POST_COLUMNS = 'id, user_id, title, description, ingredients, steps, time_min, servings, video_path, like_count, comment_count, created_at, author:community_profiles(user_id, username, avatar, avatar_path)'
+const POST_COLUMNS = 'id, user_id, kind, title, description, ingredients, steps, time_min, servings, video_path, image_path, like_count, comment_count, created_at, author:community_profiles(user_id, username, avatar, avatar_path)'
 export const FEED_PAGE = 8
 
 export const postUrl = (id: string) => `${appBaseUrl()}/community/beitrag/${id}`
 
+/** Spalten ohne die neuen Felder: gilt, solange supabase/community-fotos.sql noch nicht ausgeführt ist */
+const LEGACY_COLUMNS = POST_COLUMNS.replace(' kind,', '').replace(' image_path,', '')
+
+/** Beiträge laden; fehlen die neuen Spalten noch, mit den alten Spalten wiederholen (alles sind dann Videos) */
+async function selectPosts(build: (columns: string) => PromiseLike<{ data: unknown; error: { code?: string } | null }>): Promise<Post[]> {
+  let res = await build(POST_COLUMNS)
+  let legacy = false
+  if (res.error?.code === '42703') { res = await build(LEGACY_COLUMNS); legacy = true }
+  if (res.error) throw feedError(res.error)
+  const rows = (res.data ?? []) as unknown as Post[]
+  return legacy ? rows.map((p) => ({ ...p, kind: 'video' as const, image_path: null })) : rows
+}
+
 /** Neueste Beiträge zuerst. Mit `before` (created_at des letzten) folgt die nächste Seite. */
 export async function fetchFeed(before?: string): Promise<Post[]> {
-  let q = supabase!.from('community_posts').select(POST_COLUMNS).order('created_at', { ascending: false }).limit(FEED_PAGE)
-  if (before) q = q.lt('created_at', before)
-  const { data, error } = await q
-  if (error) throw feedError(error)
-  return (data ?? []) as unknown as Post[]
+  return selectPosts((cols) => {
+    let q = supabase!.from('community_posts').select(cols).order('created_at', { ascending: false }).limit(FEED_PAGE)
+    if (before) q = q.lt('created_at', before)
+    return q
+  })
 }
 
 export async function fetchPost(id: string): Promise<Post | null> {
-  const { data, error } = await supabase!.from('community_posts').select(POST_COLUMNS).eq('id', id).maybeSingle()
-  if (error) throw feedError(error)
-  return data as unknown as Post | null
+  return (await selectPosts((cols) => supabase!.from('community_posts').select(cols).eq('id', id).limit(1)))[0] ?? null
 }
 
 export async function fetchUserPosts(userId: string): Promise<Post[]> {
-  const { data, error } = await supabase!.from('community_posts').select(POST_COLUMNS)
-    .eq('user_id', userId).order('created_at', { ascending: false }).limit(60)
-  if (error) throw feedError(error)
-  return (data ?? []) as unknown as Post[]
+  return selectPosts((cols) => supabase!.from('community_posts').select(cols)
+    .eq('user_id', userId).order('created_at', { ascending: false }).limit(60))
 }
 
 function feedError(e: { code?: string }): Error {
@@ -316,10 +332,63 @@ export async function publishPost(input: PostInput, video: File): Promise<Post> 
   return data as unknown as Post
 }
 
+// ---------- Text- und Foto-Beiträge ----------
+
+export const MAX_POST_TEXT = 500
+
+/** Foto auf höchstens 1600 px Kantenlänge verkleinern (JPEG), damit es schnell lädt */
+export async function resizePhoto(file: File): Promise<Blob> {
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) throw new Error('Bitte ein Foto als JPG, PNG oder WEBP wählen.')
+  if (file.size > 25 * 1024 * 1024) throw new Error('Das Foto ist zu groß (höchstens 25 MB).')
+  const url = URL.createObjectURL(file)
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const i = new Image()
+      i.onload = () => resolve(i)
+      i.onerror = () => reject(new Error('Das Foto konnte nicht gelesen werden.'))
+      i.src = url
+    })
+    const scale = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight))
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.round(img.naturalWidth * scale)
+    canvas.height = Math.round(img.naturalHeight * scale)
+    canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height)
+    return await new Promise<Blob>((resolve, reject) =>
+      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Das Foto konnte nicht verarbeitet werden.'))), 'image/jpeg', 0.85))
+  } finally {
+    URL.revokeObjectURL(url)
+  }
+}
+
+/** Text (und optional ein Foto) veröffentlichen. Klappt das Anlegen nicht, wird das Foto wieder entfernt. */
+export async function publishTextPost(text: string, photo?: Blob | null): Promise<Post> {
+  const userId = await currentUserId()
+  const body = text.trim()
+  if (!body && !photo) throw new Error('Bitte schreibe einen Text oder wähle ein Foto.')
+  if (body.length > MAX_POST_TEXT) throw new Error(`Der Text ist zu lang (höchstens ${MAX_POST_TEXT} Zeichen).`)
+  let path: string | null = null
+  if (photo) {
+    path = `${userId}/${newId()}.jpg`
+    const up = await supabase!.storage.from('community-images').upload(path, photo, { contentType: 'image/jpeg', cacheControl: '31536000' })
+    if (up.error) throw new Error(/not found|bucket/i.test(up.error.message) ? 'Foto-Beiträge sind noch nicht eingerichtet (supabase/community-fotos.sql fehlt).' : 'Das Foto konnte nicht hochgeladen werden. Bist du online?')
+  }
+  const { data, error } = await supabase!.from('community_posts').insert({
+    kind: 'text', title: '', description: body, image_path: path, ingredients: [], steps: [], time_min: 0,
+  }).select(POST_COLUMNS).single()
+  if (error) {
+    if (path) await supabase!.storage.from('community-images').remove([path])
+    throw new Error(error.code === 'P0001' ? 'Du hast heute schon viele Beiträge veröffentlicht. Versuch es morgen wieder.'
+      : error.code === '23514' || error.code === 'PGRST204' ? 'Foto-Beiträge sind noch nicht eingerichtet (supabase/community-fotos.sql fehlt).'
+      : 'Der Beitrag konnte nicht veröffentlicht werden.')
+  }
+  return data as unknown as Post
+}
+
 export async function deletePost(post: Post) {
   const { error } = await supabase!.from('community_posts').delete().eq('id', post.id)
   if (error) throw new Error('Der Beitrag konnte nicht gelöscht werden.')
-  void supabase!.storage.from('community-videos').remove([post.video_path]).catch(() => {})
+  if (post.video_path) void supabase!.storage.from('community-videos').remove([post.video_path]).catch(() => {})
+  if (post.image_path) void supabase!.storage.from('community-images').remove([post.image_path]).catch(() => {})
 }
 
 // ---------- Likes ----------

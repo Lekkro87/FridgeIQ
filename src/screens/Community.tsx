@@ -103,7 +103,7 @@ export default function Community() {
     <>
       <FeedSwitch />
       <div className="flex items-center gap-2.5">
-        <button type="button" className={circle} onClick={() => navigate('/community/neu')} aria-label="Video veröffentlichen"><SquarePlus size={22} /></button>
+        <button type="button" className={circle} onClick={() => navigate('/community/neu')} aria-label="Beitrag veröffentlichen"><SquarePlus size={22} /></button>
         <button type="button" className="pointer-events-auto rounded-full ring-2 ring-white" onClick={() => navigate('/profil')} aria-label="Mein Profil">
           <Avatar avatar={settings?.avatar} path={settings?.avatarPath} size={40} />
         </button>
@@ -138,7 +138,7 @@ export default function Community() {
             <Clapperboard size={44} className="mx-auto text-white/60" />
             <p className="mt-3 text-[20px] font-bold">Noch keine Beiträge</p>
             <p className="mt-1 text-[15px] text-white/70">Zeig der Community, was du kochst: Video aufnehmen, Rezept dazu, fertig.</p>
-            <Button className="mt-5" onClick={() => navigate('/community/neu')}>Erstes Video veröffentlichen</Button>
+            <Button className="mt-5" onClick={() => navigate('/community/neu')}>Ersten Beitrag veröffentlichen</Button>
           </div>
         </div>
       )}
