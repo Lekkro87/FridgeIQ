@@ -66,7 +66,7 @@ export function Datenschutz() {
       <p>Hier steht, welche Daten FridgeIQ verarbeitet, wofür und an wen sie gehen. Verantwortlich ist {OWNER}, {STREET}, {CITY}, <a href={`mailto:${MAIL}`}>{MAIL}</a>.</p>
 
       <h2>Auf deinem Gerät</h2>
-      <p>Vorrat, Einkaufsliste, Tagebuch, Wochenplan und Einstellungen werden im Speicher deines Browsers (IndexedDB, lokaler Speicher) abgelegt. Es gibt keine Werbe-Cookies und keine Tracker oder Analyse-Dienste. Tagebuch, Wochenplan und Rechnungsverlauf bleiben nur auf dem Gerät.</p>
+      <p>Vorrat, Einkaufsliste, Tagebuch, Wochenplan und Einstellungen werden im Speicher deines Browsers (IndexedDB, lokaler Speicher) abgelegt. Es gibt keine Werbe-Cookies und keine Tracker zu Werbezwecken. Zur Fehler- und Nutzungsanalyse siehe „Fehler- und Nutzungsanalyse“ unten. Tagebuch, Wochenplan und Rechnungsverlauf bleiben nur auf dem Gerät.</p>
 
       <h2>Konto</h2>
       <p>Für das Konto speichern wir deine E-Mail-Adresse und dein Passwort (nur als Hash) bei Supabase (Datenbank und Anmeldung). Rechtsgrundlage ist der Nutzungsvertrag (Art. 6 Abs. 1 lit. b DSGVO). Die Bestätigungs- und Passwort-Mails werden über Gmail (Google) verschickt. Wir verschicken keine Werbe- oder Rundmails.</p>
@@ -90,6 +90,9 @@ export function Datenschutz() {
         <li><b>Unsplash</b>: Rezeptfotos werden von images.unsplash.com geladen (mit deiner IP-Adresse).</li>
         <li><b>Rezept-Import</b>: Die Adresse, die du eingibst, wird von unserem Server abgerufen.</li>
       </ul>
+
+      <h2>Fehler- und Nutzungsanalyse</h2>
+      <p>Wir nutzen PostHog (EU-Cloud, Server in der EU), um Fehler in der App zu finden und zu sehen, welche Seiten genutzt werden. Dabei werden Seitenaufrufe (Adresse der Seite, Zeitpunkt, Browser und Gerätetyp) und Fehlermeldungen samt technischer Fehlerdaten gesendet, außerdem technisch bedingt deine IP-Adresse. Es werden keine Cookies und kein Speicher auf deinem Gerät verwendet, keine Klicks oder Eingaben aufgezeichnet und keine Sitzungen aufgezeichnet (kein Session Replay). Wir ordnen die Daten nicht deinem Konto zu, jeder Aufruf erhält eine neue anonyme Kennung. Inhalte wie Vorrat, Tagebuch oder Gesundheitsdaten werden nicht gesendet. Rechtsgrundlage ist unser berechtigtes Interesse an einer fehlerfreien und verbesserten App (Art. 6 Abs. 1 lit. f DSGVO). Du kannst widersprechen, indem du eine Mail an <a href={`mailto:${MAIL}`}>{MAIL}</a> schickst oder in deinem Browser bzw. mit einem Werbeblocker Anfragen an posthog.com sperrst. Anbieter ist PostHog Inc. (USA), die Daten werden in der EU verarbeitet.</p>
 
       <h2>Alter</h2>
       <p>Konten sind ab 14 Jahren möglich. Bei jüngeren Kindern bitte die Eltern fragen.</p>
