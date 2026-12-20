@@ -6,8 +6,8 @@
   --color-bg: #F6F5F1;       /* Seitenhintergrund (warmes Hellgrau) */
   --color-card: #FFFFFF;     /* Listen und Karten */
   --color-ink: #17211B;      /* Haupttext */
-  --color-muted: #66716A;    /* Nebentext */
-  --color-faint: #A9AFA9;    /* Platzhalter, inaktive Icons */
+  --color-muted: #5B665F;    /* Nebentext */
+  --color-faint: #6A726C;    /* Platzhalter, inaktive Icons */
   --color-line: #E7E4DE;     /* Trennlinien */
   --color-fill: #ECEAE5;     /* Suchfeld, Schalter, graue Knöpfe */
 
@@ -21,9 +21,9 @@
   --color-protein: #3B6FD8;
   --color-carbs: #E0A100;
   --color-fat: #C8507A;
-  --color-red: #D93B30;
+  --color-red: #C0302A;
   --color-red-soft: #FBE5E2;
-  --color-amber: #C97A00;
+  --color-amber: #9A5A00;
   --color-amber-soft: #FCEFD8;
 
   /* Systemschrift: am iPhone SF Pro, unter Windows Segoe UI */

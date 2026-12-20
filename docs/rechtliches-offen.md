@@ -10,9 +10,10 @@ Alle Texte (`src/screens/Legal.tsx`) sind **Entwürfe** und von keinem Anwalt ge
 - Konto löschen (Einstellungen), braucht `supabase/konto-loeschen.sql` einmal im SQL Editor.
 - Barrierefreiheit: Fokusrahmen, Escape im Fenster, Tastatur für Löschen-Symbol, Alt-Texte für Inhaltsbilder, Plakette „Beliebt“ entfernt.
 
+- Kontrast gemessen (WCAG AA 4,5:1 auf Weiß/Hintergrund): muted #5B665F, faint #6A726C, red #C0302A, amber #9A5A00 (auf grauen Flächen `fill` knapp darunter bei faint).
+- Wischen hat Alternativen: Vorrat über Produktansicht („Verbraucht“/„Weggeworfen“), Liste über Haken und X.
+
 ## Offen
 - Impressum: PLZ, Ort und Land sind eingetragen.
-- Kontrast der Farben (muted, amber, red) mit Prüfwerkzeug messen.
-- Alternative zum Wischen für Tastatur/Bedienhilfen.
 - Widerrufsbelehrung, sobald echte Zahlungen kommen.
 - Rechtliche Prüfung der Texte; ggf. Auftragsverarbeitung mit Supabase/Vercel/Anthropic prüfen.
