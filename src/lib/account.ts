@@ -209,6 +209,31 @@ export async function cancelPasswordReset() {
   window.location.replace('/') // Seite neu laden, damit die Adresse des Mail-Links weg ist
 }
 
+/**
+ * Konto endgültig löschen: Passwort prüfen, eigene Dateien (Avatar, Videos, Fotos) entfernen, dann Konto
+ * samt Daten auf dem Server per `delete_my_account()` (supabase/konto-loeschen.sql). Danach wird das Gerät geleert.
+ */
+export async function deleteAccount(email: string, password: string) {
+  const sb = requireSupabase()
+  const check = await sb.auth.signInWithPassword({ email, password })
+  if (check.error) throw new Error(check.error.code === 'invalid_credentials' ? 'Das Passwort stimmt nicht.' : friendly(check.error))
+  const uid = check.data.user.id
+  // Dateien liegen in Ordnern namens <user_id>/ (bester Versuch, Fehler hier stoppen das Löschen nicht)
+  for (const bucket of ['avatars', 'community-videos', 'community-images']) {
+    const { data } = await sb.storage.from(bucket).list(uid, { limit: 1000 })
+    if (data?.length) await sb.storage.from(bucket).remove(data.map((f) => `${uid}/${f.name}`))
+  }
+  const { error } = await sb.rpc('delete_my_account')
+  if (error) {
+    throw new Error(error.code === 'PGRST202' ? 'Konto löschen ist noch nicht eingerichtet (supabase/konto-loeschen.sql).' : 'Das Konto konnte nicht gelöscht werden. Bitte später nochmal versuchen.')
+  }
+  stopSync()
+  await resetForOtherAccount()
+  await resetPersonalSettings()
+  await saveSettings({ accountUserId: undefined, accountEmail: undefined })
+  await sb.auth.signOut({ scope: 'local' })
+}
+
 export async function signOut() {
   stopSync()
   await supabase?.auth.signOut({ scope: 'local' })

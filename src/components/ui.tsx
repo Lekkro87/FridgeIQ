@@ -296,7 +296,11 @@ export function Sheet({ open, onClose, title, children }: {
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     y.current = 0
-    return () => { document.body.style.overflow = prev; cancelAnimationFrame(raf.current) }
+    // Escape schließt das Fenster (Tastatur)
+    const onKey = (ev: KeyboardEvent) => { if (ev.key === 'Escape') onClose() }
+    window.addEventListener('keydown', onKey)
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prev; cancelAnimationFrame(raf.current) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
 
   // Position setzen: Fenster verschieben, Hintergrund wird mit dem Fenster heller/dunkler

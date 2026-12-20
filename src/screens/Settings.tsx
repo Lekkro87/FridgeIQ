@@ -8,7 +8,7 @@ import { WgSection } from '../components/WgSection'
 import { Badge, Button, Group, Row, Segmented, Sheet, useToast } from '../components/ui'
 import { deleteAllData, exportBackup, importBackup } from '../db/backup'
 import { db, saveSettings } from '../db/db'
-import { accountsEnabled, changePassword, MIN_PASSWORD, saveProfile, signOut } from '../lib/account'
+import { accountsEnabled, changePassword, deleteAccount, MIN_PASSWORD, saveProfile, signOut } from '../lib/account'
 import { communityEnabled } from '../lib/community'
 import { loadDemoData } from '../lib/demo'
 import { useSettings } from '../lib/hooks'
@@ -23,6 +23,7 @@ export default function Settings() {
   const fileRef = useRef<HTMLInputElement>(null)
   const [pwOpen, setPwOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
+  const [delOpen, setDelOpen] = useState(false)
   if (!settings) return null
 
   const onImport = async (file?: File) => {
@@ -68,6 +69,7 @@ export default function Settings() {
                 leading={<Badge icon={LogOut} color="bg-faint" />}
                 title="Abmelden"
               />
+              <Row onClick={() => setDelOpen(true)} leading={<Badge icon={Trash2} color="bg-red" />} title={<span className="text-red">Konto löschen</span>} chevron />
             </Group>
           </Block>
         )}
@@ -107,6 +109,9 @@ export default function Settings() {
         <WgSection />
 
         {communityEnabled && <EditProfileSheet open={profileOpen} onClose={() => setProfileOpen(false)} />}
+        {settings.accountEmail && (
+          <DeleteAccountSheet open={delOpen} email={settings.accountEmail} onClose={() => setDelOpen(false)} />
+        )}
         {settings.accountEmail && (
           <PasswordSheet open={pwOpen} email={settings.accountEmail} onClose={() => setPwOpen(false)}
             onDone={() => { setPwOpen(false); toast('Passwort geändert') }} />
@@ -214,6 +219,41 @@ function PasswordSheet({ open, email, onClose, onDone }: { open: boolean; email:
           value={again} onChange={(e) => setAgain(e.target.value)} />
         {error && <p className="text-[15px] text-red">{error}</p>}
         <Button type="submit" disabled={busy} className="w-full">{busy ? 'Ändere …' : 'Passwort ändern'}</Button>
+      </form>
+    </Sheet>
+  )
+}
+
+/** Konto endgültig löschen (Passwort zur Sicherheit nochmal eingeben) */
+function DeleteAccountSheet({ open, email, onClose }: { open: boolean; email: string; onClose: () => void }) {
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  const submit = async () => {
+    setError('')
+    if (!password) return setError('Bitte dein Passwort eingeben.')
+    setBusy(true)
+    try {
+      await deleteAccount(email, password) // danach meldet die App automatisch ab
+    } catch (e) {
+      setError((e as Error).message)
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Sheet open={open} onClose={onClose} title="Konto löschen">
+      <form className="space-y-3 px-4 pb-4" onSubmit={(e) => { e.preventDefault(); void submit() }}>
+        <p className="text-[15px] text-muted">
+          Dein Konto, dein Profil, deine Beiträge, Likes und Kommentare werden endgültig gelöscht. Wenn du allein im Haushalt bist,
+          verschwinden auch Vorrat und Einkaufsliste vom Server. Das geht nicht rückgängig. Daten auf diesem Gerät werden ebenfalls entfernt,
+          sichere vorher bei Bedarf ein Backup.
+        </p>
+        <input type="password" autoComplete="current-password" aria-label="Passwort" placeholder="Passwort zur Bestätigung"
+          className="h-[50px] w-full rounded-[14px] bg-fill px-4 text-[17px] outline-none" value={password} onChange={(e) => setPassword(e.target.value)} />
+        {error && <p role="alert" className="text-[15px] text-red">{error}</p>}
+        <Button type="submit" variant="destructive" disabled={busy} className="w-full">{busy ? 'Lösche …' : 'Konto endgültig löschen'}</Button>
       </form>
     </Sheet>
   )

@@ -96,7 +96,7 @@ export function PostSlide({ post, active, near, liked, muted, signedIn, onToggle
       {/* Text-Beitrag: Foto (falls vorhanden) auf grünem Grund */}
       {isText && <div className="absolute inset-0 bg-gradient-to-b from-brand to-brand-dark" />}
       {isText && post.image_path && near && (
-        <img src={imageUrl(post.image_path)} alt="" className="absolute inset-0 h-full w-full object-contain" />
+        <img src={imageUrl(post.image_path)} alt="Foto zum Beitrag" className="absolute inset-0 h-full w-full object-contain" />
       )}
       {!isText && near && !failed && post.video_path && (
         <video ref={videoRef} src={videoUrl(post.video_path)} poster={post.thumb_path ? imageUrl(post.thumb_path) : undefined} playsInline loop muted={muted} preload={active ? 'auto' : 'metadata'}

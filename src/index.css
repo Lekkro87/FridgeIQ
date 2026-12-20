@@ -44,6 +44,11 @@ body {
 /* Eingabefelder mind. 16px, sonst zoomt Safari beim Antippen hinein.
    In @layer base, damit größere Tailwind-Klassen (z. B. text-2xl) trotzdem greifen. */
 @layer base {
+  /* Sichtbarer Fokusrahmen für die Bedienung per Tastatur */
+  :focus-visible {
+    outline: 2px solid #0F5C3A;
+    outline-offset: 2px;
+  }
   input,
   select,
   textarea {

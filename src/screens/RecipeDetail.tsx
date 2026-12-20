@@ -130,7 +130,7 @@ export default function RecipeDetail() {
       <div className="px-4 pb-5">
         {recipe.imageUrl && !imageBroken ? (
           <figure>
-            <img src={sizedImage(recipe.imageUrl, 1080)} alt="" onError={() => setImageBroken(true)}
+            <img src={sizedImage(recipe.imageUrl, 1080)} alt={recipe.title} onError={() => setImageBroken(true)}
               className="mb-1 aspect-[16/10] w-full rounded-[20px] bg-fill object-cover" />
             {recipe.imageCredit && (
               <figcaption className="px-1 text-[12px] text-muted">

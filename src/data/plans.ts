@@ -39,7 +39,7 @@ export const PLANS: Record<Plan, PlanInfo> = {
   premium: {
     name: 'FridgeIQ Premium',
     tagline: 'Alles drin, auch die KI-Funktionen',
-    badge: 'Beliebt',
+    badge: 'Alles drin',
     monthly: 6.99,
     yearlyDiscount: 0.25,
     features: [

@@ -213,6 +213,7 @@ function EntryRow({ e, deals, onToggle, onRemove }: { e: ShoppingEntry; deals: D
       trailing={
         <span role="button" tabIndex={0} aria-label="Löschen"
           onClick={(ev) => { ev.stopPropagation(); onRemove(e) }}
+          onKeyDown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); onRemove(e) } }}
           className="-mr-2 grid h-9 w-9 place-items-center rounded-full text-faint active:bg-fill">
           <X size={18} strokeWidth={2.4} />
         </span>
