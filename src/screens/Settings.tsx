@@ -16,6 +16,7 @@ import { useThemeMode, type ThemeMode } from '../lib/theme'
 import { bmi, formatNumber, WEIGHT_GOALS } from '../lib/nutritionGoal'
 import { LEGAL_LINKS } from './Legal'
 import { PLANS } from '../data/plans'
+import { billingEnabled } from '../lib/billing'
 import type { Household } from '../types'
 
 export default function Settings() {
@@ -128,7 +129,7 @@ export default function Settings() {
         <Block title="Abo" note="Demo zur Vorschau, ohne Zahlung.">
           <Group>
             <Row onClick={() => navigate('/abo')} leading={<Badge icon={Crown} color="bg-amber" />}
-              title="FridgeIQ Abo" trailing={<span className="text-muted">{settings.plan ? `${PLANS[settings.plan].name.replace('FridgeIQ ', '')} · ${settings.planPeriod === 'jahr' ? 'jährlich' : 'monatlich'}` : 'Keins'}</span>} chevron />
+              title="FridgeIQ Abo" trailing={<span className="text-muted">{billingEnabled && !settings.subscription ? 'Ohne Abo' : settings.plan ? `${PLANS[settings.plan].name.replace('FridgeIQ ', '')} · ${settings.planPeriod === 'jahr' ? 'jährlich' : 'monatlich'}` : 'Keins'}</span>} chevron />
           </Group>
         </Block>
 

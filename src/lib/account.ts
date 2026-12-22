@@ -2,6 +2,7 @@ import type { AuthError, Session } from '@supabase/supabase-js'
 import { useEffect, useState } from 'react'
 import { DEFAULT_SETTINGS, db, getSettings, saveSettings } from '../db/db'
 import type { Profile, Settings } from '../types'
+import { billing, billingEnabled } from './billing'
 import { createMyProfile, rememberPendingAvatar, syncCommunityProfile, type ProfileInput } from './community'
 import { resetForOtherAccount, startSync, stopSync } from './sync'
 import { openedRecoveryLink, supabase } from './supabase'
@@ -78,7 +79,7 @@ async function resetPersonalSettings() {
   await saveSettings({
     name: DEFAULT_SETTINGS.name, household: DEFAULT_SETTINGS.household, goal: undefined,
     profile: undefined, profileDone: false, profileSynced: false, onboardingDone: false,
-    plan: undefined, planPeriod: undefined, tourPending: false,
+    plan: undefined, planPeriod: undefined, subscription: undefined, tourPending: false,
     username: undefined, avatar: undefined, avatarPath: undefined, communityMissing: false,
   })
 }
@@ -218,6 +219,8 @@ export async function deleteAccount(email: string, password: string) {
   const check = await sb.auth.signInWithPassword({ email, password })
   if (check.error) throw new Error(check.error.code === 'invalid_credentials' ? 'Das Passwort stimmt nicht.' : friendly(check.error))
   const uid = check.data.user.id
+  // Zuerst das Abo bei Stripe beenden, sonst liefe es ohne Konto weiter
+  if (billingEnabled) await billing('cancel')
   // Dateien liegen in Ordnern namens <user_id>/ (bester Versuch, Fehler hier stoppen das Löschen nicht)
   for (const bucket of ['avatars', 'community-videos', 'community-images']) {
     const { data } = await sb.storage.from(bucket).list(uid, { limit: 1000 })

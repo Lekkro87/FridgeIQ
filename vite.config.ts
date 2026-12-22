@@ -37,6 +37,7 @@ function apiDev(): Plugin {
       route('/api/receipt', '/api/receipt.ts', 'POST')
       route('/api/fridge', '/api/fridge.ts', 'POST')
       route('/api/recipe', '/api/recipe.ts', 'POST')
+      route('/api/abo', '/api/abo.ts', 'POST')
     },
   }
 }

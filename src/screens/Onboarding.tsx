@@ -10,6 +10,7 @@ import {
   weeklyChangeKg, WEIGHT_GOALS,
 } from '../lib/nutritionGoal'
 import { PLANS } from '../data/plans'
+import { billingEnabled } from '../lib/billing'
 import { PeriodPicker, PlanCard } from './Plans'
 import type { Activity, Body, Household, Plan, PlanPeriod, Profile, Settings, Sex, WeightGoal } from '../types'
 
@@ -68,7 +69,8 @@ function Questions({ settings, goalOnly }: { settings: Settings; goalOnly: boole
     ...(goalOnly ? [] : (['name', 'reasons', 'referral'] as const)),
     'goal',
     ...(hasGoal ? (['body', 'activity', 'target', 'result'] as const) : []),
-    ...(goalOnly ? [] : (['plan'] as const)),
+    // Mit echtem Abo (Stripe) wird nicht hier gewählt, sondern später unter Einstellungen → Abo
+    ...(goalOnly || billingEnabled ? [] : (['plan'] as const)),
   ]
   const step = steps[index]
   const last = index === steps.length - 1
@@ -110,7 +112,7 @@ function Questions({ settings, goalOnly }: { settings: Settings; goalOnly: boole
       ...(hasGoal && body && goal ? { body, weightGoal: goal, kcalGoal: kcalGoal(body, goal) } : {}),
     }
     await saveProfile({
-      ...(goalOnly ? {} : { name: name.trim(), household, plan, planPeriod: period }),
+      ...(goalOnly ? {} : { name: name.trim(), household, ...(billingEnabled ? {} : { plan, planPeriod: period }) }),
       profile, profileDone: true, onboardingDone: true,
       // Rundgang nur beim allerersten Mal, nicht beim Ändern des Ziels
       ...(goalOnly ? {} : { tourPending: true }),

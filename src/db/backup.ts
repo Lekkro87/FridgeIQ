@@ -1,3 +1,4 @@
+import { refreshPlan } from '../lib/billing'
 import { queueAll } from '../lib/store'
 import { leaveHousehold } from '../lib/sync'
 import { db, getSettings } from './db'
@@ -43,6 +44,8 @@ export async function importBackup(file: File) {
   })
   // In einer WG: importierte Daten auch hochladen
   await queueAll()
+  // Das Abo kommt nie aus der Datei, sondern immer vom Server
+  await refreshPlan()
 }
 
 export async function deleteAllData() {

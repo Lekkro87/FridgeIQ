@@ -15,7 +15,11 @@ const MODEL = 'claude-haiku-5-5'
 const MAX_BODY = 20_000
 
 class UserError extends Error {
-  constructor(message: string, readonly status = 422) { super(message) }
+  status: number
+  constructor(message: string, status = 422) {
+    super(message)
+    this.status = status
+  }
 }
 
 const json = (body: unknown, status = 200) =>
@@ -36,6 +40,7 @@ export async function POST(request: Request): Promise<Response> {
     if (!token) throw new UserError('Bitte melde dich an, um KI-Rezepte zu nutzen.', 401)
 
     const input = await readBody(request)
+    await requirePremium(supabaseUrl, supabaseKey, token)
     await claim(supabaseUrl, supabaseKey, token)
     return json({ draft: await suggest(input) })
   } catch (e) {
@@ -73,6 +78,23 @@ async function readBody(request: Request): Promise<Input> {
   // Titel früherer Vorschläge, damit nicht immer dasselbe kommt (nur Daten)
   const avoid = (Array.isArray(body.avoid) ? body.avoid : []).slice(0, 10).map((t) => str(t, 80)).filter(Boolean)
   return { wish: str(body.wish, 200), servings, meal, kcalTarget, avoid, items }
+}
+
+// ---------- Abo ----------
+
+/** Ist das echte Abo eingeschaltet, brauchen die KI-Funktionen ein bezahltes Premium */
+async function requirePremium(url: string, key: string, token: string) {
+  if (process.env.VITE_STRIPE_ENABLED !== '1') return
+  const res = await fetch(`${url}/rest/v1/subscriptions?select=plan,status`, {
+    headers: { apikey: key, authorization: `Bearer ${token}` },
+    signal: AbortSignal.timeout(8000),
+  })
+  if (res.status === 401) throw new UserError('Bitte melde dich neu an.', 401)
+  if (!res.ok) throw new UserError('Das Abo ist noch nicht eingerichtet.', 503)
+  const [row] = (await res.json()) as { plan?: string; status?: string }[]
+  if (row?.plan !== 'premium' || !['active', 'trialing', 'past_due'].includes(row.status ?? '')) {
+    throw new UserError('Diese Funktion gibt es mit FridgeIQ Premium.', 403)
+  }
 }
 
 // ---------- Tageslimit (Supabase) ----------

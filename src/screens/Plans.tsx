@@ -1,13 +1,15 @@
 import { Check, ChevronLeft, Clock, Crown, Info, Leaf, Sparkles } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
-import { useNavigate } from 'react-router'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useNavigate, useSearchParams } from 'react-router'
 import { Button, Segmented, useToast } from '../components/ui'
 import { saveSettings } from '../db/db'
 import { PERIODS, PLANS, planPrice } from '../data/plans'
+import { billing, billingEnabled, refreshPlan, TEST_CARD } from '../lib/billing'
 import { useSettings } from '../lib/hooks'
 import type { Plan, PlanPeriod } from '../types'
 
-// Abo-Auswahl (Demo): Basis und Premium, monatlich oder jährlich. Auswahl wird nur lokal gespeichert, keine Zahlung.
+// Abo-Seite: Basis und Premium, monatlich oder jährlich.
+// Ohne Stripe (VITE_STRIPE_ENABLED) nur Demo mit lokaler Auswahl, sonst Bezahlen im Stripe-Testmodus.
 
 /** Liste der Funktionen eines Abos (Haken = enthalten, Uhr = in der Demo noch nicht gebaut). dark = auf grünem Grund */
 export function PlanFeatures({ plan, small, dark, className = '' }: { plan: Plan; small?: boolean; dark?: boolean; className?: string }) {
@@ -129,15 +131,52 @@ export default function Plans() {
   const settings = useSettings()
   const navigate = useNavigate()
   const toast = useToast()
-  const current = settings?.plan
+  const paid = billingEnabled ? settings?.subscription : undefined
+  const current = billingEnabled ? paid?.plan : settings?.plan
   const currentPeriod = settings?.planPeriod ?? 'monat'
   const [period, setPeriod] = useState<PlanPeriod>()
   const shown = period ?? currentPeriod
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  // Zurück von Stripe: Stand beim Server abgleichen (die Adresse allein schaltet nie etwas frei)
+  const [params, setParams] = useSearchParams()
+  const checkout = params.get('checkout')
+  const handled = useRef(false)
+  useEffect(() => {
+    if (!billingEnabled || handled.current) return
+    handled.current = true
+    void (async () => {
+      try {
+        await billing('sync')
+      } catch (e) {
+        if (checkout) setError((e as Error).message)
+      }
+      await refreshPlan()
+      if (checkout === 'abbruch') toast('Bezahlung abgebrochen')
+      if (checkout) setParams({}, { replace: true })
+    })()
+  }, [checkout, setParams, toast])
+
+  /** Bei Stripe bezahlen bzw. das Abo dort verwalten */
+  const openStripe = async (action: 'checkout' | 'portal', plan?: Plan) => {
+    setBusy(true)
+    setError('')
+    try {
+      const { url } = await billing(action, plan ? { plan, period: shown } : {})
+      if (url) window.location.assign(url)
+    } catch (e) {
+      setError((e as Error).message)
+    }
+    setBusy(false)
+  }
 
   const choose = async (plan: Plan | undefined) => {
     await saveSettings({ plan, planPeriod: plan ? shown : undefined })
     toast(plan ? `${PLANS[plan].name} ${shown === 'jahr' ? 'jährlich' : 'monatlich'} gewählt (Demo)` : 'Abo-Auswahl zurückgesetzt')
   }
+
+  const end = paid?.end ? new Date(paid.end).toLocaleDateString('de-AT', { day: '2-digit', month: '2-digit', year: 'numeric' }) : ''
 
   return (
     <div>
@@ -146,40 +185,61 @@ export default function Plans() {
           <ChevronLeft size={28} strokeWidth={2.2} /> Zurück
         </button>
         <h1 className="px-4 text-[34px] font-bold leading-tight tracking-tight">FridgeIQ Abo</h1>
-        <p className="px-4 pb-4 text-[15px] text-muted">Wähle das Abo, das zu dir passt.</p>
+        <p className="px-4 pb-4 text-[15px] text-muted">
+          {billingEnabled && !paid ? 'Ohne Abo nutzt du die Funktionen von Basis.' : 'Wähle das Abo, das zu dir passt.'}
+        </p>
       </div>
 
       <div className="space-y-4 px-4">
         <p className="flex gap-2.5 rounded-[20px] bg-amber-soft p-3.5 text-[15px]">
           <Info size={18} className="mt-0.5 shrink-0 text-amber" />
-          Demo zur Vorschau: Es wird nichts bezahlt und kein Abo abgeschlossen. Die Auswahl zeigt nur, was im Abo enthalten ist.
+          {billingEnabled
+            ? <span>Testmodus: Es fließt kein Geld. Bezahle nur mit der Testkarte <span className="whitespace-nowrap font-semibold tabular-nums">{TEST_CARD}</span> (Datum in der Zukunft, beliebige Prüfziffer). Gib keine echte Karte ein.</span>
+            : 'Demo zur Vorschau: Es wird nichts bezahlt und kein Abo abgeschlossen. Die Auswahl zeigt nur, was im Abo enthalten ist.'}
         </p>
+
+        {error && <p className="px-1 text-[15px] text-red">{error}</p>}
+
+        {paid && (
+          <div className="rounded-[20px] bg-card p-4">
+            <p className="text-[17px] font-semibold">{PLANS[paid.plan].name} · {paid.period === 'jahr' ? 'jährlich' : 'monatlich'}</p>
+            <p className="mt-1 text-[15px] text-muted">
+              {paid.paymentProblem ? 'Die letzte Zahlung hat nicht geklappt. Bitte prüfe deine Karte.'
+                : paid.cancelAtEnd ? `Gekündigt, läuft noch bis ${end}.` : end ? `Verlängert sich am ${end}.` : 'Aktiv.'}
+            </p>
+            <Button className="mt-3 w-full" disabled={busy} onClick={() => openStripe('portal')}>Abo verwalten oder kündigen</Button>
+          </div>
+        )}
 
         <PeriodPicker value={shown} onChange={setPeriod} />
 
         {(Object.keys(PLANS) as Plan[]).map((key) => {
           const isCurrent = current === key
           const active = isCurrent && currentPeriod === shown
+          const name = key === 'basis' ? 'Basis' : 'Premium'
+          const every = shown === 'jahr' ? 'jährlich' : 'monatlich'
           return (
             <PlanCard key={key} plan={key} period={shown} selected={isCurrent}
               active={isCurrent ? `Aktiv · ${currentPeriod === 'jahr' ? 'jährlich' : 'monatlich'}` : undefined}>
               <Button className={`w-full ${key === 'premium' && !active ? '!bg-lime !text-brand-dark' : ''}`}
-                variant={active ? 'secondary' : 'primary'} disabled={active} onClick={() => choose(key)}>
+                variant={active ? 'secondary' : 'primary'} disabled={active || busy}
+                onClick={() => (!billingEnabled ? choose(key) : openStripe(paid ? 'portal' : 'checkout', paid ? undefined : key))}>
                 {active ? 'Gewählt'
-                  : isCurrent ? `Auf ${shown === 'jahr' ? 'jährlich' : 'monatlich'} wechseln`
-                  : `${key === 'basis' ? 'Basis' : 'Premium'} ${shown === 'jahr' ? 'jährlich' : 'monatlich'} wählen`}
+                  : isCurrent ? `Auf ${every} wechseln`
+                  : billingEnabled ? (paid ? `Zu ${name} wechseln` : `${name} ${every} abonnieren`)
+                  : `${name} ${every} wählen`}
               </Button>
             </PlanCard>
           )
         })}
 
-        {current && (
+        {!billingEnabled && current && (
           <button onClick={() => choose(undefined)} className="h-11 w-full text-[17px] text-brand active:opacity-60">
             Auswahl zurücksetzen
           </button>
         )}
         <p className="px-1 pb-4 text-center text-[13px] text-muted">
-          Preise inkl. MwSt. Monatsabo monatlich kündbar, Jahresabo läuft 12 Monate (Demo).
+          Preise inkl. MwSt. Monatsabo monatlich kündbar, Jahresabo läuft 12 Monate ({billingEnabled ? 'Testmodus' : 'Demo'}).
         </p>
       </div>
     </div>

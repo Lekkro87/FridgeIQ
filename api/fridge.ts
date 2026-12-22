@@ -45,6 +45,7 @@ export async function POST(request: Request): Promise<Response> {
     if (!token) throw new UserError('Bitte melde dich an, um ein Kühlschrankfoto zu nutzen.', 401)
 
     const { mediaType, data } = await readBody(request)
+    await requirePremium(supabaseUrl, supabaseKey, token)
     await claimScan(supabaseUrl, supabaseKey, token)
     const receipt = await readFridge(mediaType, data)
     return json({ receipt })
@@ -84,6 +85,23 @@ function matchesType(type: MediaType, base64: string): boolean {
   if (type === 'image/jpeg') return starts(0xff, 0xd8, 0xff)
   if (type === 'image/png') return starts(0x89, 0x50, 0x4e, 0x47)
   return head.startsWith('RIFF') && head.slice(8, 12) === 'WEBP'
+}
+
+// ---------- Abo ----------
+
+/** Ist das echte Abo eingeschaltet, brauchen die KI-Funktionen ein bezahltes Premium */
+async function requirePremium(url: string, key: string, token: string) {
+  if (process.env.VITE_STRIPE_ENABLED !== '1') return
+  const res = await fetch(`${url}/rest/v1/subscriptions?select=plan,status`, {
+    headers: { apikey: key, authorization: `Bearer ${token}` },
+    signal: AbortSignal.timeout(8000),
+  })
+  if (res.status === 401) throw new UserError('Bitte melde dich neu an.', 401)
+  if (!res.ok) throw new UserError('Das Abo ist noch nicht eingerichtet.', 503)
+  const [row] = (await res.json()) as { plan?: string; status?: string }[]
+  if (row?.plan !== 'premium' || !['active', 'trialing', 'past_due'].includes(row.status ?? '')) {
+    throw new UserError('Diese Funktion gibt es mit FridgeIQ Premium.', 403)
+  }
 }
 
 // ---------- Tageslimit (Supabase) ----------

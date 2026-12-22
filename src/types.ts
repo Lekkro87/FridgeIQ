@@ -234,6 +234,8 @@ export interface Settings {
   tourPending?: boolean // Rundgang steht noch aus (nur nach den ersten Startfragen)
   plan?: Plan // gewähltes Demo-Abo, leer = noch keins gewählt (alles frei)
   planPeriod?: PlanPeriod // monatlich oder jährlich (leer = monatlich)
+  /** Bezahltes Abo (Stripe), Kopie aus der Datenbank. Leer = keins, dann gilt Basis */
+  subscription?: { plan: Plan; period: PlanPeriod; end?: string; cancelAtEnd: boolean; paymentProblem: boolean }
   // Gemeinsamer WG-Vorrat (Supabase)
   householdId?: string
   householdName?: string

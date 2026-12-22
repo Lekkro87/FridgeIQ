@@ -8,8 +8,9 @@ import { InstallHint } from './components/InstallHint'
 import { PageTransition } from './components/PageTransition'
 import { LogoSplash } from './components/LogoSplash'
 import { useThemeMode } from './lib/theme'
-import { ToastProvider } from './components/ui'
+import { Button, ToastProvider } from './components/ui'
 import { saveSettings } from './db/db'
+import { billingEnabled, refreshPlan } from './lib/billing'
 import { useAuthStatus } from './lib/account'
 import { useSettings } from './lib/hooks'
 import { startSync } from './lib/sync'
@@ -86,6 +87,17 @@ function AppContent() {
   const auth = useAuthStatus()
   const [loginOpen, setLoginOpen] = useState(false)
 
+  // Abo aus der Datenbank holen: nach dem Anmelden, beim Zurückkehren in die App und
+  // wenn die lokale Kopie fehlt (z. B. nach „Alle Daten löschen“)
+  const planMissing = billingEnabled && !settings?.plan
+  useEffect(() => {
+    if (!billingEnabled || auth !== 'signedIn') return
+    const run = () => { if (document.visibilityState === 'visible') void refreshPlan() }
+    run()
+    document.addEventListener('visibilitychange', run)
+    return () => document.removeEventListener('visibilitychange', run)
+  }, [auth, planMissing])
+
   // Datenbank oder Anmeldung lädt noch
   if (!settings || auth === 'loading') return <div className="min-h-dvh bg-bg" />
 
@@ -105,6 +117,16 @@ function AppContent() {
     // Rechtstexte müssen auch ohne Anmeldung lesbar sein
     if (/^\/(impressum|datenschutz|nutzung|widerruf|bildnachweise)$/.test(pathname)) {
       return <Routes>{LEGAL_ROUTES}</Routes>
+    }
+    // Rückkehr von Stripe in einen Browser ohne Anmeldung (z. B. iPhone: App vom Home-Bildschirm)
+    if (!loginOpen && pathname === '/abo' && new URLSearchParams(location.search).has('checkout')) {
+      return (
+        <div className="pt-safe mx-auto flex min-h-dvh max-w-lg flex-col justify-center gap-4 px-6 text-center">
+          <h1 className="text-[28px] font-bold">Zurück zur App</h1>
+          <p className="text-[17px] text-muted">Du kannst dieses Fenster schließen und FridgeIQ wieder öffnen. Dort wird dein Abo angezeigt, sobald Stripe es bestätigt hat.</p>
+          <Button variant="secondary" onClick={() => setLoginOpen(true)}>Hier anmelden</Button>
+        </div>
+      )
     }
     return <Login />
   }

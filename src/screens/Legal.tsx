@@ -2,6 +2,7 @@ import { ChevronLeft } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import recipes from '../data/recipes.json'
+import { billingEnabled } from '../lib/billing'
 
 // Rechtstexte (ENTWÜRFE, vor dem echten Start rechtlich prüfen lassen).
 // Kontaktdaten stehen nur hier oben, damit man sie an einer Stelle ändert.
@@ -9,7 +10,7 @@ const OWNER = 'Leon Schachinger'
 const STREET = 'Gärtnerstraße 4'
 const CITY = '4020 Linz, Österreich'
 const MAIL = 'fridgeiq.business@gmail.com'
-const STAND = '20.12.2026'
+const STAND = '22.12.2026'
 
 export const LEGAL_LINKS = [
   { to: '/datenschutz', label: 'Datenschutz' },
@@ -85,6 +86,7 @@ export function Datenschutz() {
 
       <h2>Weitere Dienste</h2>
       <ul>
+        {billingEnabled && <li><b>Stripe</b> (Abo-Bezahlung im Testmodus): Beim Abonnieren erhält Stripe deine E-Mail-Adresse und eine Konto-Kennung, Kartendaten gibst du direkt bei Stripe ein. Bei uns gespeichert werden nur Abo, Laufzeit und Status.</li>}
         <li><b>Vercel</b> (Hosting, USA): Beim Aufruf der App wird technisch bedingt deine IP-Adresse verarbeitet.</li>
         <li><b>Open Food Facts</b>: Beim Scannen und Suchen werden Barcode bzw. Suchbegriff an openfoodfacts.org gesendet (mit deiner IP-Adresse).</li>
         <li><b>Unsplash</b>: Rezeptfotos werden von images.unsplash.com geladen (mit deiner IP-Adresse).</li>
@@ -112,7 +114,9 @@ export function Nutzung() {
       <h2>Was FridgeIQ ist</h2>
       <p>Eine App, die beim Planen von Lebensmitteln hilft: Vorrat, Ablaufdatum, Rezepte, Einkaufsliste, Tagebuch. Alle Angaben (Haltbarkeit, Nährwerte, Kalorienziel, Preise, KI-Vorschläge) sind Richtwerte und ersetzen weder eigene Prüfung noch ärztliche oder ernährungsfachliche Beratung. Ob ein Lebensmittel noch genießbar ist, entscheidest du.</p>
       <h2>Abos</h2>
-      <p>Die Abo-Seiten sind derzeit eine Demo. Es wird nichts bezahlt und nichts abgebucht. Sollte FridgeIQ kostenpflichtig werden, werden Preis (inkl. USt.), Laufzeit, Kündigung und Widerrufsrecht vorher klar angezeigt.</p>
+      {billingEnabled
+        ? <p>Die Abos laufen im Testmodus von Stripe: Es wird nichts bezahlt und nichts abgebucht, bezahlt wird nur mit Testkarten. Gekündigt wird unter Einstellungen → FridgeIQ Abo → Abo verwalten. Sollte FridgeIQ echtes Geld verlangen, werden Preis (inkl. USt.), Laufzeit, Kündigung und Widerrufsrecht vorher klar angezeigt.</p>
+        : <p>Die Abo-Seiten sind derzeit eine Demo. Es wird nichts bezahlt und nichts abgebucht. Sollte FridgeIQ kostenpflichtig werden, werden Preis (inkl. USt.), Laufzeit, Kündigung und Widerrufsrecht vorher klar angezeigt.</p>}
       <h2>Community</h2>
       <ul>
         <li>Lade nur Inhalte hoch, an denen du die Rechte hast. Keine Inhalte, die rechtswidrig, beleidigend oder jugendgefährdend sind.</li>
