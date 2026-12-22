@@ -1,13 +1,32 @@
 -- FridgeIQ: Familie (gemeinsamer Vorrat und Einkaufsliste, höchstens 6 Personen)
 -- Nach wg-setup.sql, wg-rezepte.sql und mehrere-geraete.sql einmal im Supabase-Dashboard unter
 -- „SQL Editor“ einfügen und auf „Run“ klicken. Mehrmaliges Ausführen schadet nicht.
--- Achtung: Wird später mehrere-geraete.sql oder wg-rezepte.sql erneut ausgeführt,
+-- Achtung: Wird später wg-setup.sql, wg-rezepte.sql oder mehrere-geraete.sql erneut ausgeführt,
 -- diese Datei danach wieder ausführen.
 --
 -- Unterschied zur WG: households.family = true. Kein Besitzer pro Produkt (macht die App),
 -- eigene Rezepte sieht nur, wer sie gespeichert hat (Zugriffsregel unten).
 
 alter table public.households add column if not exists family boolean not null default false;
+
+-- Austreten: in der Familie werden die eigenen Rezept-Zeilen gelöscht (das Handy behält sie).
+-- Sonst lägen sie beim erneuten Beitritt (neue Mitglieds-ID) doppelt vor.
+create or replace function public.leave_household() returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  me uuid := (select auth.uid());
+  hid uuid;
+begin
+  if me is null then raise exception 'Nicht angemeldet'; end if;
+  delete from public.members where user_id = me returning household_id into hid;
+  if hid is null then return; end if;
+  delete from public.recipes r using public.households h
+    where r.household_id = hid and h.id = hid and h.family and r.updated_by = me;
+  -- Letzte Person weg: Haushalt samt Vorrat und Liste löschen
+  if not exists (select 1 from public.members where household_id = hid) then
+    delete from public.households where id = hid;
+  end if;
+end $$;
 
 create or replace function public.create_family(p_name text, p_member_name text) returns json
 language plpgsql security definer set search_path = '' as $$
@@ -92,6 +111,8 @@ begin
                            'member_id', m.id, 'solo', hh.solo, 'family', hh.family, 'member_name', m.name);
 end $$;
 
+revoke all on function public.leave_household() from public, anon;
+grant execute on function public.leave_household() to authenticated;
 revoke all on function public.create_family(text, text) from public, anon;
 revoke all on function public.join_household(text, text) from public, anon;
 revoke all on function public.ensure_household(text) from public, anon;

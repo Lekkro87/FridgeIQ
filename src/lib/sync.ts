@@ -385,7 +385,8 @@ function syncAccountHousehold(): Promise<boolean> {
       }
       // War dieses Gerät im privaten Haushalt, steht alles schon im neuen (das andere Gerät hat es
       // hochgeladen): lokal nur ersetzen, sonst gäbe es alles doppelt
-      await connect(info, info.member_name ?? s.name, !!s.solo)
+      // Gleiches gilt für die Familie: dort hat nichts einen Besitzer, sonst würde alles doppelt
+      await connect(info, info.member_name ?? s.name, !!s.solo || !!s.family)
       return true
     } catch (e) {
       console.warn('Haushalt des Kontos nicht übernommen', e)
@@ -398,9 +399,9 @@ function syncAccountHousehold(): Promise<boolean> {
 }
 
 /** Alles Abgeglichene lokal entfernen (Vorrat, Liste, eigene Rezepte, Warteschlange) */
-async function clearSynced({ keepRecipes = false } = {}) {
+async function clearSynced() {
   await db.transaction('rw', [db.items, db.shopping, db.recipes, db.outbox, db.members], async () => {
-    await Promise.all([db.items.clear(), db.shopping.clear(), keepRecipes ? null : db.recipes.clear(), db.outbox.clear(), db.members.clear()])
+    await Promise.all([db.items.clear(), db.shopping.clear(), db.recipes.clear(), db.outbox.clear(), db.members.clear()])
   })
 }
 
@@ -421,8 +422,7 @@ async function connect(info: HouseholdInfo, memberName: string, replace = false)
   const solo = !!info.solo
 
   if (replace && !sameHousehold) {
-    // In die Familie: eigene Rezepte sind persönlich, die auf diesem Gerät bleiben
-    await clearSynced({ keepRecipes: !!info.family })
+    await clearSynced()
   } else {
     if (before.householdId && !sameHousehold) await disconnectLocal()
     if (!sameHousehold) {

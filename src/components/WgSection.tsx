@@ -135,7 +135,10 @@ export function JoinSheet({ mode, onClose, defaultName, defaultCode = '', onDone
         <InputRow label="Dein Name" value={name} onChange={setName} placeholder="z. B. Justus" maxLength={40} />
       </Group>
       <p className="mt-2 px-4 text-[13px] text-muted">
-        Dein bisheriger Vorrat und deine Einkaufsliste kommen mit und werden mit allen geteilt.
+        Dein bisheriger Vorrat und deine Einkaufsliste kommen mit und werden mit allen geteilt.{' '}
+        {family ? 'Deine Rezepte bleiben bei dir.'
+          : create ? 'Deine eigenen Rezepte teilst du mit der WG.'
+          : 'In einer WG teilst du auch deine eigenen Rezepte.'}
       </p>
       <Button className="mt-5 w-full" disabled={!valid || busy} onClick={submit}>
         {busy ? 'Einen Moment …' : family ? 'Familie gründen' : create ? 'WG gründen' : 'Beitreten'}
