@@ -239,6 +239,7 @@ export interface Settings {
   householdName?: string
   inviteCode?: string
   memberId?: string
+  family?: boolean // Haushalt ist eine Familie: alles gehört allen, Rezepte bleiben persönlich
   solo?: boolean // privater Haushalt des Kontos (kein WG-Modus): Abgleich zwischen den eigenen Geräten
 }
 

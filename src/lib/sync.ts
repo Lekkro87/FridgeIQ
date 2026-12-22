@@ -1,6 +1,7 @@
 import type { PostgrestError, RealtimeChannel } from '@supabase/supabase-js'
 import { db, getSettings, saveSettings } from '../db/db'
-import type { Item, Member, Recipe, ShoppingEntry } from '../types'
+import type { Item, Member, Recipe, Settings, ShoppingEntry } from '../types'
+import { mixUid } from './familyId'
 import { newId } from './id'
 import { supabase } from './supabase'
 
@@ -19,7 +20,7 @@ type Table = 'items' | 'shopping'
 interface RemoteRow { id: string; data: Record<string, unknown>; deleted: boolean }
 interface HouseholdInfo {
   household_id: string; name: string; invite_code: string; member_id: string
-  solo?: boolean; member_name?: string
+  solo?: boolean; member_name?: string; family?: boolean
 }
 
 const localTable = (t: Table) => db.table<Item | ShoppingEntry, number>(t)
@@ -27,6 +28,8 @@ const localTable = (t: Table) => db.table<Item | ShoppingEntry, number>(t)
 // Eigene Rezepte heißen lokal „eigen-<uuid>“, in Supabase nur „<uuid>“
 export const recipeUid = (id: string) => id.replace(/^eigen-/, '')
 const recipeKey = (uid: string) => `eigen-${uid}`
+// In der Familie bekommt jede Person eigene Server-IDs (siehe familyId.ts). Hin und zurück gleich.
+const serverRecipeId = (uid: string, s: Settings) => (s.family && s.memberId ? mixUid(uid, s.memberId) : uid)
 
 // ---------- Hochladen ----------
 
@@ -90,9 +93,10 @@ async function flushOnce() {
       const locals = await db.recipes.bulkGet(recipeUids.map(recipeKey))
       const rows = recipeUids.map((uid, n) => {
         const local = locals[n]
-        if (!local) return { id: uid, household_id: s.householdId, data: {}, deleted: true }
+        const id = serverRecipeId(uid, s)
+        if (!local) return { id, household_id: s.householdId, data: {}, deleted: true }
         const { id: _key, ...data } = local
-        return { id: uid, household_id: s.householdId, data, deleted: false }
+        return { id, household_id: s.householdId, data, deleted: false }
       })
       // Eine Rezept-ID gilt pro WG (Schlüssel aus WG + ID)
       const { error } = await supabase.from('recipes').upsert(rows, { onConflict: 'household_id,id' })
@@ -160,7 +164,9 @@ async function applyRows(table: Table, rows: RemoteRow[], complete: boolean) {
 const safeImage = (u: unknown) => (typeof u === 'string' && /^https:\/\//i.test(u) ? u : undefined)
 
 /** Wie applyRows, für eigene Rezepte (lokaler Schlüssel „eigen-<uuid>“) */
-async function applyRecipes(rows: RemoteRow[], complete: boolean) {
+async function applyRecipes(remote: RemoteRow[], complete: boolean) {
+  const s = await getSettings()
+  const rows = remote.map((r) => ({ ...r, id: serverRecipeId(r.id, s) }))
   const pending = new Set((await db.outbox.toArray()).filter((o) => o.table === 'recipes').map((o) => o.uid))
   await db.transaction('rw', db.recipes, async () => {
     const seen = new Set<string>()
@@ -324,6 +330,8 @@ export const CODE_LENGTH = 12
 
 function friendly(e: PostgrestError): string {
   if (e.message.includes('Zu viele Versuche')) return 'Zu viele falsche Codes. Bitte in einer Stunde nochmal versuchen.'
+  if (e.message.includes('Familie ist voll')) return 'Diese Familie ist schon voll (höchstens 6 Personen).'
+  if (e.code === 'PGRST202') return 'Die Familie ist noch nicht eingerichtet.'
   if (!e.code) return 'Keine Verbindung. Bist du online?'
   return 'Das hat nicht geklappt. Bitte später nochmal versuchen.'
 }
@@ -335,12 +343,22 @@ export async function createHousehold(name: string, memberName: string) {
   await connect(data as HouseholdInfo, memberName)
 }
 
+export async function createFamily(name: string, memberName: string) {
+  await ensureSession()
+  const { data, error } = await supabase!.rpc('create_family', { p_name: name, p_member_name: memberName })
+  if (error) throw new Error(friendly(error))
+  await connect(data as HouseholdInfo, memberName)
+}
+
+/** true = es war der Code einer Familie */
 export async function joinHousehold(code: string, memberName: string) {
   await ensureSession()
   const { data, error } = await supabase!.rpc('join_household', { p_code: normalizeCode(code), p_member_name: memberName })
   if (error) throw new Error(friendly(error))
   if (!data) throw new Error('Diesen Einladungscode gibt es nicht.')
-  await connect(data as HouseholdInfo, memberName)
+  const info = data as HouseholdInfo
+  await connect(info, memberName)
+  return !!info.family
 }
 
 /**
@@ -362,7 +380,7 @@ function syncAccountHousehold(): Promise<boolean> {
       }
       const info = data as HouseholdInfo
       if (info.household_id === s.householdId) {
-        if (!!info.solo !== !!s.solo) await saveSettings({ solo: !!info.solo })
+        if (!!info.solo !== !!s.solo || !!info.family !== !!s.family) await saveSettings({ solo: !!info.solo, family: !!info.family })
         return false
       }
       // War dieses Gerät im privaten Haushalt, steht alles schon im neuen (das andere Gerät hat es
@@ -380,9 +398,9 @@ function syncAccountHousehold(): Promise<boolean> {
 }
 
 /** Alles Abgeglichene lokal entfernen (Vorrat, Liste, eigene Rezepte, Warteschlange) */
-async function clearSynced() {
+async function clearSynced({ keepRecipes = false } = {}) {
   await db.transaction('rw', [db.items, db.shopping, db.recipes, db.outbox, db.members], async () => {
-    await Promise.all([db.items.clear(), db.shopping.clear(), db.recipes.clear(), db.outbox.clear(), db.members.clear()])
+    await Promise.all([db.items.clear(), db.shopping.clear(), keepRecipes ? null : db.recipes.clear(), db.outbox.clear(), db.members.clear()])
   })
 }
 
@@ -390,7 +408,7 @@ async function clearSynced() {
 export async function resetForOtherAccount() {
   stopSync()
   await clearSynced()
-  await saveSettings({ householdId: undefined, householdName: undefined, inviteCode: undefined, memberId: undefined, solo: false })
+  await saveSettings({ householdId: undefined, householdName: undefined, inviteCode: undefined, memberId: undefined, solo: false, family: false })
 }
 
 /**
@@ -403,7 +421,8 @@ async function connect(info: HouseholdInfo, memberName: string, replace = false)
   const solo = !!info.solo
 
   if (replace && !sameHousehold) {
-    await clearSynced()
+    // In die Familie: eigene Rezepte sind persönlich, die auf diesem Gerät bleiben
+    await clearSynced({ keepRecipes: !!info.family })
   } else {
     if (before.householdId && !sameHousehold) await disconnectLocal()
     if (!sameHousehold) {
@@ -413,7 +432,7 @@ async function connect(info: HouseholdInfo, memberName: string, replace = false)
         await db.outbox.clear()
         await db.items.toCollection().modify((i) => {
           i.uid = newId()
-          if (!solo && i.ownerId === undefined) i.ownerId = info.member_id
+          if (!solo && !info.family && i.ownerId === undefined) i.ownerId = info.member_id
         })
         await db.shopping.toCollection().modify((e) => { e.uid = newId() })
         // Deine eigenen Rezepte teilst du mit der WG
@@ -432,8 +451,8 @@ async function connect(info: HouseholdInfo, memberName: string, replace = false)
   await saveSettings({
     householdId: info.household_id, householdName: info.name, inviteCode: info.invite_code,
     // Im privaten Haushalt keine Mitglieder-Rolle: kein Besitzer pro Produkt, Name bleibt dein Profilname
-    memberId: solo ? undefined : info.member_id, solo,
-    ...(solo ? {} : { name: memberName, household: 'wg' as const }),
+    memberId: solo ? undefined : info.member_id, solo, family: !!info.family,
+    ...(solo ? {} : { name: memberName, household: info.family ? 'familie' as const : 'wg' as const }),
   })
   await startSync()
   await pull(true)
@@ -457,7 +476,7 @@ async function disconnectLocal() {
     await db.recipes.filter((r) => !!r.createdBy && r.createdBy !== s.memberId).delete()
     await db.recipes.toCollection().modify((r) => { delete r.createdBy })
   })
-  await saveSettings({ householdId: undefined, householdName: undefined, inviteCode: undefined, memberId: undefined, solo: false })
+  await saveSettings({ householdId: undefined, householdName: undefined, inviteCode: undefined, memberId: undefined, solo: false, family: false })
 }
 
 /** adopt = false: danach keinen neuen privaten Haushalt anlegen (beim Löschen aller Daten) */

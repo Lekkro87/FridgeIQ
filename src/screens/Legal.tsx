@@ -75,7 +75,7 @@ export function Datenschutz() {
       <p>Für dein Kalorienziel fragen wir Geschlecht, Alter, Größe, Gewicht, Bewegung und Ziel ab. Das sind Gesundheitsdaten. Wir verarbeiten sie nur mit deiner ausdrücklichen Einwilligung (Art. 9 Abs. 2 lit. a DSGVO). Sie werden mit deinem Konto bei Supabase gespeichert, damit sie auf mehreren Geräten da sind. Du kannst die Einwilligung jederzeit widerrufen, indem du das Ernährungsziel entfernst oder dein Konto löschst. Das Kalorienziel ist ein Richtwert und keine medizinische Beratung.</p>
 
       <h2>Vorrat, Liste und WG</h2>
-      <p>Mit Konto werden Vorrat, Einkaufsliste und eigene Rezepte bei Supabase gespeichert, damit sie auf deinen Geräten gleich sind. In einer WG sehen alle Mitglieder dieselben Daten und deinen Namen als Mitglied.</p>
+      <p>Mit Konto werden Vorrat, Einkaufsliste und eigene Rezepte bei Supabase gespeichert, damit sie auf deinen Geräten gleich sind. In einer WG oder Familie sehen alle Mitglieder dieselben Daten und deinen Namen als Mitglied.</p>
 
       <h2>Community</h2>
       <p>Benutzername, Profilbild, Beiträge (Videos, Fotos, Texte, Rezepte), Likes und Kommentare sind für andere sichtbar. Beiträge können ohne Anmeldung über einen geteilten Link angesehen werden. Du kannst Beiträge jederzeit löschen. Mit dem Löschen des Kontos verschwinden auch Profil, Beiträge, Likes und Kommentare. Gemeldete Beiträge prüfe ich von Hand.</p>

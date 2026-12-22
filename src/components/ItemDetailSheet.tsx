@@ -139,7 +139,8 @@ export function ItemDetailSheet({ item, onClose }: { item: Item | null; onClose:
 /** WG: Auswahl, wem das Produkt gehört (ohne WG unsichtbar) */
 export function OwnerField({ value, onChange }: { value: string | null | undefined; onChange: (o: string | null) => void }) {
   const members = useMembers()
-  if (!members.length) return null
+  const family = useSettings()?.family
+  if (!members.length || family) return null
   return (
     <Field label="Gehört">
       <select value={value ?? ''} onChange={(e) => onChange(e.target.value || null)}

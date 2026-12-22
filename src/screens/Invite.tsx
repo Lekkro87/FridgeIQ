@@ -4,6 +4,7 @@ import { useNavigate, useParams } from 'react-router'
 import { isStandalone } from '../components/InstallHint'
 import { JoinSheet } from '../components/WgSection'
 import { Button } from '../components/ui'
+import { isShared } from '../db/db'
 import { useSettings } from '../lib/hooks'
 import { supabase } from '../lib/supabase'
 import { formatCode, normalizeCode } from '../lib/sync'
@@ -25,12 +26,12 @@ export default function Invite() {
         <Users size={38} strokeWidth={2} />
       </span>
       <h1 className="mt-5 text-[28px] font-bold tracking-tight">
-        {already ? 'Du bist schon in dieser WG' : 'Einladung in eine WG'}
+        {already ? `Du bist schon in dieser ${settings.family ? 'Familie' : 'WG'}` : 'Deine Einladung'}
       </h1>
       <p className="mt-2 text-[17px] text-muted">
         {already
-          ? 'Vorrat, Einkaufsliste und Rezepte teilst du bereits mit deinen Mitbewohnern.'
-          : 'Ihr teilt euch Vorrat, Einkaufsliste und eigene Rezepte. Bei jedem Produkt steht, wem es gehört.'}
+          ? 'Vorrat und Einkaufsliste teilst du bereits.'
+          : 'Ihr teilt euch Vorrat und Einkaufsliste, in einer WG auch eigene Rezepte.'}
       </p>
       <p className="mt-4 rounded-[10px] bg-card px-4 py-2 font-mono text-[20px] tracking-[0.1em]">{formatCode(code)}</p>
 
@@ -43,14 +44,14 @@ export default function Invite() {
 
       <div className="mt-8 w-full max-w-xs space-y-2.5">
         {!supabase ? (
-          <p className="text-[15px] text-red">Der WG-Modus ist in dieser Version noch nicht eingerichtet.</p>
+          <p className="text-[15px] text-red">Gemeinsames Nutzen ist in dieser Version noch nicht eingerichtet.</p>
         ) : already ? (
           <Button className="w-full" onClick={() => navigate('/kuehlschrank')}>Zum Vorrat</Button>
         ) : (
           <>
             <Button className="w-full" onClick={() => setOpen(true)}>Beitreten</Button>
-            {settings.householdId && (
-              <p className="text-[13px] text-muted">Du bist gerade in der WG „{settings.householdName}“. Beim Beitreten verlässt du sie.</p>
+            {isShared(settings) && (
+              <p className="text-[13px] text-muted">Du bist gerade in {settings.family ? 'der Familie' : 'der WG'} „{settings.householdName}“. Beim Beitreten verlässt du sie.</p>
             )}
           </>
         )}

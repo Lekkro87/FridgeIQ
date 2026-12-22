@@ -70,7 +70,7 @@ export function AddItemSheet({ draft, onClose, onSaved }: {
     setLocation(draft.location ?? cat.location)
     setPrice(cat.price.toFixed(2).replace('.', ','))
     // In der WG gehört Neues erstmal dir
-    getSettings().then((s) => setOwner(s.memberId ?? null))
+    getSettings().then((s) => setOwner(s.family ? null : s.memberId ?? null))
   }, [draft])
 
   if (!draft) return null

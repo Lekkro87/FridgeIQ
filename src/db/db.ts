@@ -63,8 +63,10 @@ export const DEFAULT_SETTINGS: Settings = {
   onboardingDone: false,
 }
 
-/** In einer echten WG (nicht nur im privaten Konto-Haushalt)? */
-export const isInWg = (s?: Pick<Settings, 'householdId' | 'solo'>) => !!s?.householdId && !s.solo
+/** Teilt man mit anderen (Familie oder WG), nicht nur mit den eigenen Geräten? */
+export const isShared = (s?: Pick<Settings, 'householdId' | 'solo'>) => !!s?.householdId && !s.solo
+/** In einer WG? Nur dort gibt es Besitzer pro Produkt und geteilte Rezepte. */
+export const isInWg = (s?: Pick<Settings, 'householdId' | 'solo' | 'family'>) => isShared(s) && !s?.family
 
 export async function getSettings(): Promise<Settings> {
   return (await db.settings.get('app')) ?? DEFAULT_SETTINGS

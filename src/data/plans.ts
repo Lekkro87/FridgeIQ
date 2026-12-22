@@ -34,6 +34,7 @@ export const PLANS: Record<Plan, PlanInfo> = {
       'Digitale Lebensmittelliste',
       'Kalorienziel passend zu dir',
       'Kalorientracker: Tagebuch, was du gegessen hast',
+      'Familie: bis zu 6 Personen teilen Vorrat und Einkaufsliste',
     ],
   },
   premium: {
@@ -45,6 +46,7 @@ export const PLANS: Record<Plan, PlanInfo> = {
     features: [
       'Alle Funktionen von Basis',
       'Alle 100 Rezepte',
+      'WG gründen: mit „Wem gehört das?“ und gemeinsamen eigenen Rezepten',
       'Konservierungstipps für Lebensmittel',
       'Aufbewahrungstipps für Lebensmittel',
       'Einkaufsrechnung fotografieren: gekaufte Lebensmittel landen nach dem Prüfen im Vorrat',
@@ -98,6 +100,9 @@ export function recipeAllowed(recipe: Recipe, plan: Plan | undefined): boolean {
   if (plan !== 'basis' || recipe.own) return true
   return (RECIPE_INDEX.get(recipe.id) ?? Infinity) < BASIS_RECIPE_LIMIT
 }
+
+/** Eine WG gründen geht nur mit Premium (oder ohne gewähltes Abo). Beitreten geht immer. */
+export const wgAllowed = (plan: Plan | undefined) => plan !== 'basis'
 
 /** Tipps zum Lagern und Haltbarmachen gibt es nur in Premium (oder ohne gewähltes Abo) */
 export const tipsAllowed = (plan: Plan | undefined) => plan !== 'basis'

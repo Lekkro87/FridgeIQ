@@ -86,6 +86,12 @@ Zielgruppe: junge Erwachsene, Familien, Studierende/WGs. Personas: Marlene Fink 
 - Abgleich: lokal speichern → `outbox` → hochladen; holen beim Start, beim Zurückkehren in die App und live (Realtime). Noch nicht hochgeladene eigene Änderungen gewinnen.
 - iPhone: Safari und die installierte App speichern getrennt, deshalb Code auch zum Eintippen (Einstellungen → „Einladungscode eingeben“).
 
+## Familie (Basis-Abo, braucht `supabase/familie.sql` einmal im SQL Editor)
+- Haushalt mit `households.family = true`, gleicher Abgleich wie die WG; `settings.family`. Höchstens 6 Personen (Server, `join_household`). `isShared` = Familie oder WG, `isInWg` = nur WG.
+- Kein Besitzer pro Produkt, kein Filter „Meins“. Eigene Rezepte bleiben persönlich (RLS nach `updated_by`), werden aber auf die eigenen Geräte abgeglichen; Server-ID = `mixUid` (`lib/familyId.ts`, Test `node scripts/test-family.ts`).
+- WG gründen nur Premium bzw. ohne Abo (`wgAllowed`, nur in der App); bestehende WGs und Beitreten bleiben frei.
+- Nach erneutem Ausführen von `mehrere-geraete.sql` oder `wg-rezepte.sql` auch `familie.sql` neu ausführen.
+
 ## Mehrere Geräte (Konto)
 - Jedes Konto bekommt auf dem Server einen privaten Ein-Personen-Haushalt (`households.solo = true`, Name „Mein Vorrat“) und nutzt denselben Abgleich wie eine WG (`sync.ts`). Einrichtung: `supabase/mehrere-geraete.sql` im SQL Editor (nach wg-setup/wg-rezepte). Ohne das SQL läuft die App wie vorher (nur lokal).
 - RPC `ensure_household(p_member_name)`: gibt den Haushalt des Kontos zurück oder legt den privaten an. `join_household` nimmt keine privaten Haushalte (nur `not solo`).

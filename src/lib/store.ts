@@ -29,8 +29,8 @@ export async function queueAll() {
 
 export async function insertItems(items: Omit<Item, 'id'>[]) {
   const s = await getSettings()
-  // In der WG gehört Neues standardmäßig dir
-  const rows = items.map((i) => ({ ...i, uid: i.uid ?? newId(), ownerId: i.ownerId !== undefined ? i.ownerId : s.memberId }))
+  // In der WG gehört Neues standardmäßig dir, in der Familie gibt es keinen Besitzer
+  const rows = items.map((i) => ({ ...i, uid: i.uid ?? newId(), ownerId: i.ownerId !== undefined ? i.ownerId : s.family ? undefined : s.memberId }))
   await db.items.bulkAdd(rows)
   await queue('items', rows.map((r) => r.uid))
 }
