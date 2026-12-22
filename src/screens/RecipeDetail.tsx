@@ -16,6 +16,9 @@ import { expiryText } from '../lib/expiry'
 import { useActiveItems, useMembers, useSettings } from '../lib/hooks'
 import { fitsGoal, formatNumber, hasKcalGoal } from '../lib/nutritionGoal'
 import { takeFromStock } from '../lib/items'
+import { isRescued, POINTS_PER_RESCUE } from '../lib/savings'
+import { useAnimations } from '../animations/AnimationLayer'
+import { noteOwnRescue } from '../animations/useLevelCelebration'
 import { planStock } from '../lib/pantryDiary'
 import { cookUses, type CookUse } from '../lib/recipeStock'
 import { addDiaryEntry, deleteRecipe, insertShopping } from '../lib/store'
@@ -30,6 +33,7 @@ export default function RecipeDetail() {
   const planMeal = (['fruehstueck', 'mittag', 'abend'] as const).find((x) => x === params.get('mahlzeit'))
   const planDay = /^\d{4}-\d{2}-\d{2}$/.test(params.get('tag') ?? '') ? params.get('tag')! : undefined
   const toast = useToast()
+  const { showPoints } = useAnimations()
   const items = useActiveItems() ?? []
   const settings = useSettings()
   const members = useMembers()
@@ -117,7 +121,14 @@ export default function RecipeDetail() {
   const confirmCooked = async () => {
     let closed = 0
     const chosen = uses.filter((u) => u.on)
-    for (const u of chosen) if (await takeFromStock(u.item.id!, u.take)) closed++
+    let rescued = 0
+    if (chosen.some((u) => u.item.expiryDate >= todayISO())) noteOwnRescue()
+    for (const u of chosen) {
+      if (!(await takeFromStock(u.item.id!, u.take))) continue
+      closed++
+      const item = await db.items.get(u.item.id!)
+      if (item && isRescued(item)) rescued++
+    }
     // Nur vom Wochenplan aus und nur mit bekannten Nährwerten: Portionen ins Tagebuch
     let logged = false
     if (planMeal && planDay && recipe.kcal > 0 && eaten > 0) {
@@ -141,6 +152,7 @@ export default function RecipeDetail() {
       : closed ? `Gekocht! ${plural(closed, 'Produkt', 'Produkte')} aufgebraucht`
       : chosen.length ? 'Gekocht! Vorrat angepasst' : 'Guten Appetit!')
     navigate('/')
+    showPoints(rescued * POINTS_PER_RESCUE)
   }
 
   return (

@@ -54,7 +54,7 @@ export function PageTransition({ children }: { children: ReactNode }) {
       const tc = e.touches[0]
       const el = e.target as Element
       const edge = tc.clientX < 24                                   // ganz am Rand gewinnt immer
-      if (!edge && (ownsHorizontal(el) || el.closest('.group\\/swipe'))) { t = null; return }
+      if (!edge && (ownsHorizontal(el) || el.closest('[data-swipe-row]'))) { t = null; return }
       stop.current()
       t = { x0: tc.clientX, y0: tc.clientY, mode: 'wait', samples: [{ t: e.timeStamp, x: tc.clientX }] }
     }

@@ -3,6 +3,7 @@ import { CameraOff } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 // Die Scanner-Engine (WebAssembly) liefern wir selbst aus → funktioniert auch offline.
 import wasmUrl from 'zxing-wasm/reader/zxing_reader.wasm?url'
+import { ScanFrame } from '../animations/ScanFrame'
 
 setZXingModuleOverrides({
   locateFile: (path: string, prefix: string) => (path.endsWith('.wasm') ? wasmUrl : prefix + path),
@@ -31,6 +32,7 @@ export function Scanner({ active, onDetected, hint }: { active: boolean; onDetec
   const videoRef = useRef<HTMLVideoElement>(null)
   const [error, setError] = useState<string>()
   const [mirrored, setMirrored] = useState(false)
+  const [hit, setHit] = useState(false) // Barcode erkannt: Rahmen leuchtet kurz
   const callback = useRef(onDetected)
   callback.current = onDetected
 
@@ -39,6 +41,7 @@ export function Scanner({ active, onDetected, hint }: { active: boolean; onDetec
     let stream: MediaStream | undefined
     let timer: number | undefined
     let stopped = false
+    setHit(false)
 
     async function start() {
       setError(undefined)
@@ -77,7 +80,12 @@ export function Scanner({ active, onDetected, hint }: { active: boolean; onDetec
           const codes = await detector.detect(video)
           if (codes.length && !stopped) {
             navigator.vibrate?.(60)
-            callback.current(codes[0].rawValue)
+            setHit(true)
+            // Kurz warten, damit man das Aufleuchten sieht; danach wieder normal (ungültiger Code)
+            timer = window.setTimeout(() => {
+              callback.current(codes[0].rawValue)
+              timer = window.setTimeout(() => setHit(false), 700)
+            }, 350)
             return
           }
         } catch {
@@ -110,14 +118,7 @@ export function Scanner({ active, onDetected, hint }: { active: boolean; onDetec
           </div>
         </div>
       ) : (
-        // Scan-Rahmen mit Ecken
-        <div className="pointer-events-none absolute inset-[16%_11%]">
-          {['left-0 top-0 border-l-[3px] border-t-[3px] rounded-tl-[18px]', 'right-0 top-0 border-r-[3px] border-t-[3px] rounded-tr-[18px]',
-            'left-0 bottom-0 border-l-[3px] border-b-[3px] rounded-bl-[18px]', 'right-0 bottom-0 border-r-[3px] border-b-[3px] rounded-br-[18px]'].map((c) => (
-            <span key={c} className={`absolute h-10 w-10 border-white ${c}`} />
-          ))}
-          {active && <span className="scan-line absolute inset-x-5 h-[2px] rounded-full bg-white/80 shadow-[0_0_12px_1px_rgb(255_255_255/0.6)]" />}
-        </div>
+        <ScanFrame scanning={active} hit={hit} />
       )}
       {hint && !error && (
         <div className="absolute inset-x-0 bottom-4 flex justify-center">

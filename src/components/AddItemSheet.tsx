@@ -1,5 +1,6 @@
 import { Info } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useAnimations } from '../animations/AnimationLayer'
 import { CATEGORIES, CATEGORY_KEYS, LOCATIONS } from '../data/categories'
 import { db, getSettings, isInWg } from '../db/db'
 import { addDays, addMonths, daysUntil, formatDate, plural, todayISO } from '../lib/date'
@@ -49,6 +50,8 @@ export function AddItemSheet({ draft, onClose, onSaved }: {
   // null = Vorschlag (lange Haltbares zusammenrechnen, Frisches als neue Zeile)
   const [mergeChoice, setMergeChoice] = useState<boolean | null>(null)
   const stock = useActiveItems() ?? []
+  const { flyToPantry } = useAnimations()
+  const picture = useRef<HTMLDivElement>(null)
 
   // Beim Öffnen mit den Vorschlägen füllen
   useEffect(() => {
@@ -108,6 +111,7 @@ export function AddItemSheet({ draft, onClose, onSaved }: {
 
   const save = async () => {
     if (!name.trim()) return
+    const from = picture.current?.getBoundingClientRect() // vor dem Schließen merken
     const emoji = draft.category === category ? draft.emoji : CATEGORIES[category].emoji
     const item = {
       name: name.trim(), emoji, category, quantity, unit, location, expiryDate: expiry,
@@ -121,6 +125,7 @@ export function AddItemSheet({ draft, onClose, onSaved }: {
       await db.products.put({ barcode: draft.barcode, name: item.name, category })
     }
     onSaved(item)
+    flyToPantry({ from, emoji: item.emoji, imageUrl: item.imageUrl })
   }
 
   const suggestedDays = draft.days ?? CATEGORIES[category].days
@@ -145,7 +150,7 @@ export function AddItemSheet({ draft, onClose, onSaved }: {
 
       {/* Produkt */}
       <div className="flex items-center gap-4 px-1 pb-4">
-        <FoodIcon emoji={draft.emoji} imageUrl={draft.imageUrl} size={64} />
+        <div ref={picture}><FoodIcon emoji={draft.emoji} imageUrl={draft.imageUrl} size={64} /></div>
         <div className="min-w-0 flex-1">
           <input className="w-full rounded-lg bg-transparent text-[24px] font-bold leading-tight tracking-tight outline-none placeholder:text-faint focus:bg-card"
             placeholder="Produktname" value={name} onChange={(e) => setName(e.target.value)} autoFocus={draft.notFound || !draft.name} />

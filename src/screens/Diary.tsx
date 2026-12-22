@@ -2,9 +2,10 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
+import { CollapseRow, useCollapsingRows } from '../animations/CollapseList'
 import { DaySummary } from '../components/CalorieSummary'
 import { FoodLogSheet } from '../components/FoodLogSheet'
-import { FoodIcon, Group, PageHeader, Row } from '../components/ui'
+import { EmptyState, FoodIcon, Group, PageHeader, Row } from '../components/ui'
 import { db } from '../db/db'
 import { addDays, formatShort, todayISO } from '../lib/date'
 import { MEALS, macroGoals, mealForTime, sumEntries } from '../lib/diary'
@@ -30,14 +31,18 @@ export default function Diary() {
   const today = todayISO()
   const raw = params.get('tag')
   const date = raw && /^\d{4}-\d{2}-\d{2}$/.test(raw) && raw <= today ? raw : today
-  const entries = useLiveQuery(() => db.diary.where('date').equals(date).sortBy('createdAt'), [date]) ?? []
+  // Beim Blättern liefert die Abfrage kurz noch den alten Tag, darum das Datum mitgeben
+  const result = useLiveQuery(async () => ({ date, list: await db.diary.where('date').equals(date).sortBy('createdAt') }), [date])
+  const loaded = result?.date === date ? result.list : undefined
+  const entries = loaded ?? []
+  const rows = useCollapsingRows(loaded, (e) => String(e.id), date)
   // Verlauf: Summen der letzten Tage mit Einträgen
   const history = useLiveQuery(async () => {
     const list = await db.diary.where('date').between(addDays(today, -HISTORY_DAYS), today, true, true).toArray()
     const byDay = new Map<string, DiaryEntry[]>()
     for (const e of list) byDay.set(e.date, [...(byDay.get(e.date) ?? []), e])
     return [...byDay.entries()].sort((a, b) => b[0].localeCompare(a[0])).map(([day, es]) => ({ day, ...sumEntries(es) }))
-  }, [today]) ?? []
+  }, [today])
 
   const profile = settings?.profile
   const goal = hasKcalGoal(profile) ? profile.kcalGoal : undefined
@@ -72,7 +77,7 @@ export default function Diary() {
             className="grid h-11 w-11 place-items-center rounded-full bg-card active:bg-fill disabled:opacity-30"><ChevronRight size={22} /></button>
         </div>
 
-        <DaySummary totals={totals} goal={goal} macros={macros} label={`${dayLabel(date)} gegessen`} />
+        <DaySummary id={`${settings?.accountUserId ?? 'lokal'}:${date}`} loading={!loaded} totals={totals} goal={goal} macros={macros} label={`${dayLabel(date)} gegessen`} />
 
         {/* Mahlzeiten */}
         {MEALS.map((m) => {
@@ -85,12 +90,14 @@ export default function Diary() {
                 <span className="text-[15px] tabular-nums text-muted">{list.length ? `${formatNumber(kcal)} kcal` : ''}</span>
               </div>
               <Group>
-                {list.map((e) => (
-                  <Row key={e.id} onClick={() => setSheet({ meal: e.meal, entry: e })}
+                {rows.filter((r) => r.item.meal === m.key).map(({ key, item: e, state }) => (
+                  <CollapseRow key={key} state={state}>
+                  <Row onClick={() => setSheet({ meal: e.meal, entry: e })}
                     leading={<FoodIcon emoji={e.emoji} size={34} />}
                     title={e.name}
                     subtitle={`${amountText(e)} · E ${formatNumber(Math.round(e.protein))} g · K ${formatNumber(Math.round(e.carbs))} g · F ${formatNumber(Math.round(e.fat))} g`}
                     trailing={<span className="text-[15px] tabular-nums text-muted">{formatNumber(e.kcal)} kcal</span>} />
+                  </CollapseRow>
                 ))}
                 <Row onClick={() => setSheet({ meal: m.key })}
                   leading={<span className="grid w-[34px] place-items-center text-brand"><Plus size={22} /></span>}
@@ -103,8 +110,10 @@ export default function Diary() {
         {/* Verlauf der letzten Tage */}
         <section>
           <h2 className="mb-1.5 px-1 text-[22px] font-bold tracking-tight">Verlauf</h2>
-          {history.length === 0 ? (
-            <Group className="px-4 py-4 text-[15px] text-muted">Noch keine Einträge. Sobald du etwas einträgst, siehst du hier deine Tage.</Group>
+          {!history ? null : history.length === 0 ? (
+            <div className="-mx-4">
+              <EmptyState animated emoji="🍽️" title="Noch keine Einträge" text="Sobald du etwas einträgst, siehst du hier deine Tage." />
+            </div>
           ) : (
             <Group>
               {history.map((h) => (

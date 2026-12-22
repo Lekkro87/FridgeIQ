@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Route, Routes, useLocation, useNavigate } from 'react-router'
 import { communityEnabled } from './lib/community'
+import { AnimationLayer } from './animations/AnimationLayer'
 import { BottomNav } from './components/BottomNav'
+import { LevelWatcher } from './components/LevelWatcher'
 import { InstallHint } from './components/InstallHint'
 import { PageTransition } from './components/PageTransition'
 import { LogoSplash } from './components/LogoSplash'
@@ -120,6 +122,8 @@ function AppContent() {
 
   return (
     <ToastProvider>
+      <AnimationLayer>
+      <LevelWatcher />
       <ScrollToTop />
       <main className="mx-auto min-h-dvh max-w-lg pb-28">
         <PageTransition><Routes>
@@ -162,6 +166,7 @@ function AppContent() {
       <BottomNav />
       {/* Nicht über den Rundgang legen */}
       {pathname !== '/rundgang' && <InstallHint />}
+      </AnimationLayer>
     </ToastProvider>
   )
 }

@@ -185,8 +185,10 @@ export default function Home() {
 function TodayCalories() {
   const navigate = useNavigate()
   const settings = useSettings()
-  const entries = useLiveQuery(() => db.diary.where('date').equals(todayISO()).toArray(), []) ?? []
+  const loaded = useLiveQuery(() => db.diary.where('date').equals(todayISO()).toArray(), [])
+  const entries = loaded ?? []
   const totals = sumEntries(entries)
+  const ringId = `${settings?.accountUserId ?? 'lokal'}:${todayISO()}`
   const profile = settings?.profile
   if (!hasKcalGoal(profile)) {
     return (
@@ -201,12 +203,12 @@ function TodayCalories() {
   return (
     <LinkCard icon={NotebookPen} title="Heute gegessen" onClick={() => navigate('/tagebuch')}>
       <div className="flex items-center gap-4">
-        <CalorieRing eaten={totals.kcal} goal={profile.kcalGoal} size={116} />
+        <CalorieRing id={ringId} eaten={loaded && totals.kcal} goal={profile.kcalGoal} size={116} />
         <div className="min-w-0 flex-1 space-y-2">
           <p className="text-[15px] text-muted">{formatNumber(totals.kcal)} von {formatNumber(profile.kcalGoal)} kcal</p>
-          <MacroBar label="Eiweiß" value={totals.protein} goal={macros.protein} color="bg-protein" />
-          <MacroBar label="Kohlenh." value={totals.carbs} goal={macros.carbs} color="bg-carbs" />
-          <MacroBar label="Fett" value={totals.fat} goal={macros.fat} color="bg-fat" />
+          <MacroBar id={ringId} label="Eiweiß" value={loaded && totals.protein} goal={macros.protein} color="bg-protein" />
+          <MacroBar id={ringId} label="Kohlenh." value={loaded && totals.carbs} goal={macros.carbs} color="bg-carbs" />
+          <MacroBar id={ringId} label="Fett" value={loaded && totals.fat} goal={macros.fat} color="bg-fat" />
         </div>
       </div>
     </LinkCard>

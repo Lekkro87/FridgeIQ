@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
+import { CollapseRow, CollapseSection, sectionState, useCollapsingRows } from '../animations/CollapseList'
 import { ItemDetailSheet } from '../components/ItemDetailSheet'
 import { ItemRow } from '../components/ItemRow'
 import { Check, Plus, ShoppingBasket, Trash2 } from 'lucide-react'
@@ -8,7 +9,8 @@ import { LOCATIONS } from '../data/categories'
 import { daysUntil, plural } from '../lib/date'
 import { ampel, type Ampel } from '../lib/expiry'
 import { isInWg } from '../db/db'
-import { markConsumed, markDiscarded, undoClose } from '../lib/items'
+import { markDiscarded, undoClose } from '../lib/items'
+import { useConsume } from '../lib/useRescue'
 import { ownerName, useActiveItems, useMembers, useSettings } from '../lib/hooks'
 import type { Location } from '../types'
 
@@ -33,15 +35,19 @@ export default function Fridge() {
   const [whose, setWhose] = useState<'alle' | 'meins' | 'gemeinsam'>('alle')
   const [query, setQuery] = useState('')
   const [selectedId, setSelectedId] = useState<number>()
+  const consume = useConsume()
 
-  if (!items) return null
-  const selected = items.find((i) => i.id === selectedId) ?? null
   const q = query.trim().toLowerCase()
   const inWg = isInWg(settings)
-  const visible = items.filter(
+  const visible = items?.filter(
     (i) => (filter === 'alle' || i.location === filter) && (!q || i.name.toLowerCase().includes(q))
       && (!inWg || whose === 'alle' || (whose === 'meins' ? i.ownerId === settings?.memberId : i.ownerId === null)),
   )
+  // Entfernte Zeilen bleiben noch kurz da und klappen zu; bei Filter/Suche ohne Bewegung neu
+  const rows = useCollapsingRows(visible, (i) => String(i.id), `${filter}|${whose}|${q}`)
+
+  if (!items) return null
+  const selected = items.find((i) => i.id === selectedId) ?? null
 
   return (
     <div>
@@ -70,11 +76,11 @@ export default function Fridge() {
           options={[{ value: 'alle', label: 'Alle' }, ...(Object.keys(LOCATIONS) as Location[]).map((l) => ({ value: l, label: LOCATIONS[l].short }))]} />
       </div>
 
-      {items.length === 0 ? (
-        <EmptyState emoji="🧊" title="Dein Vorrat ist leer" text="Scanne deinen Einkauf, dann erinnern wir dich rechtzeitig.">
+      {rows.length === 0 && items.length === 0 ? (
+        <EmptyState animated emoji="🧊" title="Dein Vorrat ist leer" text="Scanne deinen Einkauf, dann erinnern wir dich rechtzeitig.">
           <Button onClick={() => navigate('/scan')}>Jetzt scannen</Button>
         </EmptyState>
-      ) : visible.length === 0 ? (
+      ) : rows.length === 0 ? (
         !q && inWg && whose === 'meins' ? (
           <EmptyState emoji="🙋" title="Noch nichts von dir" text="Was du einscannst oder einkaufst, gehört automatisch dir." />
         ) : !q && inWg && whose === 'gemeinsam' ? (
@@ -83,31 +89,36 @@ export default function Fridge() {
           <EmptyState emoji="🔎" title="Nichts gefunden" text="Probier einen anderen Suchbegriff oder Lagerort." />
         )
       ) : (
-        <div className="space-y-8 px-4">
+        <div className="px-4">
           {GROUPS.map((g) => {
-            const list = visible.filter((i) => groupOf(i.expiryDate) === g.key)
+            const list = rows.filter((r) => groupOf(r.item.expiryDate) === g.key)
             if (!list.length) return null
+            const state = sectionState(list)
             return (
-              <section key={g.key}>
+              <CollapseSection key={g.key} state={state}>
+              <section className="pb-8">
                 <h2 className={`mb-2 flex items-baseline justify-between px-1 text-[22px] font-bold tracking-tight ${g.color}`}>
                   {g.title}
-                  <span className="text-[17px] font-semibold text-muted tabular-nums">{list.length}</span>
+                  <span className="text-[17px] font-semibold text-muted tabular-nums">{list.filter((r) => r.state !== 'leave').length}</span>
                 </h2>
                 {g.hint && <p className="mb-1.5 px-1 text-[13px] text-muted">{g.hint}</p>}
                 <Group>
-                  {list.map((i) => (
-                    // Nach rechts wischen = verbraucht, nach links = weggeworfen (beides mit „Rückgängig“)
-                    <SwipeRow key={i.id}
+                  {list.map(({ key, item: i, state: rowState }) => (
+                    <CollapseRow key={key} id={i.id} state={state === 'in' ? rowState : 'in'}>
+                    {/* Nach rechts wischen = verbraucht, nach links = weggeworfen (beides mit „Rückgängig“) */}
+                    <SwipeRow
                       right={{ label: 'Verbraucht', icon: Check, color: 'bg-brand', run: async () => {
-                        await markConsumed(i.id!); toast(`${i.name} verbraucht`, { label: 'Rückgängig', onClick: () => undoClose(i.id!) }) } }}
+                        await consume(i.id!); toast(`${i.name} verbraucht`, { label: 'Rückgängig', onClick: () => undoClose(i.id!) }) } }}
                       left={{ label: 'Weggeworfen', icon: Trash2, color: 'bg-red', run: async () => {
                         await markDiscarded(i.id!); toast(`${i.name} weggeworfen`, { label: 'Rückgängig', onClick: () => undoClose(i.id!) }) } }}>
                       <ItemRow item={i} showLocation={filter === 'alle'} onClick={() => setSelectedId(i.id)}
                         owner={whose === 'alle' ? ownerName(i.ownerId, members) : undefined} />
                     </SwipeRow>
+                    </CollapseRow>
                   ))}
                 </Group>
               </section>
+              </CollapseSection>
             )
           })}
         </div>

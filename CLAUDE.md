@@ -73,6 +73,11 @@ Zielgruppe: junge Erwachsene, Familien, Studierende/WGs. Personas: Marlene Fink 
 - Profil (Name, Antworten, Ernährungsziel samt Körperdaten) liegt lokal in `settings.profile` und im Konto (Tabelle `profiles`, nur die eigene Zeile sichtbar). Nur über `saveProfile` ändern. Beim ersten Anmelden auf einem Gerät wird es geladen (`accountUserId`), gibt es keins, kommen die Startfragen. Vorrat und Liste bleiben auf dem Gerät (bzw. in der WG), Abmelden löscht nichts.
 - Kalorienziel: Mifflin-St-Jeor × Bewegung, abnehmen −500 kcal (nie unter 1.500 m / 1.200 w kcal und nie über dem Bedarf), zunehmen +300 kcal. Abnehmen unter 18 nur mit Hinweis und kleinerem Minus (−300 statt −500 kcal), bei BMI < 18,5 gesperrt. BMI nur als neutrale Info. Tests mit Beispielpersonen (Justus 21 m 180/80 regelmäßig: halten 2.830, abnehmen 2.330).
 
+## Animationen (src/animations)
+- AnimationLayer (liegt in App.tsx im ToastProvider) zeigt Haken, Flug in den Vorrat, „+10 Punkte“, neue Stufe und „Einkauf komplett“ nacheinander. Dazu: CollapseList (Zeilen klappen weg), CheckCircle/StrikeText, CalorieParts (Ring und Balken wachsen), PlusMenu (Menü am Plus-Knopf), ScanFrame, Toast. ui.tsx und CalorieSummary reichen sie weiter. CSS am Ende von index.css (Klassen anim-*), bei „Bewegung reduzieren“ nur Ein-/Ausblenden.
+- Verbraucht immer über useConsume (lib/useRescue.ts), sonst fehlen Punkte und Stufen-Feier. Beim Laden undefined statt 0 bzw. [] an Ring und Listen geben. Federkurve: lib/spring.ts.
+- Test: node scripts/test-animations.ts
+
 ## WG-Vorrat (Supabase)
 - Tabellen `households` (Name, 12-stelliger Einladungscode), `members`, `items`, `shopping` (Produkt als JSON in `data`), `recipes` (eigene Rezepte, Schlüssel `household_id` + `id` = UUID ohne „eigen-“). Jeder sieht nur die eigene WG (RLS über `private.my_household_id()`).
 - Nie echt löschen: `deleted = true`, weil Supabase gefilterte DELETE-Ereignisse nicht live meldet.

@@ -296,3 +296,316 @@ button:not(:disabled):active, a[href]:active, [role="button"]:active {
 @media (prefers-reduced-motion: reduce) {
   .fx, .fx-loop, .fx-float { animation: none !important; }
 }
+
+/*
+ * FridgeIQ-Animationen
+ * Einbau: diese Datei am ENDE von index.css importieren bzw. einfügen.
+ *
+ * Alle Klassen beginnen mit "anim-", damit nichts Vorhandenes überschrieben wird.
+ * Farben kommen nur aus den Farb-Tokens (var(--color-...), var(--fg-...)).
+ *
+ * Wichtig: Die globale Regel "button { transition: transform .12s, opacity .12s }"
+ * steht in FridgeIQ außerhalb der Tailwind-Ebenen und gewinnt deshalb gegen jede
+ * Tailwind-Klasse wie transition-colors. Darum bewegt sich hier nie der Knopf
+ * selbst, sondern immer ein Element darin oder darum herum.
+ */
+
+:root {
+  --anim-ease: cubic-bezier(0.2, 0.9, 0.3, 1); /* dieselbe Kurve wie .animate-sheet */
+}
+
+/* ---------- Überlagerung über der ganzen App ---------- */
+.anim-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 70; /* über Fenstern (50) und Meldungen (60) */
+  overflow: hidden;
+  pointer-events: none; /* blockiert nie das Tippen */
+}
+.anim-at {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+}
+
+/* ---------- 1 Haken ---------- */
+.anim-check {
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+  border-radius: 999px;
+  background: var(--color-brand);
+  color: var(--color-white);
+  box-shadow: var(--shadow-float);
+  animation: anim-check-show var(--show) var(--anim-ease) both;
+}
+.anim-check svg {
+  width: 58%;
+  height: 58%;
+}
+.anim-draw {
+  stroke-dasharray: 1;
+  animation: anim-draw 240ms ease-out 90ms both;
+}
+@keyframes anim-check-show {
+  0% { opacity: 0; transform: scale(0.7); }
+  18% { opacity: 1; transform: scale(1); }
+  80% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.96); }
+}
+@keyframes anim-draw {
+  0% { stroke-dashoffset: 1; opacity: 0; }
+  1% { opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+
+/* ---------- 2 Flug in den Vorrat ----------
+   Außen läuft die Bewegung nach links/rechts, innen die nach unten.
+   Weil beide verschieden beschleunigen, entsteht ein Bogen. */
+.anim-fly {
+  animation: anim-fly-x 450ms cubic-bezier(0.4, 0.1, 0.6, 0.95) both;
+}
+.anim-fly > div {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin: -24px 0 0 -24px;
+  animation:
+    anim-fly-y 450ms cubic-bezier(0.5, -0.3, 0.75, 0.65) both,
+    anim-fly-fade 450ms linear both;
+}
+@keyframes anim-fly-x { to { transform: translateX(var(--dx)); } }
+@keyframes anim-fly-y { to { transform: translateY(var(--dy)) scale(0.4); } }
+@keyframes anim-fly-fade {
+  0%, 82% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ---------- 3 Barcode erkannt ---------- */
+.anim-scan-lime { opacity: 0; }
+.anim-scan[data-hit] { animation: anim-scan-pinch 320ms ease-out; }
+.anim-scan[data-hit] .anim-scan-lime { opacity: 1; animation: anim-fade-in 100ms ease-out both; }
+@keyframes anim-scan-pinch {
+  0%, 100% { transform: scale(1); }
+  45% { transform: scale(0.93); }
+}
+
+/* ---------- 4 Kalorienring und Nährwert-Balken ---------- */
+.anim-ring { transition: stroke-dashoffset 600ms var(--anim-ease), stroke 200ms linear; }
+.anim-bar { transition: transform 600ms var(--anim-ease); }
+
+/* ---------- 5 Zeile klappt weg ----------
+   Die einzige Stelle, an der sich die Höhe bewegt: nur so rücken auch die
+   Karte und alles darunter mit nach. */
+.anim-row { display: grid; grid-template-rows: 1fr; }
+.anim-row > div { min-width: 0; min-height: 0; }
+.anim-row:not([data-state='in']) > div { overflow: hidden; }
+.anim-row[data-state='leave'] { animation: anim-row-out 240ms ease-out both; }
+.anim-row[data-state='enter'] { animation: anim-row-in 240ms ease-out; }
+@keyframes anim-row-out {
+  0% { grid-template-rows: 1fr; opacity: 1; }
+  100% { grid-template-rows: 0fr; opacity: 0; }
+}
+@keyframes anim-row-in {
+  0% { grid-template-rows: 0fr; opacity: 0; }
+  100% { grid-template-rows: 1fr; opacity: 1; }
+}
+
+/* ---------- 6 Einkaufsliste ----------
+   Übergänge statt Animationen: beim Öffnen der Liste bleibt alles ruhig,
+   gezeichnet wird nur, wenn sich wirklich etwas ändert. */
+.anim-circle {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  color: var(--color-white);
+}
+.anim-circle::before,
+.anim-circle::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+}
+.anim-circle::before { border: 1.5px solid var(--color-faint); }
+.anim-circle::after {
+  background: var(--color-brand);
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 120ms ease-out, transform 180ms var(--anim-ease);
+}
+.anim-circle svg { position: relative; z-index: 1; width: 15px; height: 15px; }
+.anim-circle path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition: stroke-dashoffset 120ms ease-out, opacity 60ms linear 60ms;
+}
+.anim-circle[data-checked]::after { opacity: 1; transform: scale(1); }
+.anim-circle[data-checked] path {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition: stroke-dashoffset 200ms ease-out 80ms, opacity 1ms linear 80ms;
+}
+.anim-strike {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+  transition: color 200ms linear;
+}
+.anim-strike::after {
+  content: '';
+  position: absolute;
+  inset: 54% 0 auto;
+  height: 1.5px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 220ms ease-out;
+}
+.anim-strike[data-done] { color: var(--color-muted); }
+.anim-strike[data-done]::after { transform: scaleX(1); }
+
+/* ---------- 7 Plus-Menü ---------- */
+.anim-scrim { animation: anim-fade-in 180ms ease-out both; }
+.anim-menu {
+  transform-origin: 50% calc(100% + 38px); /* Mitte des Plus-Knopfs */
+  animation: anim-fade-in 120ms ease-out both;
+}
+.anim-menu-item {
+  animation: anim-item-in 200ms var(--anim-ease) both;
+  animation-delay: calc(40ms + var(--i) * 35ms);
+}
+.anim-plus { transition: transform 220ms var(--anim-ease); }
+.anim-plus[data-open] { transform: rotate(45deg); }
+.anim-scrim[data-closing] { animation: anim-fade-out 160ms ease-in both; }
+.anim-menu[data-closing] { animation: anim-menu-out 160ms ease-in both; }
+@keyframes anim-item-in { from { opacity: 0; transform: translateY(12px); } }
+@keyframes anim-menu-out { to { opacity: 0; transform: scale(0.6); } }
+
+/* ---------- 8 Meldungen ---------- */
+.anim-toast[data-leaving] {
+  pointer-events: none;
+  animation: anim-toast-out 200ms ease-in both;
+}
+@keyframes anim-toast-out { to { opacity: 0; transform: translateY(6px); } }
+
+/* ---------- 9 bis 11 Besondere Momente ---------- */
+.anim-moment { transform: translate(-50%, -50%); }
+.anim-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  border-radius: 999px;
+  padding: 10px 18px;
+  background: var(--color-brand);
+  color: var(--color-white);
+  box-shadow: var(--shadow-float);
+  font-size: 17px;
+  font-weight: 700;
+}
+.anim-points { animation: anim-points 950ms ease-out both; }
+@keyframes anim-points {
+  0% { opacity: 0; transform: translateY(10px) scale(0.85); }
+  18% { opacity: 1; transform: translateY(0) scale(1); }
+  65% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-46px) scale(1); }
+}
+.anim-spark {
+  position: absolute;
+  z-index: -1; /* hinter der Pille hervor */
+  left: 50%;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px;
+  border-radius: 999px;
+  background: var(--color-lime);
+  animation: anim-spark 700ms ease-out 120ms both;
+}
+.anim-spark:nth-child(even) { background: var(--color-carbs); }
+@keyframes anim-spark {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.3); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1); }
+}
+/* Bewegung unter 1 s, danach steht die Karte kurz still, damit man sie lesen kann. */
+.anim-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 220px;
+  border: 1px solid var(--color-line);
+  border-radius: 24px;
+  padding: 24px 32px;
+  background: var(--color-card);
+  color: var(--color-ink);
+  text-align: center;
+  box-shadow: var(--shadow-float);
+  animation:
+    anim-card-in 320ms var(--anim-ease) both,
+    anim-fade-out 200ms ease-in var(--out) forwards;
+}
+.anim-card-icon { animation: anim-icon-in 420ms var(--anim-ease) 120ms both; }
+@keyframes anim-card-in { from { opacity: 0; transform: translateY(14px) scale(0.92); } }
+@keyframes anim-icon-in { from { opacity: 0; transform: scale(0.5); } }
+
+/* ---------- 12 Leere Seiten ---------- */
+.anim-idle { animation: anim-idle 3.6s ease-in-out infinite; }
+.anim-idle-shadow {
+  width: 54px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--color-ink);
+  opacity: 0.1;
+  animation: anim-idle-shadow 3.6s ease-in-out infinite;
+}
+@keyframes anim-idle { 50% { transform: translateY(-7px) rotate(-2deg); } }
+@keyframes anim-idle-shadow { 50% { opacity: 0.05; transform: scaleX(0.78); } }
+
+@keyframes anim-fade-in { from { opacity: 0; } }
+@keyframes anim-fade-out { to { opacity: 0; } }
+@keyframes anim-fade-in-out {
+  0%, 100% { opacity: 0; }
+  15%, 80% { opacity: 1; }
+}
+
+/* ---------- "Bewegung reduzieren": nur kurz ein- und ausblenden ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .anim-check { animation: anim-fade-in-out var(--show) linear both; }
+  .anim-draw { animation: none; }
+  .anim-scan[data-hit] { animation: none; }
+  .anim-ring,
+  .anim-bar,
+  .anim-circle::after,
+  .anim-circle path,
+  .anim-circle[data-checked] path,
+  .anim-strike::after,
+  .anim-plus { transition: none; }
+  .anim-row[data-state='leave'] { animation: anim-fade-out 120ms linear both; }
+  .anim-row[data-state='enter'] { animation: anim-fade-in 150ms linear; }
+  .anim-menu-item { animation: none; }
+  .anim-menu[data-closing] { animation: anim-fade-out 120ms linear both; }
+  .anim-toast[data-leaving] { animation: anim-fade-out 200ms linear both; }
+  .anim-points { animation: anim-fade-in-out 950ms linear both; }
+  .anim-spark { display: none; }
+  .anim-card {
+    animation:
+      anim-fade-in 200ms linear both,
+      anim-fade-out 200ms linear var(--out) forwards;
+  }
+  .anim-card-icon,
+  .anim-idle,
+  .anim-idle-shadow { animation: none; }
+}

@@ -1,12 +1,19 @@
+import { useLiveQuery } from 'dexie-react-hooks'
 import { Check, Lightbulb, Plus, Refrigerator, Tag, Trash2, X } from 'lucide-react'
 import { useState } from 'react'
+import { useAnimations } from '../animations/AnimationLayer'
+import { StrikeText } from '../animations/CheckCircle'
+import { CollapseRow, CollapseSection, sectionState, useCollapsingRows, useSettledGroup } from '../animations/CollapseList'
+import { ROW_MS } from '../animations/motion'
+import { isShoppingDone } from '../animations/rewards'
+import { db } from '../db/db'
 import { formatQty } from '../components/ItemRow'
 import { Button, CheckCircle, EmptyState, Group, PageHeader, Row, Sheet, SwipeRow, useToast } from '../components/ui'
 import { CATEGORIES, CATEGORY_KEYS, categoryFromTags, LOCATIONS } from '../data/categories'
 import { findFreshFood } from '../data/freshFoods'
 import { addDays, daysUntil, formatShort, plural, todayISO } from '../lib/date'
 import { dealsFor, dealText, type Deal } from '../lib/deals'
-import { useActiveItems, useDeals, useShopping } from '../lib/hooks'
+import { useActiveItems, useDeals } from '../lib/hooks'
 import { addItem, addToExisting } from '../lib/items'
 import { findSame, mergeByDefault } from '../lib/stock'
 import { deleteShopping, insertShopping, updateShopping } from '../lib/store'
@@ -40,7 +47,10 @@ function guess(e: ShoppingEntry) {
 }
 
 export default function Shopping() {
-  const entries = useShopping()
+  // undefined, solange geladen wird (sonst würden die Zeilen beim Öffnen „aufklappen“)
+  const loaded = useLiveQuery(() => db.shopping.toArray(), [])
+  const entries = loaded ?? []
+  const { showShoppingDone } = useAnimations()
   const items = useActiveItems() ?? []
   const toast = useToast()
   const deals = useDeals()
@@ -58,7 +68,11 @@ export default function Shopping() {
     setText('')
   }
 
-  const toggle = (e: ShoppingEntry) => updateShopping(e.id!, { checked: !e.checked })
+  const toggle = async (e: ShoppingEntry) => {
+    await updateShopping(e.id!, { checked: !e.checked })
+    // Letzten Eintrag abgehakt: feiern, sobald die Zeile in „Im Wagen“ angekommen ist
+    if (isShoppingDone(!e.checked, await db.shopping.toArray())) setTimeout(showShoppingDone, 420 + ROW_MS)
+  }
   const remove = async (e: ShoppingEntry) => {
     await deleteShopping([e.id!])
     const { id: _id, ...rest } = e
@@ -66,7 +80,6 @@ export default function Shopping() {
   }
 
   const checked = entries.filter((e) => e.checked)
-  const open = entries.filter((e) => !e.checked)
 
   // „Eingekauft“: Wenn schon etwas abgehakt ist, sind das die gekauften Sachen, sonst alles.
   const openDone = () => {
@@ -92,7 +105,17 @@ export default function Shopping() {
     toast(`${plural(chosen.length, 'Produkt', 'Produkte')} im Vorrat`)
   }
 
-  const groups = CATEGORY_KEYS.map((k) => ({ key: k, entries: open.filter((e) => e.category === k) })).filter((g) => g.entries.length)
+  // Abgehakte Einträge bleiben kurz an ihrem Platz und wandern dann nach „Im Wagen“
+  const keyOf = (e: ShoppingEntry) => String(e.id)
+  const settled = useSettledGroup(entries, keyOf, (e) => e.checked)
+  const openRows = useCollapsingRows(loaded?.filter((e) => !settled(e)), keyOf)
+  const doneRows = useCollapsingRows(loaded?.filter((e) => settled(e)), keyOf)
+
+  const groups = CATEGORY_KEYS.map((k) => ({ key: k, rows: openRows.filter((r) => r.item.category === k) })).filter((g) => g.rows.length)
+  const sections = [
+    ...groups.map((g) => ({ key: g.key, title: CATEGORIES[g.key].label, muted: false, rows: g.rows })),
+    ...(doneRows.length ? [{ key: 'wagen', title: 'Im Wagen', muted: true, rows: doneRows }] : []),
+  ]
 
   return (
     <div>
@@ -127,23 +150,27 @@ export default function Shopping() {
         </div>
       )}
 
-      {entries.length === 0 ? (
+      {entries.length === 0 && sections.length === 0 ? (
         <EmptyState emoji="🧺" title="Alles erledigt" text="Füge Einträge hinzu oder übernimm fehlende Zutaten aus einem Rezept." />
       ) : (
-        <div className="mt-6 space-y-6 px-4">
-          {groups.map((g) => (
-            <section key={g.key}>
-              <h2 className="mb-2 px-1 text-[22px] font-bold tracking-tight">{CATEGORIES[g.key].label}</h2>
-              <Group>{g.entries.map((e) => <EntryRow key={e.id} e={e} deals={e.checked ? [] : dealsFor(e.name, deals, todayISO())} onToggle={toggle} onRemove={remove} />)}</Group>
-            </section>
-          ))}
-
-          {checked.length > 0 && (
-            <section>
-              <h2 className="mb-2 px-1 text-[22px] font-bold tracking-tight text-muted">Im Wagen</h2>
-              <Group>{checked.map((e) => <EntryRow key={e.id} e={e} deals={e.checked ? [] : dealsFor(e.name, deals, todayISO())} onToggle={toggle} onRemove={remove} />)}</Group>
-            </section>
-          )}
+        <div className="mt-6 px-4">
+          {sections.map((s) => {
+            const state = sectionState(s.rows)
+            return (
+              <CollapseSection key={s.key} state={state}>
+                <section className="pb-6">
+                  <h2 className={`mb-2 px-1 text-[22px] font-bold tracking-tight ${s.muted ? 'text-muted' : ''}`}>{s.title}</h2>
+                  <Group>
+                    {s.rows.map(({ key, item: e, state: rowState }) => (
+                      <CollapseRow key={key} state={state === 'in' ? rowState : 'in'}>
+                        <EntryRow e={e} deals={e.checked ? [] : dealsFor(e.name, deals, todayISO())} onToggle={toggle} onRemove={remove} />
+                      </CollapseRow>
+                    ))}
+                  </Group>
+                </section>
+              </CollapseSection>
+            )
+          })}
 
           <Button icon={Refrigerator} className="w-full" onClick={openDone}>
             {checked.length ? `${plural(checked.length, 'Produkt', 'Produkte')} in den Vorrat` : 'Alles eingekauft'}
@@ -199,7 +226,7 @@ function EntryRow({ e, deals, onToggle, onRemove }: { e: ShoppingEntry; deals: D
     <Row
       onClick={() => onToggle(e)}
       leading={<CheckCircle checked={e.checked} />}
-      title={<span className={e.checked ? 'text-muted line-through' : ''}>{e.name}</span>}
+      title={<StrikeText done={e.checked}>{e.name}</StrikeText>}
       subtitle={(note || deals.length > 0) ? (
         <>
           {note}

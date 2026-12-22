@@ -12,6 +12,10 @@ import { syncDiaryStock, undoClose } from '../lib/items'
 import { planStock, stockAmountFor } from '../lib/pantryDiary'
 import { formatNumber } from '../lib/nutritionGoal'
 import { lookupBarcode } from '../lib/openFoodFacts'
+import { useAnimations } from '../animations/AnimationLayer'
+import { noteOwnRescue } from '../animations/useLevelCelebration'
+import { todayISO } from '../lib/date'
+import { POINTS_PER_RESCUE } from '../lib/savings'
 import { addDiaryEntry, deleteDiaryEntry, updateDiaryEntry } from '../lib/store'
 import type { DiaryEntry, Food, Meal } from '../types'
 
@@ -259,6 +263,7 @@ function AmountStep({ food, entry, date, meal: startMeal, onDone }: {
   food: Food | DiaryEntry; entry?: DiaryEntry; date: string; meal: Meal; onDone: () => void
 }) {
   const toast = useToast()
+  const { showCheck, showPoints } = useAnimations()
   const piece = food.piece
   const [unit, setUnit] = useState<DiaryEntry['unit']>(entry?.unit ?? (piece ? 'portion' : food.base))
   const [text, setText] = useState(entry ? String(entry.amount).replace('.', ',') : piece ? '1' : '100')
@@ -309,6 +314,8 @@ function AmountStep({ food, entry, date, meal: startMeal, onDone }: {
     if (!valid || busy) return
     setBusy(true)
     try {
+      // Wird dadurch etwas rechtzeitig aufgebraucht, zählt das als Rettung
+      if (deduct && stockItem && stockItem.expiryDate >= todayISO() && stockAfter?.close) noteOwnRescue()
       const res = await bookStock()
       if (entry?.id != null) {
         await updateDiaryEntry({ ...changeEntry(entry, amount, unit, meal), stock: res ? res.link : entry.stock, id: entry.id })
@@ -317,6 +324,8 @@ function AmountStep({ food, entry, date, meal: startMeal, onDone }: {
         await addDiaryEntry({ ...makeEntry(food as Food, amount, unit, meal, date), ...(res?.link ? { stock: res.link } : {}) })
         stockToast(res, `${food.name} eingetragen`)
       }
+      showCheck()
+      if (res?.closedNow && stockItem && stockItem.expiryDate >= todayISO()) showPoints(POINTS_PER_RESCUE)
       onDone()
     } catch {
       toast('Speichern hat nicht geklappt')

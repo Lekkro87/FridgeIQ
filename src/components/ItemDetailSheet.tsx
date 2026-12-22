@@ -8,7 +8,8 @@ import { storageTipFor } from '../data/storageTips'
 import { addMonths, formatDate, formatEuro, todayISO } from '../lib/date'
 import { ampel, AMPEL_STYLES, expiryText } from '../lib/expiry'
 import { useMembers, useSettings } from '../lib/hooks'
-import { deleteItem, markConsumed, markDiscarded, restoreItem, undoClose } from '../lib/items'
+import { deleteItem, markDiscarded, restoreItem, undoClose } from '../lib/items'
+import { useConsume } from '../lib/useRescue'
 import { convert, stepFor, UNITS } from '../lib/stock'
 import { insertShopping, updateItem } from '../lib/store'
 import type { Item, Location } from '../types'
@@ -20,6 +21,7 @@ export function ItemDetailSheet({ item, onClose }: { item: Item | null; onClose:
   const toast = useToast()
   const navigate = useNavigate()
   const settings = useSettings()
+  const markUsed = useConsume()
   if (!item?.id) return null
   const id = item.id
   const update = (patch: Partial<Item>) => updateItem(id, patch)
@@ -30,7 +32,7 @@ export function ItemDetailSheet({ item, onClose }: { item: Item | null; onClose:
   const base = item.unit === 'ml' || item.unit === 'l' ? 'ml' : 'g'
 
   const consume = async () => {
-    await markConsumed(id)
+    await markUsed(id)
     onClose()
     toast(`${item.name} verbraucht. Nachkaufen?`, {
       label: 'Auf die Liste',

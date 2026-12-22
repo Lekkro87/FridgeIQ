@@ -1,5 +1,6 @@
-import { Check, ChevronRight, Minus, Plus, Search, X, type LucideIcon } from 'lucide-react'
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { ChevronRight, Minus, Plus, Search, X, type LucideIcon } from 'lucide-react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { springAnim } from '../lib/spring'
 import { ampel, AMPEL_STYLES, expiryShort } from '../lib/expiry'
 import type { Nutrition } from '../types'
 
@@ -122,22 +123,6 @@ export function Row({ leading, title, subtitle, trailing, onClick, chevron, clas
   )
 }
 
-/** Feder von x nach target (Antwortzeit ca. 0,3 s). Gibt eine Funktion zum Abbrechen zurück. */
-export function springAnim(x0: number, target: number, v0: number, damping: number, onUpdate: (x: number) => void, done?: () => void) {
-  const w = (2 * Math.PI) / 0.3, k = w * w, c = 2 * damping * w
-  let x = x0, v = v0, last = performance.now(), id = 0
-  const step = (now: number) => {
-    const dt = Math.min((now - last) / 1000, 1 / 30); last = now
-    v += (-k * (x - target) - c * v) * dt
-    x += v * dt
-    if (Math.abs(x - target) < 0.5 && Math.abs(v) < 10) { onUpdate(target); done?.(); return }
-    onUpdate(x)
-    id = requestAnimationFrame(step)
-  }
-  id = requestAnimationFrame(step)
-  return () => cancelAnimationFrame(id)
-}
-
 export interface SwipeAction { label: string; icon: LucideIcon; color: string; run: () => void; stay?: boolean }
 
 /**
@@ -200,7 +185,7 @@ export function SwipeRow({ left, right, children }: { left?: SwipeAction; right?
 
   const a = dir === 'right' ? right : dir === 'left' ? left : undefined
   return (
-    <div className="group/swipe relative overflow-hidden">
+    <div data-swipe-row className="group/swipe relative overflow-hidden">
       {a && (
         <div className={`absolute inset-0 flex items-center px-5 text-white ${a.color} ${dir === 'right' ? 'justify-start' : 'justify-end'}`}>
           <span className="flex items-center gap-1.5 text-[15px] font-semibold"><a.icon size={20} strokeWidth={2.4} />{a.label}</span>
@@ -465,10 +450,11 @@ export function SearchField({ value, onChange, placeholder, autoFocus }: {
   )
 }
 
-export function EmptyState({ emoji, title, text, children }: { emoji: string; title: string; text?: string; children?: ReactNode }) {
+export function EmptyState({ emoji, title, text, animated, children }: { emoji: string; title: string; text?: string; animated?: boolean; children?: ReactNode }) {
   return (
     <div className="mx-4 flex flex-col items-center rounded-[24px] bg-card px-8 py-12 text-center">
-      <div className="mb-4 text-[64px] leading-none">{emoji}</div>
+      <div className={`text-[64px] leading-none ${animated ? 'anim-idle' : 'mb-4'}`} aria-hidden="true">{emoji}</div>
+      {animated && <div className="anim-idle-shadow mb-4 mt-2" />}
       <p className="text-[22px] font-bold tracking-tight">{title}</p>
       {text && <p className="mt-1.5 text-[15px] text-muted">{text}</p>}
       {children && <div className="mt-6">{children}</div>}
@@ -535,44 +521,7 @@ export function Switch({ checked, onChange, disabled, label }: {
   )
 }
 
-/** Runde Abhak-Box (wie in der Erinnerungen-App) */
-export function CheckCircle({ checked }: { checked: boolean }) {
-  return (
-    <span className={`grid h-[24px] w-[24px] shrink-0 place-items-center rounded-full transition-colors
-      ${checked ? 'bg-brand text-white' : 'border-[1.5px] border-faint'}`}>
-      {checked && <Check size={15} strokeWidth={3} />}
-    </span>
-  )
-}
-
-// ---- Toast-Benachrichtigungen ----
-interface ToastData { id: number; text: string; action?: { label: string; onClick: () => void } }
-const ToastCtx = createContext<(text: string, action?: ToastData['action']) => void>(() => {})
-export const useToast = () => useContext(ToastCtx)
-
-export function ToastProvider({ children }: { children: ReactNode }) {
-  const [toast, setToast] = useState<ToastData | null>(null)
-  const show = useCallback((text: string, action?: ToastData['action']) => {
-    const id = Date.now()
-    setToast({ id, text, action })
-    setTimeout(() => setToast((t) => (t?.id === id ? null : t)), action ? 5000 : 2600)
-  }, [])
-  return (
-    <ToastCtx.Provider value={show}>
-      {children}
-      {toast && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-28 z-[60] flex justify-center px-4">
-          <div key={toast.id} className="animate-rise pointer-events-auto flex max-w-md items-center gap-3 rounded-full bg-ink/95 py-2 pl-5 pr-2 text-bg shadow-float">
-            <span className="py-1 text-[15px]">{toast.text}</span>
-            {toast.action ? (
-              <button type="button" className="shrink-0 rounded-full bg-bg/20 px-3.5 py-1.5 text-[15px] font-semibold"
-                onClick={() => { toast.action!.onClick(); setToast(null) }}>
-                {toast.action.label}
-              </button>
-            ) : <span className="w-2" />}
-          </div>
-        </div>
-      )}
-    </ToastCtx.Provider>
-  )
-}
+// Abhak-Kreis und Meldungen (mit Animation) liegen in animations/, Aufrufe bleiben gleich
+export { CheckCircle } from '../animations/CheckCircle'
+export { ToastProvider, useToast } from '../animations/Toast'
+export { springAnim }
